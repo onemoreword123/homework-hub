@@ -298,3 +298,10 @@ table.t.gen td .ipa{white-space:normal}
 .say-chip button+button{border-left:1.5px solid #2F3E2C;padding:3px 8px}
 .say-chip button:hover,.say-chip button.on{background:#EDF0E9}
 
+
+/* emoji buttons in the feedback editor */
+.emo-bar{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 4px}
+.emo-group{display:inline-flex;flex-wrap:wrap;gap:2px;padding-right:10px;border-right:1px solid #e5e0d4}
+.emo-group:last-child{border-right:0}
+.emo-bar button{all:unset;cursor:pointer;font-size:20px;line-height:1;padding:4px 5px;border-radius:8px}
+.emo-bar button:hover{background:#EDF0E9}

@@ -1,7 +1,7 @@
 // Rich feedback: short comment + full corrected version + error table.
 // Stored inside submissions.teacher_comment as JSON {v:2, comment, corrected, errors:[[mistakeHtml, fixHtml], ...]}
 // so no database change is needed. Old plain-text comments still work.
-import { esc } from "./db.js?v=202611262251";
+import { esc } from "./db.js?v=202611291634";
 
 /* ---------- storage ---------- */
 export function unpack(raw) {
@@ -139,6 +139,33 @@ export function errorTable(rows) {
   return wrap;
 }
 
+/* Quick emoji buttons: insert into whichever feedback box was used last (comment, corrected version or table). */
+const EMOJI = [
+  ["Praise", "👏 🌟 💯 🎉 👍 💪 🔥 😊 🥳 ❤️"],
+  ["Notes", "✅ ❌ ⚠️ 💡 📌 🎯 📝 🔁 ➡️ ❗"],
+  ["Skills", "🗣️ 👂 📖 ✍️ 🔤 🎧 🧠 ⏱️"],
+];
+function emojiBar(root) {
+  const bar = document.createElement("div");
+  bar.className = "emo-bar";
+  bar.innerHTML = EMOJI.map(([g, list]) => `<span class="emo-group" title="${g}">${list.split(" ").map((e) => `<button type="button" data-emo="${e}">${e}</button>`).join("")}</span>`).join("");
+  let last = null;
+  root.addEventListener("focusin", (e) => { if (e.target.matches("textarea, .rt-box")) last = e.target; });
+  bar.addEventListener("mousedown", (e) => e.preventDefault()); // keep the cursor where it is
+  bar.addEventListener("click", (e) => {
+    const emo = e.target.closest("[data-emo]")?.dataset.emo; if (!emo) return;
+    const box = last && root.contains(last) ? last : root.querySelector("textarea");
+    if (box.tagName === "TEXTAREA") {
+      const s = box.selectionStart ?? box.value.length, t = box.selectionEnd ?? s;
+      box.setRangeText(emo + " ", s, t, "end"); box.focus();
+    } else {
+      if (document.activeElement !== box) { box.focus(); const r = document.createRange(); r.selectNodeContents(box); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+      document.execCommand("insertText", false, emo + " ");
+    }
+  });
+  return bar;
+}
+
 /** Builds the whole editor; returns {el, value()} */
 export function feedbackEditor(raw) {
   const fb = unpack(raw);
@@ -147,6 +174,7 @@ export function feedbackEditor(raw) {
     <div class="fb-label">Bản sửa đầy đủ:</div><div data-corr></div>
     <div class="fb-label">Bảng lỗi sai:</div><div data-tbl></div>`;
   el.querySelector("[data-c]").value = fb.comment || "";
+  el.querySelector("[data-c]").after(emojiBar(el));
   const bar = toolbar();
   const corr = richBox(fb.corrected, "Write or paste the full corrected version here. Use the red button to mark corrections.");
   el.querySelector("[data-corr]").append(bar, corr);
