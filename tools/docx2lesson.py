@@ -200,7 +200,7 @@ for el in body.iterchildren():
         md = para_md(p)
         cur_dialogue["context"] = md if md.startswith("*") else f"*{md}*"
         continue
-    m = re.match(r"^([^\W\d_][^\W\d_]{0,20}(?: [^\W\d_]{1,20})?):\s*(.*)$", text)
+    m = re.match(r"^([^\W\d_][^\W\d_]{0,20}(?:-[^\W\d_]{1,20})?(?: [^\W\d_]{1,20})?):\s*(.*)$", text)  # names like Ji-woo
     if m and not m.group(1)[0].isupper(): m = None
     if m and cur_dialogue is not None and state == "dialogue":
         md = para_md(p)
