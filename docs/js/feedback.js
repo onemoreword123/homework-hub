@@ -1,7 +1,7 @@
 // Rich feedback: short comment + full corrected version + error table.
 // Stored inside submissions.teacher_comment as JSON {v:2, comment, corrected, errors:[[mistakeHtml, fixHtml], ...]}
 // so no database change is needed. Old plain-text comments still work.
-import { esc } from "./db.js?v=202611291716";
+import { esc } from "./db.js?v=202611301131";
 
 /* ---------- storage ---------- */
 export function unpack(raw) {
@@ -65,7 +65,7 @@ export function sanitize(html) {
 /* ---------- editing ---------- */
 const TOOLS = [
   ["bold", "<b>B</b>", "Bold"], ["italic", "<i>I</i>", "Italic"], ["underline", "<u>U</u>", "Underline"], ["strikeThrough", "<s>S</s>", "Strikethrough"],
-  ["red", '<span style="color:#dc2626;font-weight:700">A</span>', "Red text"], ["blue", '<span style="color:#2563eb;font-weight:700">A</span>', "Blue text"],
+  ["black", '<span style="color:#111;font-weight:700">A</span>', "Black text"], ["red", '<span style="color:#dc2626;font-weight:700">A</span>', "Red text"], ["blue", '<span style="color:#2563eb;font-weight:700">A</span>', "Blue text"],
   ["green", '<span style="color:#15803d;font-weight:700">A</span>', "Green text"], ["hl", '<span style="background:#fde047;padding:0 3px">ab</span>', "Yellow highlight"],
   ["insertUnorderedList", "• List", "Bullet list"], ["removeFormat", "⌫ Clear", "Clear formatting"],
 ];
@@ -77,7 +77,8 @@ export function toolbar() {
   bar.addEventListener("click", (e) => {
     const cmd = e.target.closest("[data-cmd]")?.dataset.cmd; if (!cmd) return;
     document.execCommand("styleWithCSS", false, true);
-    if (cmd === "red") document.execCommand("foreColor", false, "#dc2626");
+    if (cmd === "black") document.execCommand("foreColor", false, "#000000"); // saved as normal (default) text colour
+    else if (cmd === "red") document.execCommand("foreColor", false, "#dc2626");
     else if (cmd === "blue") document.execCommand("foreColor", false, "#2563eb");
     else if (cmd === "green") document.execCommand("foreColor", false, "#15803d");
     else if (cmd === "hl") document.execCommand("hiliteColor", false, "#fde047");
@@ -109,18 +110,19 @@ export function richBox(html, placeholder) {
 export function errorTable(rows) {
   const wrap = document.createElement("div");
   wrap.innerHTML = `<table class="fb-table edit"><thead><tr><th>Lỗi sai</th><th>Sửa (và notes)</th><th></th></tr></thead><tbody></tbody></table>
-    <div class="submitbar" style="margin-top:8px"><button type="button" class="ghost sm" data-add>+ Add row</button><span class="small muted">Tip: copy a table from Google Docs and paste it into any cell to fill all rows.</span></div>`;
+    <div class="submitbar" style="margin-top:8px"><button type="button" class="ghost sm" data-add>+ Add row</button><span class="small muted">＋ next to a row adds a new row right below it. Tip: copy a table from Google Docs and paste it into any cell to fill all rows.</span></div>`;
   const tbody = wrap.querySelector("tbody");
-  const addRow = (a = "", b = "") => {
+  const addRow = (a = "", b = "", after = null) => {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td></td><td></td><td class="x"><button type="button" class="danger sm" title="Delete row">✕</button></td>`;
+    tr.innerHTML = `<td></td><td></td><td class="x"><button type="button" class="ghost sm" data-ins title="Add a row below this one">＋</button><button type="button" class="danger sm" data-del title="Delete row">✕</button></td>`;
     [a, b].forEach((h, i) => {
       const cell = richBox(h, i ? "Correction + notes" : "Mistake");
       cell.addEventListener("paste", (e) => pasteClean(e, fromTable), true);
       tr.children[i].appendChild(cell);
     });
-    tr.querySelector(".x button").onclick = () => tr.remove();
-    tbody.appendChild(tr);
+    tr.querySelector("[data-del]").onclick = () => tr.remove();
+    tr.querySelector("[data-ins]").onclick = () => addRow("", "", tr).querySelector(".rt-box").focus();
+    if (after) after.after(tr); else tbody.appendChild(tr);
     return tr;
   };
   function fromTable(html) {
