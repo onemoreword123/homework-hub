@@ -1,5 +1,5 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc } from "./db.js?v=202612010936";
+import { esc } from "./db.js?v=202612010944";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim();
@@ -55,7 +55,7 @@ export function renderHomework(el, topic, opts = {}) {
     const card = document.createElement("section");
     card.className = "card";
     card.dataset.key = s.key;
-    card.innerHTML = `<h2>${esc(s.title)}</h2>${s.instructions ? `<p class="muted small">${esc(s.instructions)}</p>` : ""}`;
+    card.innerHTML = `<h2>${esc(s.title)}</h2>${s.instructions ? `<p class="muted small">${esc(s.instructions)}</p>` : ""}${s.video && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(s.video) ? `<p><a class="btn video-btn" href="${esc(s.video)}" target="_blank" rel="noopener">▶ ${esc(s.videoLabel || "Watch and listen on YouTube")}</a></p>` : ""}`;
     if (s.type === "gapselect" || s.type === "gaptype") card.appendChild(gapBlock(s, answers[s.key], graded));
     if (s.type === "mcq") card.appendChild(mcqBlock(s, answers[s.key], graded));
     if (s.type === "listening") card.appendChild(listeningBlock(s, opts.showScript));
