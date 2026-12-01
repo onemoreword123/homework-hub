@@ -168,6 +168,8 @@ for el in body.iterchildren():
         plain = p.text.replace(" ", " ").strip()
         m = re.search(r"\s(/[^/\s][^()]*?/)\s*(?:\(([^)]*)\)?)?\s*:?\s*(.*)$", plain)
         m2 = re.search(r"^(.*?)\s*\(([^)]*)\)\s*:?\s*(.*)$", plain)
+        POS = r"verb|noun|adj|adv|phrase|phr|expression|idiom|collocation|structure|preposition|conj|pronoun|informal|formal"
+        if m2 and not re.search(POS, m2.group(2), re.I): m2 = None  # "(and a noise)" in a title is not a part of speech
         if state == "vocab" and cur_dialogue is not None and not m and m2:
             mdtxt = para_md(p)
             cut = mdtxt.rfind("(")
@@ -200,7 +202,7 @@ for el in body.iterchildren():
         md = para_md(p)
         cur_dialogue["context"] = md if md.startswith("*") else f"*{md}*"
         continue
-    m = re.match(r"^([^\W\d_][^\W\d_]{0,20}(?:-[^\W\d_]{1,20})?(?: [^\W\d_]{1,20})?):\s*(.*)$", text)  # names like Ji-woo
+    m = re.match(r"^((?:(?:Mr|Mrs|Ms|Dr|Miss)\.? )?[^\W\d_][^\W\d_]{0,20}(?:-[^\W\d_]{1,20})?(?: [^\W\d_]{1,20})?):\s*(.*)$", text)  # names like Ji-woo, Mr. Tuấn
     if m and not m.group(1)[0].isupper(): m = None
     if m and cur_dialogue is not None and state == "dialogue":
         md = para_md(p)
