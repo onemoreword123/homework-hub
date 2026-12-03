@@ -1,7 +1,7 @@
 // Rich feedback: short comment + full corrected version + error table.
 // Stored inside submissions.teacher_comment as JSON {v:2, comment, corrected, errors:[[mistakeHtml, fixHtml], ...]}
 // so no database change is needed. Old plain-text comments still work.
-import { esc } from "./db.js?v=202612011122";
+import { esc } from "./db.js?v=202612031351";
 
 /* ---------- storage ---------- */
 export function unpack(raw) {
@@ -201,7 +201,32 @@ export function feedbackView(raw) {
    that reads the word aloud with the device's built-in English voice. Free, no files needed. */
 const PRON = /pronunciation|phát âm/i;
 const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
+/* Words spelled the same but said differently (read /red/ vs /riːd/). The device voice can't tell them apart,
+   so when the teacher writes the IPA (or a past-form tag like V2/V3), we say a word that sounds right. */
+const HETERONYMS = {
+  read: [[/^\/r[eɛ]d\/$/, "red"], [/^\/riː?d\/$/, "reed"], [/\b(v2|v3|past|pp|participle)\b/i, "red"]],
+  lead: [[/^\/l[eɛ]d\/$/, "led"], [/^\/liː?d\/$/, "leed"]],
+  live: [[/^\/lɪv\/$/, "liv"], [/^\/laɪv\/$/, "lyve"]],
+  wind: [[/^\/wɪnd\/$/, "winnd"], [/^\/waɪnd\/$/, "wined"]],
+  tear: [[/^\/te[əe]r?\/$/, "tare"], [/^\/tɪər?\/$/, "teer"]],
+  close: [[/^\/kləʊz\/$/, "clohz"], [/^\/kləʊs\/$/, "clohss"]],
+  bow: [[/^\/baʊ\/$/, "bough"], [/^\/bəʊ\/$/, "beau"]],
+  use: [[/^\/juːz\/$/, "yooz"], [/^\/juːs\/$/, "yooss"]],
+  minute: [[/^\/maɪˈ?njuːt\/$/, "my newt"]],
+  record: [[/^\/rɪˈkɔːd\/$/, "ri-cord"], [/^\/ˈrekɔːd\/$/, "reck-ord"]],
+  present: [[/^\/prɪˈzent\/$/, "pri-zent"], [/^\/ˈpreznt\/$/, "prez-ent"]],
+};
+function fixHeteronym(word, line) {
+  const rules = HETERONYMS[word.toLowerCase()]; if (!rules) return word;
+  const ipa = (line.match(/\/[^/]+\//) || [""])[0].replace(/\s+/g, "");
+  for (const [re, say] of rules) if ((re.source.startsWith("^\\/") ? re.test(ipa) : re.test(line))) return say;
+  return word;
+}
 function speakText(line) {
+  const text = speakText0(line);
+  return /^[a-z]+$/i.test(text) ? fixHeteronym(text, line) : text;
+}
+function speakText0(line) {
   return line
     .replace(/\/[^/]*\//g, " ")        // IPA between slashes
     .replace(/\([^)]*\)|\[[^\]]*\]/g, " ") // notes in brackets
@@ -212,9 +237,10 @@ function speakText(line) {
 function speakChips(html) {
   if (!canSpeak()) return "";
   const lines = String(html || "").replace(/<br\s*\/?>|<\/?(p|div|li|ul|ol|h\d)\b[^>]*>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").split("\n");
-  const words = [...new Set(lines.map(speakText).filter((w) => w && w.length <= 80))];
-  if (!words.length) return "";
-  return `<div class="say-row">${words.map((w) => `<span class="say-chip"><button type="button" data-speak="${esc(w)}" title="Listen">🔊 ${esc(w)}</button><button type="button" data-speak="${esc(w)}" data-slow="1" title="Listen slowly">🐢</button></span>`).join("")}</div>`;
+  const seen = new Set(), items = [];
+  lines.forEach((l) => { const show = speakText0(l), say = speakText(l); if (show && show.length <= 80 && !seen.has(show + say)) { seen.add(show + say); items.push([show, say]); } });
+  if (!items.length) return "";
+  return `<div class="say-row">${items.map(([w, s]) => `<span class="say-chip"><button type="button" data-speak="${esc(s)}" title="Listen">🔊 ${esc(w)}</button><button type="button" data-speak="${esc(s)}" data-slow="1" title="Listen slowly">🐢</button></span>`).join("")}</div>`;
 }
 let voice = null;
 function pickVoice() {
