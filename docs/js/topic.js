@@ -1,5 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc } from "./db.js?v=202612040943";
+import { esc } from "./db.js?v=202612041457";
+import { guardAudio } from "./protect.js?v=202612041457";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim();
@@ -141,8 +142,10 @@ export function audioPlayer(src, title, onTime) {
     <button class="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
     <div class="track"><div class="title">${esc(title)}</div><div class="bar"><i></i></div><div class="time"><span class="cur">0:00</span> / <span class="dur">–:––</span></div></div>
     <div class="speeds"><button data-s="0.75">0.75×</button><button data-s="0.9">0.9×</button><button data-s="1" class="on">1×</button><button data-s="1.15">1.15×</button></div>
-  </div><audio preload="metadata" src="${esc(src)}" class="hidden"></audio>`;
-  const audio = box.querySelector("audio"), btn = box.querySelector(".play"), svg = btn.querySelector("svg");
+  </div><audio preload="metadata" class="hidden"></audio>`;
+  const audio = box.querySelector("audio");
+  guardAudio(audio, src);
+  const btn = box.querySelector(".play"), svg = btn.querySelector("svg");
   const fill = box.querySelector(".bar i"), cur = box.querySelector(".cur"), dur = box.querySelector(".dur"), bar = box.querySelector(".bar");
   const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   btn.onclick = () => (audio.paused ? audio.play() : audio.pause());
