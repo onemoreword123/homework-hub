@@ -6,11 +6,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612031351">
-<link rel="modulepreload" href="js/config.js?v=202612031351">
+<link rel="modulepreload" href="js/db.js?v=202612040943">
+<link rel="modulepreload" href="js/config.js?v=202612040943">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612031351">
+<link rel="stylesheet" href="css/app.css?v=202612040943">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -35,9 +35,9 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl } from "./js/db.js?v=202612031351";
-import { renderLesson, renderHomework, answerKey } from "./js/topic.js?v=202612031351";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612031351";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612040943";
+import { renderLesson, renderHomework, answerKey } from "./js/topic.js?v=202612040943";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612040943";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -83,7 +83,7 @@ async function classData() {
   const pos = (id) => { const i = index.findIndex((t) => t.id === id); return i < 0 ? 999 : i; };
   const [st, op] = await Promise.all([c.from("profiles").select("*").eq("class_id", S.classId).eq("role", "student").order("full_name"), c.from("class_topics").select("*").eq("class_id", S.classId)]);
   const students = must(st);
-  const opened = must(op).sort((a, b) => pos(a.topic_id) - pos(b.topic_id));
+  const opened = courseOrder(index, must(op));
   const ids = students.map((s) => s.id);
   const subs = ids.length ? must(await c.from("submissions").select("*").in("student_id", ids)) : [];
   return { students, opened, subs };
@@ -269,7 +269,14 @@ async function topics() {
   const group = (L) => index.filter((t) => (lv(t.level) || "OTHER") === L);
   const row = (t) => `<div class="toggle-row"><div>${t.emoji || "📘"} <b>${esc(t.title)}</b> ${t.level ? `<span class="pill">${esc(t.level)}</span>` : ""} ${t.kind === "lab" ? `<a class="btn ghost sm btnlink" href="reading.html#${esc(t.id)}" target="_blank" rel="noopener">Preview & answer key ↗</a> <label class="btn ghost sm btnlink upl" title="Upload the lesson file Claude sent you">⬆ Upload lesson file<input type="file" accept=".json,application/json" data-upload="${esc(t.id)}" hidden></label> <span class="small" data-upstate="${esc(t.id)}"></span>` : `<button class="ghost sm" data-preview="${esc(t.id)}">Preview & answer key</button>`}</div>
     <label class="switch" title="Open for ${esc(k.name)}"><input type="checkbox" data-id="${esc(t.id)}" ${isOpen(t.id) ? "checked" : ""}><span></span></label></div>`;
-  pane.innerHTML = `<div class="card"><h2>${esc(k.name)} · Topics</h2><p class="small muted">Switch a topic on to make it appear for students in ${esc(k.name)}. Turning it off hides it but keeps their answers.</p>
+  const ordered = courseOrder(index, opened).filter((o) => index.some((t) => t.id === o.topic_id));
+  const tt = (id) => index.find((t) => t.id === id);
+  const orderCard = ordered.length > 1 ? `<div class="card"><h2>📋 Lesson order for ${esc(k.name)}</h2>
+    <p class="small muted">This is the order students in ${esc(k.name)} see (the last one is shown first as "latest"). Use ▲ ▼ to move a lesson. Each class can have its own order.</p>
+    <ol class="order-list">${ordered.map((o, i) => `<li><span class="ord-n">${i + 1}</span><span class="ord-t">${tt(o.topic_id).emoji || "📘"} ${esc(tt(o.topic_id).title)} <span class="pill">${esc(tt(o.topic_id).level || "")}</span></span>
+      <button class="ghost sm" data-move="${i}" data-dir="-1" ${i === 0 ? "disabled" : ""} title="Move up">▲</button><button class="ghost sm" data-move="${i}" data-dir="1" ${i === ordered.length - 1 ? "disabled" : ""} title="Move down">▼</button></li>`).join("")}</ol>
+    <div class="submitbar"><button class="ghost sm" id="ordReset">↺ Reset to default order</button></div></div>` : "";
+  pane.innerHTML = orderCard + `<div class="card"><h2>${esc(k.name)} · Topics</h2><p class="small muted">Switch a topic on to make it appear for students in ${esc(k.name)}. Turning it off hides it but keeps their answers.</p>
     ${!index.length ? `<p class="muted">No topics uploaded yet. Send your topic files to Claude to add them here.</p>` : ""}
     ${levels.map((L) => `<div class="lvl-group${L === mineLv ? " mine" : ""}"><h3 class="lvl-head"><span class="lvl-tag">${L === "OTHER" ? "Other" : esc(L)}</span>${L === mineLv ? `<span class="small muted">this class's level</span>` : ""}<span class="small muted" style="margin-left:auto">${group(L).filter((t) => isOpen(t.id)).length} of ${group(L).length} open</span></h3>${group(L).map(row).join("")}</div>`).join("")}</div>`;
   pane.querySelectorAll("input[data-id]").forEach((cb) => (cb.onchange = async () => {
@@ -280,6 +287,26 @@ async function topics() {
     } catch (e) { cb.checked = !cb.checked; alert(e.message); }
   }));
   pane.querySelectorAll("[data-preview]").forEach((b) => (b.onclick = () => preview(b.dataset.preview)));
+  // lesson order for this class
+  const saveOrder = async (ids) => {
+    try {
+      const res = await Promise.all(ids.map((id, i) => c.from("class_topics").update({ position: i }).eq("class_id", S.classId).eq("topic_id", id)));
+      const err = res.find((r) => r.error)?.error;
+      if (err) throw err;
+      topics();
+    } catch (e) {
+      alert(/position/.test(e.message || "") ? "One quick setup step is needed first: in Supabase → SQL Editor, run:\n\nalter table public.class_topics add column if not exists position int;" : e.message);
+    }
+  };
+  pane.querySelectorAll("[data-move]").forEach((b) => (b.onclick = () => {
+    const ids = ordered.map((o) => o.topic_id), i = +b.dataset.move, j = i + +b.dataset.dir;
+    [ids[i], ids[j]] = [ids[j], ids[i]]; saveOrder(ids);
+  }));
+  pane.querySelector("#ordReset")?.addEventListener("click", async () => {
+    if (!confirm(`Go back to the default lesson order for ${k.name}?`)) return;
+    const { error } = await c.from("class_topics").update({ position: null }).eq("class_id", S.classId);
+    if (error) alert(error.message); else { toast("Default order restored"); topics(); }
+  });
   // reading labs: the lesson text lives in private storage, uploaded from here
   const labs = index.filter((t) => t.kind === "lab");
   if (labs.length) {

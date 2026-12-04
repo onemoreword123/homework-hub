@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_KEY, EMAIL_DOMAIN } from "./config.js?v=202612031351";
+import { SUPABASE_URL, SUPABASE_KEY, EMAIL_DOMAIN } from "./config.js?v=202612040943";
 
 let client;
 export async function sb() {
@@ -86,4 +86,12 @@ export async function signedUrl(path) {
   const { data, error } = await c.storage.from("recordings").createSignedUrl(path, 3600);
   if (error) return null;
   return data.signedUrl;
+}
+
+/* Course order for one class: topics the teacher has arranged (position) come first in that order;
+   the rest follow the default order of topics/index.json. */
+export function courseOrder(index, rows) {
+  const pos = (id) => { const i = index.findIndex((t) => t.id === id); return i < 0 ? 999 : i; };
+  const key = (r) => (r.position ?? null) !== null ? r.position : 1000 + pos(r.topic_id);
+  return [...(rows || [])].sort((a, b) => key(a) - key(b));
 }

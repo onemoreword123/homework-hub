@@ -6,11 +6,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612031351">
-<link rel="modulepreload" href="js/config.js?v=202612031351">
+<link rel="modulepreload" href="js/db.js?v=202612040943">
+<link rel="modulepreload" href="js/config.js?v=202612040943">
 <title>OneMoreWord Homework Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612031351">
+<link rel="stylesheet" href="css/app.css?v=202612040943">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -21,11 +21,11 @@
 <main class="wrap" id="main"><p class="muted" style="padding:30px 0">Loading…</p></main>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl } from "./js/db.js?v=202612031351";
-import { renderLesson, renderHomework } from "./js/topic.js?v=202612031351";
-import { renderRecording } from "./js/recorder.js?v=202612031351";
-import { feedbackView } from "./js/feedback.js?v=202612031351";
-import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612031351";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612040943";
+import { renderLesson, renderHomework } from "./js/topic.js?v=202612040943";
+import { renderRecording } from "./js/recorder.js?v=202612040943";
+import { feedbackView } from "./js/feedback.js?v=202612040943";
+import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612040943";
 
 const main = document.getElementById("main");
 document.getElementById("out").onclick = signOut;
@@ -47,7 +47,7 @@ async function mySubs() {
 async function list() {
   const [index, { data: open }, subs] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), mySubs(), cls ? null : clsReady]);
   const openSet = new Set((open || []).map((o) => o.topic_id));
-  const topics = index.filter((t) => openSet.has(t.id)).reverse(); // course order, latest lesson first
+  const topics = courseOrder(index, open).map((o) => index.find((t) => t.id === o.topic_id)).filter(Boolean).reverse(); // this class's course order, latest lesson first
   const openedAt = Object.fromEntries((open || []).map((o) => [o.topic_id, new Date(o.opened_at)]));
   const isNew = (id) => Date.now() - (openedAt[id] || 0) < 3 * 24 * 3600 * 1000;
   main.innerHTML = `<div class="card" style="margin-bottom:0"><div class="tag">${esc(cls?.name || "")} ${cls?.level ? "· " + esc(cls.level) : ""}</div><h2>Hi ${esc(profile.full_name.split(" ")[0])}!</h2><p class="muted">Here's your homework. The latest lesson is first.</p><div id="wotd"></div></div>
@@ -81,7 +81,7 @@ async function topicPage(id, tab) {
   let sub = (await mySubs())[id] || null;
   main.innerHTML = `<div style="padding-top:18px"><a href="#/" class="small">← All homework</a></div>
     <h1 style="font-size:32px;margin:8px 0 4px">${topic.emoji || ""} ${esc(topic.title)}</h1>
-    <div class="tabs">${topic.lesson?.length ? `<button data-tab="lesson">📖 Lesson notes</button>` : ""}<button data-tab="homework">✏️ Homework</button>${sub?.reviewed_at ? `<button data-tab="feedback">💬 Feedback</button>` : ""}</div>
+    <div class="tabs">${topic.lesson?.length ? `<button data-tab="lesson">📖 Lesson notes</button>` : ""}${hasHw ? `<button data-tab="homework">✏️ Homework</button>` : ""}${sub?.reviewed_at ? `<button data-tab="feedback">💬 Feedback</button>` : ""}</div>
     <div id="pane"></div>`;
   const pane = document.getElementById("pane");
   const tabs = main.querySelectorAll(".tabs button");
