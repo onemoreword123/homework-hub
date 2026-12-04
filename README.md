@@ -3,7 +3,10 @@
 Homework site for OneMoreWord classes.
 
 - `docs/` – the website (published by GitHub Pages)
-- `docs/topics/` – one file per lesson (lesson notes, homework, answer key)
+- `docs/topics/index.json` – the list of lessons (titles only) · `docs/topics/words.json` – word-of-the-day list
+- Lesson files (`<topic>.json`) and audio (`<topic>.mp3`, word audio `v/<id>.mp3`) are **private**: they live in the Supabase storage bucket `media` (`t/`, `a/`, `v/` folders), never in this public repo. Students can only open lessons that are switched on for their class.
+- To add a lesson: add its entry to `docs/topics/index.json` here, then upload the lesson `.json` and `.mp3` files in the teacher dashboard (Topics → ⬆ Upload lesson files). `.gitignore` stops them being committed by mistake.
+- Student pages block copying, right-click, saving and printing (`docs/js/protect.js`); only the teacher's full corrected version can be copied.
 - `supabase/setup.sql` – database setup
 - `supabase/functions/admin/` – teacher account tools (Supabase Edge Function)
 

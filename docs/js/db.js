@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_KEY, EMAIL_DOMAIN } from "./config.js?v=202612041457";
+import { SUPABASE_URL, SUPABASE_KEY, EMAIL_DOMAIN } from "./config.js?v=202612041520";
 
 let client;
 export async function sb() {
@@ -58,12 +58,40 @@ export async function loadTopicIndex() {
   const r = await fetch("topics/index.json", { cache: "no-cache" });
   return r.json();
 }
+/* Lesson files and audio live in the private Supabase bucket "media":
+   t/<topic>.json (lesson), a/<topic>.mp3 (listening), v/<id>.mp3 (word audio).
+   Students can only read lessons that are open for their class. */
+export const MEDIA = "media";
 export async function loadTopic(id) {
-  if (!topicCache[id]) topicCache[id] = fetch(`topics/${id}.json`, { cache: "no-cache" }).then((r) => {
-    if (!r.ok) throw new Error("Topic not found");
-    return r.json();
-  });
+  if (!topicCache[id]) topicCache[id] = (async () => {
+    const c = await sb();
+    const { data, error } = await c.storage.from(MEDIA).download(`t/${id}.json`);
+    if (error || !data) { delete topicCache[id]; throw new Error("Topic not found"); }
+    return JSON.parse(await data.text());
+  })();
   return topicCache[id];
+}
+/* Lesson JSON still refers to audio as "audio/<topic>.mp3" and "audio/v/<id>.mp3". */
+export const mediaPath = (p) => (!p ? null : p.startsWith("audio/v/") ? "v/" + p.slice(8) : p.startsWith("audio/") ? "a/" + p.slice(6) : /^[atv]\//.test(p) ? p : null);
+const urlCache = {};
+export async function mediaUrls(paths) {
+  const need = [...new Set(paths)].filter((p) => mediaPath(p) && !urlCache[p]);
+  if (need.length) {
+    const c = await sb();
+    for (let i = 0; i < need.length; i += 200) {
+      const part = need.slice(i, i + 200);
+      const { data } = await c.storage.from(MEDIA).createSignedUrls(part.map(mediaPath), 6 * 3600);
+      (data || []).forEach((d, j) => { if (d?.signedUrl) urlCache[part[j]] = d.signedUrl; });
+    }
+  }
+  return Object.fromEntries(paths.map((p) => [p, urlCache[p] || p]));
+}
+/* Swap every 🔊 button's file path for a short-lived private link (done before the tap so phones play straight away). */
+export async function signSay(root) {
+  const btns = [...root.querySelectorAll("[data-say]")].filter((b) => mediaPath(b.dataset.say));
+  if (!btns.length) return;
+  const map = await mediaUrls(btns.map((b) => b.dataset.say));
+  btns.forEach((b) => (b.dataset.say = map[b.dataset.say]));
 }
 
 export function toast(msg, ms = 2600) {

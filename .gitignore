@@ -1,0 +1,6 @@
+# Lesson files and audio are private: they live in the Supabase bucket "media", not in this public repo.
+# Tools may still write them here locally; upload them from the teacher dashboard (Topics → Upload lesson files).
+docs/audio/
+docs/topics/*.json
+!docs/topics/index.json
+!docs/topics/words.json

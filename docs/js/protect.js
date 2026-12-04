@@ -1,3 +1,4 @@
+import { mediaPath, mediaUrls } from "./db.js?v=202612041520";
 // Copy protection for student pages.
 // Students can't select/copy lesson or homework content, right-click, save, print or drag media.
 // They CAN still copy their teacher's full corrected version ("Bản sửa đầy đủ") and use their own answer boxes.
@@ -67,6 +68,7 @@ export async function guardAudio(audio, src) {
   audio.disableRemotePlayback = true;
   audio.oncontextmenu = (e) => e.preventDefault();
   try {
+    if (mediaPath(src)) src = (await mediaUrls([src]))[src]; // private file → short-lived link
     const res = await fetch(src);
     if (!res.ok) throw new Error(res.status);
     audio.src = URL.createObjectURL(await res.blob());

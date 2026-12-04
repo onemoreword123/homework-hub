@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc } from "./db.js?v=202612041457";
-import { guardAudio } from "./protect.js?v=202612041457";
+import { esc, signSay } from "./db.js?v=202612041520";
+import { guardAudio } from "./protect.js?v=202612041520";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim();
@@ -27,6 +27,7 @@ export function renderLesson(el, topic) {
     if (b.type === "dialogue") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}<h2 class="dlg-title">${md(b.title)}</h2><p class="context">${md(b.context)}</p><div class="dialogue">${b.lines.map(([w, t]) => `<p>${w ? `<b class="who">${esc(w)}:</b>` : ""}${md(t)}</p>`).join("")}</div>${b.vocab?.length ? `<h3>Từ vựng cần nhớ</h3><div class="vocab-list">${b.vocab.map(([w, ipa, pos, m, au]) => `<div>${au ? `<button type="button" class="say" data-say="${esc(au)}" aria-label="Listen">🔊</button>` : ""}${w.includes("**") ? md(w) : `<b>${esc(w)}</b>`} <span class="ipa">${esc(ipa)}</span> <span class="pos">(${esc(pos)})</span>${m ? `: ${md(m)}` : ""}</div>`).join("")}</div>` : ""}${b.image ? `<a href="${esc(b.image)}" target="_blank" rel="noopener"><img class="lesson-fig" src="${esc(b.image)}" alt="" loading="lazy"></a>` : ""}</section>`;
     return "";
   }).join("");
+  signSay(el);
   // 🔊 pronunciation: one shared player, clips load only when tapped
   if (!el.dataset.sayBound) {
     el.dataset.sayBound = "1";

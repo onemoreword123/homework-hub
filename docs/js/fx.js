@@ -1,6 +1,6 @@
 // Small visual effects + Word of the day. No libraries; respects "reduce motion".
-import { esc } from "./db.js?v=202612041457";
-import { md } from "./topic.js?v=202612041457";
+import { esc, signSay } from "./db.js?v=202612041520";
+import { md } from "./topic.js?v=202612041520";
 
 export const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -101,6 +101,7 @@ export function maybeWordPopup(pick, userId) {
 
 let player;
 export function bindSay(root) {
+  signSay(root);
   root.addEventListener("click", (e) => {
     const b = e.target.closest("[data-say]"); if (!b) return;
     player = player || new Audio();

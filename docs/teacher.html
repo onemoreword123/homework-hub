@@ -6,11 +6,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612041457">
-<link rel="modulepreload" href="js/config.js?v=202612041457">
+<link rel="modulepreload" href="js/db.js?v=202612041520">
+<link rel="modulepreload" href="js/config.js?v=202612041520">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612041457">
+<link rel="stylesheet" href="css/app.css?v=202612041520">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -35,9 +35,9 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612041457";
-import { renderLesson, renderHomework, answerKey } from "./js/topic.js?v=202612041457";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612041457";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612041520";
+import { renderLesson, renderHomework, answerKey } from "./js/topic.js?v=202612041520";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612041520";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -278,7 +278,9 @@ async function topics() {
     <div class="submitbar"><button class="ghost sm" id="ordReset">↺ Reset to default order</button></div></div>` : "";
   pane.innerHTML = orderCard + `<div class="card"><h2>${esc(k.name)} · Topics</h2><p class="small muted">Switch a topic on to make it appear for students in ${esc(k.name)}. Turning it off hides it but keeps their answers.</p>
     ${!index.length ? `<p class="muted">No topics uploaded yet. Send your topic files to Claude to add them here.</p>` : ""}
-    ${levels.map((L) => `<div class="lvl-group${L === mineLv ? " mine" : ""}"><h3 class="lvl-head"><span class="lvl-tag">${L === "OTHER" ? "Other" : esc(L)}</span>${L === mineLv ? `<span class="small muted">this class's level</span>` : ""}<span class="small muted" style="margin-left:auto">${group(L).filter((t) => isOpen(t.id)).length} of ${group(L).length} open</span></h3>${group(L).map(row).join("")}</div>`).join("")}</div>`;
+    ${levels.map((L) => `<div class="lvl-group${L === mineLv ? " mine" : ""}"><h3 class="lvl-head"><span class="lvl-tag">${L === "OTHER" ? "Other" : esc(L)}</span>${L === mineLv ? `<span class="small muted">this class's level</span>` : ""}<span class="small muted" style="margin-left:auto">${group(L).filter((t) => isOpen(t.id)).length} of ${group(L).length} open</span></h3>${group(L).map(row).join("")}</div>`).join("")}</div>
+    <div class="card"><h2>⬆ Upload lesson files</h2><p class="small muted">Lesson files and audio are kept in private storage, so only students whose class has the lesson open can see or hear them. Choose the files Claude sent you (lesson <b>.json</b> and audio <b>.mp3</b>); you can select many at once.</p>
+    <label class="btn ghost sm btnlink upl">Choose files…<input type="file" multiple accept=".json,.mp3,application/json,audio/mpeg" id="mediaUp" hidden></label> <span class="small" id="mediaState"></span></div>`;
   pane.querySelectorAll("input[data-id]").forEach((cb) => (cb.onchange = async () => {
     try {
       if (cb.checked) must(await c.from("class_topics").insert({ class_id: S.classId, topic_id: cb.dataset.id }));
@@ -315,6 +317,33 @@ async function topics() {
     const have = new Set((files || []).map((f) => f.name));
     labs.forEach((t) => { const el = pane.querySelector(`[data-upstate="${t.id}"]`); if (el) el.innerHTML = have.has(`${t.id}.json`) ? `<span style="color:var(--ok,#1E7F4F)">✓ file uploaded</span>` : `<span style="color:#B4351E">⚠ lesson file missing</span>`; });
   }
+  // non-lab lessons: show which ones have their file in private storage
+  try {
+    const { data: tf } = await c.storage.from("media").list("t", { limit: 1000 });
+    const haveT = new Set((tf || []).map((f) => f.name));
+    index.filter((t) => t.kind !== "lab").forEach((t) => {
+      if (haveT.has(`${t.id}.json`)) return;
+      pane.querySelector(`[data-preview="${t.id}"]`)?.insertAdjacentHTML("afterend", ` <span class="small" style="color:#B4351E">⚠ lesson file missing</span>`);
+    });
+  } catch (e) { console.warn(e); }
+  pane.querySelector("#mediaUp").onchange = async (e) => {
+    const files = [...e.target.files], st = pane.querySelector("#mediaState");
+    let ok = 0; const bad = [];
+    for (const f of files) {
+      const name = f.name.toLowerCase();
+      let path = null, type = "audio/mpeg";
+      if (/^[\w-]+\.json$/.test(name) && !["index.json", "words.json"].includes(name)) { path = `t/${name}`; type = "application/json"; }
+      else if (/^[0-9a-f]{10}\.mp3$/.test(name)) path = `v/${name}`;          // word audio
+      else if (/^[\w-]+\.mp3$/.test(name)) path = `a/${name}`;               // listening audio (named after the lesson)
+      if (!path) { bad.push(`${f.name} (not a lesson file)`); continue; }
+      st.textContent = `Uploading ${ok + bad.length + 1} / ${files.length}…`;
+      const { error } = await c.storage.from("media").upload(path, f, { upsert: true, contentType: type });
+      if (error) bad.push(`${f.name}: ${error.message}`); else ok++;
+    }
+    st.textContent = "";
+    if (bad.length) alert(`Uploaded ${ok} file(s). These didn't work:\n\n${bad.join("\n")}`); else toast(`Uploaded ${ok} file(s)`);
+    e.target.value = ""; topics();
+  };
   pane.querySelectorAll("[data-upload]").forEach((inp) => (inp.onchange = async () => {
     const f = inp.files[0]; if (!f) return;
     const id = inp.dataset.upload;
