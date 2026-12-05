@@ -864,3 +864,17 @@ VI.update({
 "stick to + N": "kiên trì với…",
 "Ask me again in…": "Hỏi lại mình vào… nhé.",
 })
+VI.update({
+"Good call.": "Ý hay đấy.",
+"Better not.": "Tốt nhất là đừng.",
+"I'm on it.": "Để mình lo.",
+"hold sth together": "gắn kết (cái gì) lại với nhau",
+"have big shoes to fill": "khó mà thay thế được người trước",
+"Tell me about it.": "Ai mà chẳng biết. / Đúng vậy đó.",
+"short notice": "báo gấp, báo sát giờ",
+"might be more realistic": "có lẽ thực tế hơn",
+"stretch + time": "kéo dài (thời gian)",
+"thoughtful": "chu đáo",
+"be a mess": "rối tung, lộn xộn",
+"not suspect a thing": "không hề nghi ngờ gì",
+})
