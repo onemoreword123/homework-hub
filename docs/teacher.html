@@ -6,11 +6,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612041520">
-<link rel="modulepreload" href="js/config.js?v=202612041520">
+<link rel="modulepreload" href="js/db.js?v=202612051516">
+<link rel="modulepreload" href="js/config.js?v=202612051516">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612041520">
+<link rel="stylesheet" href="css/app.css?v=202612051516">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -35,9 +35,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612041520";
-import { renderLesson, renderHomework, answerKey } from "./js/topic.js?v=202612041520";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612041520";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612051516";
+import { attachNotes } from "./js/notes.js?v=202612051516";
+import { renderLesson, renderHomework, answerKey } from "./js/topic.js?v=202612051516";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612051516";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -367,6 +368,7 @@ async function preview(id) {
   const { recording } = renderHomework(dbody.querySelector("#ph"), topic, { answers: key, locked: true, showScript: true });
   if (recording) dbody.querySelector("#ph").insertAdjacentHTML("beforeend", `<section class="card"><h2>${esc(recording.title)}</h2><p class="small muted">${esc(recording.instructions || "")}</p>${recording.options.map((o, i) => `<p><b>${recording.options.length > 1 ? `Option ${i + 1}: ` : ""}${esc(o.title)}</b><br>${o.choices?.length ? `<span class="small">Choose one: ${o.choices.map(esc).join(" · ")}</span><br>` : ""}<span class="small muted">${o.questionsLabel ? esc(o.questionsLabel) + " " : ""}${o.questions.map(esc).join(" · ")}</span></p>`).join("")}</section>`);
   renderLesson(dbody.querySelector("#pl"), topic);
+  attachNotes(dbody.querySelector("#pl"), id);
 }
 
 /* ---------- students ---------- */

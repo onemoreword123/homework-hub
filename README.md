@@ -11,3 +11,4 @@ Homework site for OneMoreWord classes.
 - `supabase/functions/admin/` – teacher account tools (Supabase Edge Function)
 
 Student logins, answers and recordings are stored in Supabase, not in this repository.
+- Teacher notes (`docs/js/notes.js`, table `teacher_notes`, teachers only): in the teacher dashboard's lesson preview, phrases with a note are highlighted; click one for its meaning, collocations, speaking questions and optional sample answers. Select words in the lesson to add a note, or paste notes as text.
