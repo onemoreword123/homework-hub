@@ -1,6 +1,6 @@
 // Teacher-only phrase notes: highlight phrases in a lesson, click to see meaning, collocations,
 // speaking questions and (optional) sample answers. Stored in the "teacher_notes" table (teachers only).
-import { sb, esc, toast } from "./db.js?v=202612051628";
+import { sb, esc, toast } from "./db.js?v=202612071459";
 
 const css = `
 mark.tnote{background:#FFF1B8;border-bottom:2px dotted #C98A00;border-radius:3px;padding:0 1px;cursor:pointer;color:inherit}
@@ -106,7 +106,8 @@ const overlay = (html) => {
   const ov = document.createElement("div"); ov.className = "tn-ov"; ov.innerHTML = `<div class="tn-card">${html}<button class="tn-x" title="Close">×</button></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
-  ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".tn-x")) close(); });
+  let downOn = false; ov.addEventListener("mousedown", (e) => { downOn = e.target === ov; });
+  ov.addEventListener("click", (e) => { if ((e.target === ov && downOn) || e.target.closest(".tn-x")) close(); downOn = false; });
   const onKey = (e) => { if (e.key === "Escape") { close(); document.removeEventListener("keydown", onKey); } };
   document.addEventListener("keydown", onKey);
   return { ov, card: ov.firstElementChild, close };

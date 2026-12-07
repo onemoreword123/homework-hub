@@ -6,11 +6,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612051628">
-<link rel="modulepreload" href="js/config.js?v=202612051628">
+<link rel="modulepreload" href="js/db.js?v=202612071459">
+<link rel="modulepreload" href="js/config.js?v=202612071459">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612051628">
+<link rel="stylesheet" href="css/app.css?v=202612071459">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -35,10 +35,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612051628";
-import { attachNotes } from "./js/notes.js?v=202612051628";
-import { renderLesson, renderHomework, answerKey } from "./js/topic.js?v=202612051628";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612051628";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612071459";
+import { attachNotes } from "./js/notes.js?v=202612071459";
+import { renderLesson, renderHomework, answerKey } from "./js/topic.js?v=202612071459";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612071459";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -125,10 +125,20 @@ async function progress() {
 
 /* ---------- review drawer ---------- */
 const overlay = document.getElementById("overlay"), dbody = document.getElementById("dbody");
-const closeDrawer = () => { overlay.classList.add("hidden"); dbody.innerHTML = ""; document.body.style.overflow = ""; };
+let dirty = false; // unsaved typing in the review drawer
+dbody.addEventListener("input", () => { dirty = true; });
+dbody.addEventListener("click", (e) => { if (e.target.closest("#fsave,#fdraft,#funlock")) dirty = false; });
+window.addEventListener("beforeunload", (e) => { if (dirty && !overlay.classList.contains("hidden")) { e.preventDefault(); e.returnValue = ""; } });
+const closeDrawer = () => {
+  if (dirty && !confirm("You have feedback that isn't saved yet. Close without saving?")) return;
+  dirty = false; overlay.classList.add("hidden"); dbody.innerHTML = ""; document.body.style.overflow = "";
+};
 document.getElementById("dclose").onclick = closeDrawer;
-overlay.onclick = (e) => { if (e.target === overlay) closeDrawer(); };
-function openDrawer(title) { document.getElementById("dtitle").textContent = title; dbody.innerHTML = `<p class="muted">Loading…</p>`; overlay.classList.remove("hidden"); document.body.style.overflow = "hidden"; overlay.querySelector(".drawer").scrollTop = 0; }
+// Close only on a real click on the dark backdrop — not when a text selection drag ends outside the drawer.
+let downOnBackdrop = false;
+overlay.addEventListener("mousedown", (e) => { downOnBackdrop = e.target === overlay; });
+overlay.onclick = (e) => { if (e.target === overlay && downOnBackdrop) closeDrawer(); downOnBackdrop = false; };
+function openDrawer(title) { dirty = false; document.getElementById("dtitle").textContent = title; dbody.innerHTML = `<p class="muted">Loading…</p>`; overlay.classList.remove("hidden"); document.body.style.overflow = "hidden"; overlay.querySelector(".drawer").scrollTop = 0; }
 
 async function review(st, topicId, sub) {
   const topic = await loadTopic(topicId);
