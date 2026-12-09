@@ -318,3 +318,5 @@ table.t.gen td .ipa{white-space:normal}
 .ord-n{min-width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
 .ord-t{flex:1}
 .order-list button{padding:3px 9px}
+
+.link-row{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
