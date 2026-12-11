@@ -1,6 +1,6 @@
 // Small visual effects + Word of the day. No libraries; respects "reduce motion".
-import { esc, signSay } from "./db.js?v=202612111130";
-import { md } from "./topic.js?v=202612111130";
+import { esc, signSay } from "./db.js?v=202612111212";
+import { md } from "./topic.js?v=202612111212";
 
 export const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -57,7 +57,7 @@ function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(
 export async function wordOfTheDay(classId, topicIds, index) {
   if (!topicIds.length) return null;
   let all;
-  try { all = await (await fetch("topics/words.json", { cache: "no-cache" })).json(); } catch { return null; }
+  try { all = await (await fetch("topics/words.json")).json(); } catch { return null; }
   const seen = new Set(), pool = [];
   topicIds.forEach((id) => (all[id] || []).forEach((w) => {
     const k = w[0].replace(/\*/g, "").toLowerCase();
