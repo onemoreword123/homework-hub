@@ -6,15 +6,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612111222">
-<link rel="modulepreload" href="js/config.js?v=202612111222">
-<link rel="preload" as="image" href="img/a2-work.jpg">
+<link rel="modulepreload" href="js/db.js?v=202612111226">
+<link rel="modulepreload" href="js/config.js?v=202612111226">
 <title>OneMoreWord Homework Hub</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612111222">
-<script defer src="js/snow.js?v=202612111222"></script>
+<link rel="stylesheet" href="css/app.css?v=202612111226">
+<script defer src="js/snow.js?v=202612111226"></script>
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -25,13 +24,13 @@
 <main class="wrap" id="main"><p class="muted" style="padding:30px 0">Loading…</p></main>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612111222";
-import { renderLesson, renderHomework } from "./js/topic.js?v=202612111222";
-import { renderRecording } from "./js/recorder.js?v=202612111222";
-import { feedbackView } from "./js/feedback.js?v=202612111222";
-import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612111222";
-import { protectPage } from "./js/protect.js?v=202612111222";
-import { sceneFor } from "./js/scenes.js?v=202612111222";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612111226";
+import { renderLesson, renderHomework } from "./js/topic.js?v=202612111226";
+import { renderRecording } from "./js/recorder.js?v=202612111226";
+import { feedbackView } from "./js/feedback.js?v=202612111226";
+import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612111226";
+import { protectPage } from "./js/protect.js?v=202612111226";
+import { sceneFor, heroArt } from "./js/scenes.js?v=202612111226";
 protectPage();
 
 const main = document.getElementById("main");
@@ -57,7 +56,7 @@ async function list() {
   const topics = courseOrder(index, open).map((o) => index.find((t) => t.id === o.topic_id)).filter(Boolean).reverse(); // this class's course order, latest lesson first
   const openedAt = Object.fromEntries((open || []).map((o) => [o.topic_id, new Date(o.opened_at)]));
   const isNew = (id) => Date.now() - (openedAt[id] || 0) < 3 * 24 * 3600 * 1000;
-  main.innerHTML = `<section class="hero"><div class="hero-text"><div class="tag" style="align-self:flex-start">${esc(cls?.name || "")} ${cls?.level ? "· " + esc(cls.level) : ""}</div><h2>Hi ${esc(profile.full_name.split(" ")[0])}!<i>ready for one more word?</i></h2><p class="muted" style="margin:0">Here's your homework. The latest lesson is first.</p></div><div class="hero-art"><img src="img/a2-work.jpg" alt=""></div></section><div id="wotd"></div>
+  main.innerHTML = `<section class="hero"><div class="hero-text"><div class="tag" style="align-self:flex-start">${esc(cls?.name || "")} ${cls?.level ? "· " + esc(cls.level) : ""}</div><h2>Hi ${esc(profile.full_name.split(" ")[0])}!<i>ready for one more word?</i></h2><p class="muted" style="margin:0">Here's your homework. The latest lesson is first.</p></div>${heroArt()}</section><div id="wotd"></div>
     ${topics.length ? `<div class="topics">${topics.map((t) => {
       const s = subs[t.id] || {};
       const hasHw = t.homework !== false;

@@ -32,3 +32,22 @@ export function sceneFor(id = "") {
   const [tile, ink, draw] = S[base] || S.default;
   return `<div class="tile" style="background:${tile}"><svg class="scene" viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="${ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${draw()}</g></svg></div>`;
 }
+
+// Welcome banner art: snowy hills with six-armed snowflakes falling (Dec–6 Jan); calm sunny hills otherwise.
+export function heroArt(date = new Date()) {
+  const snowy = date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 6);
+  const flake = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">${[0, 60, 120].map((a) => `<g transform="rotate(${a})"><path d="M0-10V10M0-6l-3-3M0-6l3-3M0 6l-3 3M0 6l3 3"/></g>`).join("")}</g></svg>`;
+  const flakes = snowy ? Array.from({ length: 18 }, (_, i) => {
+    const left = (i * 61) % 100, size = 16 + ((i * 7) % 4) * 7, dur = 7 + ((i * 5) % 6), delay = -((i * 13) % 10);
+    return `<span class="hf" style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s"><i style="animation-delay:${delay / 2}s">${flake}</i></span>`;
+  }).join("") : "";
+  const sky = snowy ? "#D8E9EC" : "#E3F1E4";
+  return `<div class="hero-art hero-scene" style="background:${sky}">
+    <svg class="hero-hills" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      ${snowy ? "" : `<circle cx="300" cy="60" r="26" fill="#F5D88A"/>`}
+      <path d="M0 150q90-40 190-10t210-20V200H0z" fill="${snowy ? "#F7FBFA" : "#CFE5D3"}"/>
+      <path d="M0 175q120-30 230-5t170-10V200H0z" fill="${snowy ? "#FFFFFF" : "#B9D7A8"}"/>
+      <g fill="${snowy ? "#9CC3AE" : "#7FAF8E"}"><path d="M300 150l14-34 14 34z"/><path d="M322 156l11-26 11 26z"/><path d="M96 158l12-28 12 28z"/></g>
+      ${snowy ? `<g fill="#FFFFFF"><path d="M305 138l9-22 9 22z" opacity=".85"/><path d="M326 146l7-16 7 16z" opacity=".85"/></g>` : ""}
+    </svg>${flakes}</div>`;
+}
