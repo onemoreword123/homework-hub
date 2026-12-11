@@ -37,8 +37,8 @@ export function sceneFor(id = "") {
 export function heroArt(date = new Date()) {
   const snowy = date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 6);
   const flake = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">${[0, 60, 120].map((a) => `<g transform="rotate(${a})"><path d="M0-10V10M0-6l-3-3M0-6l3-3M0 6l-3 3M0 6l3 3"/></g>`).join("")}</g></svg>`;
-  const flakes = snowy ? Array.from({ length: 18 }, (_, i) => {
-    const left = (i * 61) % 100, size = 16 + ((i * 7) % 4) * 7, dur = 7 + ((i * 5) % 6), delay = -((i * 13) % 10);
+  const flakes = snowy ? Array.from({ length: 22 }, (_, i) => {
+    const left = (i * 61) % 100, size = 9 + ((i * 7) % 4) * 3, dur = 7 + ((i * 5) % 6), delay = -((i * 13) % 10);
     return `<span class="hf" style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s"><i style="animation-delay:${delay / 2}s">${flake}</i></span>`;
   }).join("") : "";
   const sky = snowy ? "#D8E9EC" : "#E3F1E4";
