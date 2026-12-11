@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612111739">
-<link rel="modulepreload" href="js/config.js?v=202612111739">
+<link rel="modulepreload" href="js/db.js?v=202612112229">
+<link rel="modulepreload" href="js/config.js?v=202612112229">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612111739">
+<link rel="stylesheet" href="css/app.css?v=202612112229">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -27,6 +27,7 @@
     <button data-tab="progress" class="on">📊 Progress</button>
     <button data-tab="topics">📚 Topics</button>
     <button data-tab="students">👥 Students</button>
+    <button data-tab="slides">🎞 Slides</button>
   </div>
   <div id="pane"><p class="muted">Loading…</p></div>
 </main>
@@ -37,10 +38,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612111739";
-import { attachNotes } from "./js/notes.js?v=202612111739";
-import { renderLesson, renderHomework, answerKey } from "./js/topic.js?v=202612111739";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612111739";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612112229";
+import { attachNotes } from "./js/notes.js?v=202612112229";
+import { renderLesson, renderHomework, answerKey } from "./js/topic.js?v=202612112229";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612112229";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -93,6 +94,7 @@ async function classData() {
 }
 
 async function render() {
+  if (S.tab === "slides") { try { await slides(); } catch (e) { pane.innerHTML = `<div class="card"><p>${esc(e.message)}</p></div>`; } return; }
   if (!S.classId) { pane.innerHTML = `<div class="card"><p>No classes yet. Click “+ New class”.</p></div>`; return; }
   pane.innerHTML = `<p class="muted">Loading…</p>`;
   try {
@@ -453,6 +455,75 @@ async function exportCsv() {
 
 await loadClasses();
 render();
+
+// ---------- 🎞 Slides (teacher only: your own decks, stored privately or as web links) ----------
+async function slides() {
+  const index = await loadTopicIndex();
+  const tmeta = Object.fromEntries(index.map((t) => [t.id, t]));
+  const { data: list, error } = await c.from("slides").select("*").order("created_at", { ascending: false });
+  if (error) {
+    pane.innerHTML = `<div class="card"><h2>🎞 Slides</h2><p>${/slides/.test(error.message) ? "The slide library isn't set up yet. Ask Claude to finish the setup (one database step)." : esc(error.message)}</p></div>`;
+    return;
+  }
+  const opts = index.filter((t) => t.kind !== "lab").map((t) => `<option value="${esc(t.id)}">${esc(t.level || "")} · ${esc(t.title)}</option>`).join("");
+  const rows = (list || []).map((d) => {
+    const t = d.topic_id && tmeta[d.topic_id];
+    return `<div class="slide-row"><div class="slide-ic">${d.kind === "file" ? "🎞" : "🔗"}</div><div style="flex:1;min-width:0"><b>${esc(d.title)}</b><div class="small muted">${t ? `${esc(t.level || "")} · ${esc(t.title)} · ` : ""}${d.kind === "file" ? "Private file" : esc(d.url.replace(/^https?:\/\//, "").slice(0, 60))}</div></div>
+      <button class="sm" data-show="${d.id}">▶ Present</button><button class="ghost sm" data-del="${d.id}" aria-label="Delete ${esc(d.title)}">🗑</button></div>`;
+  }).join("") || `<p class="muted small">No slides yet. Add your first deck above.</p>`;
+  pane.innerHTML = `<div class="card"><h2>🎞 My slides</h2><p class="small muted">Only you can see this tab. Upload a slide deck (<b>.html</b> file) to keep it private, or save a web link.</p>
+    <div class="slide-form">
+      <label>Title<input type="text" id="slTitle" placeholder="e.g. Planning a group event: vocab"></label>
+      <label>Lesson (optional)<select id="slTopic"><option value="">—</option>${opts}</select></label>
+      <label>Web link (or upload a file below)<input type="text" id="slUrl" placeholder="https://…"></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="btn ghost sm btnlink upl">Choose .html file…<input type="file" accept=".html,.htm,text/html" id="slFile" hidden></label><span class="small" id="slFileName"></span><button id="slAdd" style="margin-left:auto">＋ Add</button></div>
+    </div></div>
+    <div class="card"><h2>Library</h2>${rows}</div>`;
+  const file = pane.querySelector("#slFile");
+  file.onchange = () => {
+    const f = file.files[0];
+    pane.querySelector("#slFileName").textContent = f ? f.name : "";
+    if (f && !pane.querySelector("#slTitle").value) pane.querySelector("#slTitle").value = f.name.replace(/\.html?$/i, "").replace(/[-_]+/g, " ");
+  };
+  pane.querySelector("#slAdd").onclick = async () => {
+    const title = pane.querySelector("#slTitle").value.trim();
+    const topic_id = pane.querySelector("#slTopic").value || null;
+    const url = pane.querySelector("#slUrl").value.trim();
+    const f = file.files[0];
+    if (!title) return alert("Give the deck a title.");
+    if (!f && !/^https:\/\//i.test(url)) return alert("Choose an .html file or paste a link starting with https://");
+    const btn = pane.querySelector("#slAdd"); btn.disabled = true; btn.textContent = "Saving…";
+    try {
+      if (f) {
+        const path = `${crypto.randomUUID()}.html`;
+        must(await c.storage.from("slides").upload(path, f, { contentType: "text/html", upsert: false }));
+        must(await c.from("slides").insert({ title, topic_id, kind: "file", path }));
+      } else must(await c.from("slides").insert({ title, topic_id, kind: "link", url }));
+      toast("Deck saved"); slides();
+    } catch (e) { alert(e.message); btn.disabled = false; btn.textContent = "＋ Add"; }
+  };
+  pane.querySelectorAll("[data-show]").forEach((b) => (b.onclick = async () => {
+    const d = list.find((x) => x.id === b.dataset.show);
+    if (d.kind === "link") return window.open(d.url, "_blank", "noopener");
+    const w = window.open("", "_blank");
+    if (w) w.document.write('<p style="font:16px system-ui;padding:2em;color:#2E5A44">Opening slides…</p>');
+    try {
+      const { data, error } = await c.storage.from("slides").download(d.path);
+      if (error) throw error;
+      const blobUrl = URL.createObjectURL(new Blob([await data.text()], { type: "text/html" }));
+      if (w) w.location.href = blobUrl; else location.href = blobUrl;
+    } catch (e) { if (w) w.close(); alert(e.message); }
+  }));
+  pane.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => {
+    const d = list.find((x) => x.id === b.dataset.del);
+    if (!confirm(`Delete “${d.title}”? This can't be undone.`)) return;
+    try {
+      if (d.kind === "file") must(await c.storage.from("slides").remove([d.path]));
+      must(await c.from("slides").delete().eq("id", d.id));
+      toast("Deleted"); slides();
+    } catch (e) { alert(e.message); }
+  }));
+}
 </script>
 </body>
 </html>

@@ -421,3 +421,8 @@ main>.card,main>.hero,.topic-card,.lesson-banner{animation:rise .35s ease-out bo
 .cell.done{background:#FFF0BF;color:#6B4E00;box-shadow:inset 0 0 0 1px #F2DC8E}
 .cell.reviewed{background:#D2EDD8;color:#1F5132}
 .cell.none{color:#A7B5AB}
+.slide-form{display:grid;gap:12px;margin-top:10px}
+.slide-form label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.slide-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.slide-row:first-of-type{border-top:0}
+.slide-ic{width:42px;height:42px;border-radius:14px;background:var(--navy-soft);display:grid;place-items:center;font-size:20px;flex:none}
