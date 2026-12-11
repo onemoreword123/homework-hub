@@ -418,3 +418,6 @@ main>.card,main>.hero,.topic-card,.lesson-banner{animation:rise .35s ease-out bo
 @keyframes santa-flop{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
 @keyframes santa-pom{0%,100%{transform:translateY(0)}50%{transform:translateY(2px) scale(.94)}}
 @media (prefers-reduced-motion:reduce){.santa,.santa-top,.santa-pom{animation:none}}
+.cell.done{background:#FFF0BF;color:#6B4E00;box-shadow:inset 0 0 0 1px #F2DC8E}
+.cell.reviewed{background:#D2EDD8;color:#1F5132}
+.cell.none{color:#A7B5AB}
