@@ -36,7 +36,7 @@ for f in sys.argv[1:]:
                 if not text: continue
                 h = hashlib.sha1(text.lower().encode()).hexdigest()[:10]; path = f"audio/v/{h}.mp3"
                 if not os.path.exists(f"{site}/{path}"):
-                    a, sr = k.create(text, voice="bf_emma", speed=0.88, lang="en-gb")
+                    a, sr = k.create(text, voice="bf_emma", speed=1.0, lang="en-gb")
                     a = np.concatenate([np.zeros(int(sr*0.05), dtype=a.dtype), a, np.zeros(int(sr*0.15), dtype=a.dtype)])
                     sf.write("/tmp/v.wav", a, sr)
                     subprocess.run(["ffmpeg","-y","-loglevel","error","-i","/tmp/v.wav","-ac","1","-codec:a","libmp3lame","-b:a","56k",f"{site}/{path}"], check=True)
@@ -47,7 +47,7 @@ for f in sys.argv[1:]:
             h = hashlib.sha1(text.lower().encode()).hexdigest()[:10]
             path = f"audio/v/{h}.mp3"
             if not os.path.exists(f"{site}/{path}"):
-                a, sr = k.create(text, voice="bf_emma", speed=0.88, lang="en-gb")
+                a, sr = k.create(text, voice="bf_emma", speed=1.0, lang="en-gb")
                 a = np.concatenate([np.zeros(int(sr*0.05), dtype=a.dtype), a, np.zeros(int(sr*0.15), dtype=a.dtype)])
                 sf.write("/tmp/v.wav", a, sr)
                 subprocess.run(["ffmpeg","-y","-loglevel","error","-i","/tmp/v.wav","-ac","1","-codec:a","libmp3lame","-b:a","56k",f"{site}/{path}"], check=True)
