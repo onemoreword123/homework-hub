@@ -1,6 +1,6 @@
 // Small visual effects + Word of the day. No libraries; respects "reduce motion".
-import { esc, signSay } from "./db.js?v=202612091008";
-import { md } from "./topic.js?v=202612091008";
+import { esc, signSay } from "./db.js?v=202612111130";
+import { md } from "./topic.js?v=202612111130";
 
 export const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -71,14 +71,15 @@ export async function wordOfTheDay(classId, topicIds, index) {
 
 export function wordCard(pick, { popup = false } = {}) {
   const [term, ipa, pos, vi, audio, example] = pick.w;
-  return `<div class="wotd ${popup ? "pop" : ""}">
+  const art = popup ? `<div class="pop-art"><svg class="scene" viewBox="0 0 420 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#2E5A44" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="sw" style="transform-origin:50% 100%"><path d="M70 110C70 84 80 56 100 38" fill="none"/><path d="M84 80c-18-4-26-18-20-28c12 4 20 14 20 28zM92 58c4-16 18-24 28-18c-4 12-14 18-28 18zM98 44c-14-6-18-20-10-28c10 6 14 16 10 28z" fill="#B9D7A8"/></g><g class="sw" style="transform-origin:50% 100%;animation-delay:1s"><path d="M350 110c0-24-6-46-22-62" fill="none"/><path d="M340 80c16-6 22-20 16-30c-12 4-18 16-16 30zM332 60c-6-14-20-20-28-14c6 12 16 16 28 14z" fill="#CFE5D3"/></g><path class="fl" d="M210 20l3.5 10.5L224 34l-10.5 3.5L210 48l-3.5-10.5L196 34l10.5-3.5z" fill="#F2C6A0" stroke="none"/><path class="fl" style="animation-delay:1.2s" d="M250 58l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff" stroke="none"/><path class="fl" style="animation-delay:.6s" d="M168 62l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff" stroke="none"/></g></svg></div><div class="pop-body">` : "";
+  return `<div class="wotd ${popup ? "pop" : ""}">${art}
     <div class="wotd-head"><span class="sparkle">✨</span> Word of the day</div>
     <div class="wotd-term">${audio ? `<button type="button" class="say" data-say="${esc(audio)}" aria-label="Listen">🔊</button>` : ""}${md(term.includes("**") ? term : `**${term}**`)}</div>
     <div class="wotd-ipa">${esc(ipa)}${pos ? ` <span class="pos">(${esc(pos)})</span>` : ""}</div>
     <div class="wotd-vi">${esc(vi)}</div>
     ${example ? `<div class="wotd-ex">“${md(example)}”</div>` : ""}
     ${pick.topic ? `<div class="wotd-from">from <b>${esc(pick.topic.title)}</b></div>` : ""}
-    ${popup ? `<button class="accent" data-close style="margin-top:14px;width:100%;justify-content:center">Got it! 👍</button>` : ""}
+    ${popup ? `<button class="accent" data-close style="margin-top:14px;width:100%;justify-content:center">Got it!</button></div>` : ""}
   </div>`;
 }
 

@@ -6,11 +6,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612091008">
-<link rel="modulepreload" href="js/config.js?v=202612091008">
+<link rel="modulepreload" href="js/db.js?v=202612111130">
+<link rel="modulepreload" href="js/config.js?v=202612111130">
 <title>OneMoreWord Homework Hub</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202612091008">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=202612111130">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -21,12 +21,13 @@
 <main class="wrap" id="main"><p class="muted" style="padding:30px 0">Loading…</p></main>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612091008";
-import { renderLesson, renderHomework } from "./js/topic.js?v=202612091008";
-import { renderRecording } from "./js/recorder.js?v=202612091008";
-import { feedbackView } from "./js/feedback.js?v=202612091008";
-import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612091008";
-import { protectPage } from "./js/protect.js?v=202612091008";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612111130";
+import { renderLesson, renderHomework } from "./js/topic.js?v=202612111130";
+import { renderRecording } from "./js/recorder.js?v=202612111130";
+import { feedbackView } from "./js/feedback.js?v=202612111130";
+import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612111130";
+import { protectPage } from "./js/protect.js?v=202612111130";
+import { sceneFor } from "./js/scenes.js?v=202612111130";
 protectPage();
 
 const main = document.getElementById("main");
@@ -52,7 +53,7 @@ async function list() {
   const topics = courseOrder(index, open).map((o) => index.find((t) => t.id === o.topic_id)).filter(Boolean).reverse(); // this class's course order, latest lesson first
   const openedAt = Object.fromEntries((open || []).map((o) => [o.topic_id, new Date(o.opened_at)]));
   const isNew = (id) => Date.now() - (openedAt[id] || 0) < 3 * 24 * 3600 * 1000;
-  main.innerHTML = `<div class="card" style="margin-bottom:0"><div class="tag">${esc(cls?.name || "")} ${cls?.level ? "· " + esc(cls.level) : ""}</div><h2>Hi ${esc(profile.full_name.split(" ")[0])}!</h2><p class="muted">Here's your homework. The latest lesson is first.</p><div id="wotd"></div></div>
+  main.innerHTML = `<section class="hero"><div class="hero-text"><div class="tag" style="align-self:flex-start">${esc(cls?.name || "")} ${cls?.level ? "· " + esc(cls.level) : ""}</div><h2>Hi ${esc(profile.full_name.split(" ")[0])}!<i>ready for one more word?</i></h2><p class="muted" style="margin:0">Here's your homework. The latest lesson is first.</p></div><div class="hero-art"><img src="img/a2-work.jpg" alt=""></div></section><div id="wotd"></div>
     ${topics.length ? `<div class="topics">${topics.map((t) => {
       const s = subs[t.id] || {};
       const hasHw = t.homework !== false;
@@ -62,9 +63,9 @@ async function list() {
       const nw = isNew(t.id) && !s.exercises_submitted_at ? `<span class="pill new"><span class="sparkle">✨</span> New</span>` : "";
       if (t.kind === "lab") {
         const st = s.exercises_submitted_at ? `<span class="pill ok">Submitted · ${s.score}/${s.max_score}</span>` : s.draft ? `<span class="pill warn">✍️ In progress</span>` : `<span class="pill warn">To do</span>`;
-        return `<a class="topic-card" href="reading.html#${esc(t.id)}"><div class="emoji">${t.emoji || "📘"}</div><h3>${esc(t.title)}</h3><div class="status">${nw}<span class="pill">📰 Reading lab</span>${st}${fb}</div></a>`;
+        return `<a class="topic-card" href="reading.html#${esc(t.id)}">${sceneFor(t.id)}<div class="tc-body"><h3>${esc(t.title)}</h3><div class="status">${nw}<span class="pill">📰 Reading lab</span>${st}${fb}</div></div></a>`;
       }
-      return `<a class="topic-card" href="#/t/${esc(t.id)}"><div class="emoji">${t.emoji || "📘"}</div><h3>${esc(t.title)}</h3><div class="status">${nw}${ex}${rec}${fb}</div></a>`;
+      return `<a class="topic-card" href="#/t/${esc(t.id)}">${sceneFor(t.id)}<div class="tc-body"><h3>${esc(t.title)}</h3><div class="status">${nw}${ex}${rec}${fb}</div></div></a>`;
     }).join("")}</div>` : `<div class="card"><p>No homework yet. Your teacher will open topics here after each class.</p></div>`}`;
   // ✨ Word of the day (from lessons this class has open)
   const pick = await wordOfTheDay(profile.class_id, topics.map((t) => t.id), index);

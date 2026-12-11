@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612091008">
-<link rel="modulepreload" href="js/config.js?v=202612091008">
+<link rel="modulepreload" href="js/db.js?v=202612111130">
+<link rel="modulepreload" href="js/config.js?v=202612111130">
 <title>OneMoreWord · Reading Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#FBF8F2; --card:#FFFFFF; --ink:#1F2328; --muted:#5E6670; --line:#E6E0D4;
@@ -186,9 +186,9 @@ footer{max-width:820px; margin:0 auto; padding:30px 20px 90px; font-size:12.5px;
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { sb, requireUser, loadTopic, esc, fmtDate } from "./js/db.js?v=202612091008";
-import { feedbackView } from "./js/feedback.js?v=202612091008";
-import { protectPage } from "./js/protect.js?v=202612091008";
+import { sb, requireUser, loadTopic, esc, fmtDate } from "./js/db.js?v=202612111130";
+import { feedbackView } from "./js/feedback.js?v=202612111130";
+import { protectPage } from "./js/protect.js?v=202612111130";
 
 /* ============ WHO / WHAT ============ */
 const [topicId, viewStudent] = decodeURIComponent(location.hash.slice(1)).split("/");
