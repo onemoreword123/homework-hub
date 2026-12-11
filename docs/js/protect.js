@@ -1,4 +1,4 @@
-import { mediaPath, mediaUrls } from "./db.js?v=202612111228";
+import { mediaPath, mediaUrls } from "./db.js?v=202612111443";
 // Copy protection for student pages.
 // Students can't select/copy lesson or homework content, right-click, save, print or drag media.
 // They CAN still copy their teacher's full corrected version ("Bản sửa đầy đủ") and use their own answer boxes.

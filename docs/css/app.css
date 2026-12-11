@@ -410,3 +410,11 @@ main>.card,main>.hero,.topic-card,.lesson-banner{animation:rise .35s ease-out bo
 @keyframes hf-fall{to{transform:translateY(330px) rotate(200deg)}}
 @keyframes hf-sway{from{transform:translateX(-10px)}to{transform:translateX(10px)}}
 @media (prefers-reduced-motion:reduce){.hf,.hf i{animation:none}.hf{top:auto;bottom:40%}}
+.santa{display:inline-block;vertical-align:-.08em;transform-origin:30% 90%;animation:santa-tilt 3.2s ease-in-out infinite}
+.santa svg{display:block;overflow:visible}
+.santa-top{transform-box:fill-box;transform-origin:10% 100%;animation:santa-flop 3.2s ease-in-out infinite}
+.santa-pom{transform-box:fill-box;transform-origin:center;animation:santa-pom 3.2s ease-in-out infinite}
+@keyframes santa-tilt{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(4deg)}}
+@keyframes santa-flop{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes santa-pom{0%,100%{transform:translateY(0)}50%{transform:translateY(2px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.santa,.santa-top,.santa-pom{animation:none}}
