@@ -444,3 +444,5 @@ main>.card,main>.hero,.topic-card,.lesson-banner{animation:rise .35s ease-out bo
 .show-vocab .v-more{display:block;animation:rise .25s ease-out both}
 .v-vi{display:block;font-weight:700;color:var(--deep)}
 .v-ex{display:block;color:var(--muted);font-style:italic}
+table.t.gen td.struct{color:#a40000}
+table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}

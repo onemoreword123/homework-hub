@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay } from "./db.js?v=202612121701";
-import { guardAudio } from "./protect.js?v=202612121701";
+import { esc, signSay } from "./db.js?v=202612121706";
+import { guardAudio } from "./protect.js?v=202612121706";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim();
@@ -22,8 +22,10 @@ export function renderLesson(el, topic) {
     const links = (b.links || []).filter((l) => /^https:\/\//.test(l.url)).map((l) => `<a class="btn ${/youtu/.test(l.url) ? "video-btn" : "ghost"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(" ");
     const linkRow = links ? `<p class="link-row">${links}</p>` : "";
     if (b.type === "table") {
+      // structure / phrase columns are shown in red, like the grammar tables in the Word files
+      const structCols = new Set(b.head.map((h, i) => (/^(useful expressions?|structures?|phrases?|you say!?)$/i.test(String(h).trim()) ? i : -1)).filter((i) => i >= 0));
       const cell = (t, au) => (au ? `<button type="button" class="say" data-say="${esc(au)}" aria-label="Listen">🔊</button>` : "") + md(t).replace(/\n/g, "<br>").replace(/(^|[\s(>])(\/[^\/\s<][^\/<]*\/)/g, '$1<span class="ipa">$2</span>');
-      return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}${b.title ? `<h2>${md(b.title)}</h2>` : ""}<div class="grid-wrap"><table class="t gen"><tr>${b.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${b.rows.map((r, ri) => `<tr>${r.map((c, ci) => `<td>${cell(c, b.say?.[ri]?.[ci])}</td>`).join("")}</tr>`).join("")}</table></div>${linkRow}</section>`;
+      return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}${b.title ? `<h2>${md(b.title)}</h2>` : ""}<div class="grid-wrap"><table class="t gen"><tr>${b.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${b.rows.map((r, ri) => `<tr>${r.map((c, ci) => `<td${structCols.has(ci) ? ' class="struct"' : ""}>${cell(c, b.say?.[ri]?.[ci])}</td>`).join("")}</tr>`).join("")}</table></div>${linkRow}</section>`;
     }
     if (b.type === "grammar2") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}${b.title ? `<h2>${md(b.title)}</h2>` : ""}<div class="grid-wrap"><table class="g2"><tr><th>Mục đích</th><th>Structure</th><th>Example</th></tr>${b.groups.map((g) => g.items.map((it, i) => `<tr>${i === 0 ? `<td class="purpose" rowspan="${g.items.length}" style="background:${esc(g.color || "#eef")}">${md(g.purpose)}</td>` : ""}<td class="struct">${md(it[0])}</td><td class="ex">${md(it[1] || "")}</td></tr>`).join("")).join("")}</table></div></section>`;
     if (b.type === "dialogue") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}<h2 class="dlg-title">${md(b.title)}</h2><p class="context">${md(b.context)}</p><div class="dialogue">${b.lines.map(([w, t]) => `<p>${w ? `<b class="who">${esc(w)}:</b>` : ""}${md(t)}</p>`).join("")}</div>${b.vocab?.length ? `<div class="vocab-head"><h3>Từ vựng cần nhớ</h3>${b.vocab.some((v) => v[6] || v[5]) ? `<button type="button" class="ghost sm vtoggle" aria-pressed="false">👁 Hiện nghĩa</button>` : ""}</div><div class="vocab-list">${b.vocab.map(([w, ipa, pos, m, au, ex, vi]) => `<div>${au ? `<button type="button" class="say" data-say="${esc(au)}" aria-label="Listen">🔊</button>` : ""}${w.includes("**") ? md(w) : `<b>${esc(w)}</b>`} <span class="ipa">${esc(ipa)}</span> <span class="pos">(${esc(pos)})</span>${m ? `: ${md(m)}` : ""}${vi || ex ? `<div class="v-more">${vi ? `<span class="v-vi">${esc(vi)}</span>` : ""}${ex ? `<span class="v-ex">${md(ex)}</span>` : ""}</div>` : ""}</div>`).join("")}</div>` : ""}${b.image ? `<a href="${esc(b.image)}" target="_blank" rel="noopener"><img class="lesson-fig" src="${esc(b.image)}" alt="" loading="lazy"></a>` : ""}</section>`;
