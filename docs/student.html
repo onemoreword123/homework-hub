@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612112229">
-<link rel="modulepreload" href="js/config.js?v=202612112229">
+<link rel="modulepreload" href="js/db.js?v=202612121655">
+<link rel="modulepreload" href="js/config.js?v=202612121655">
 <title>OneMoreWord Homework Hub</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612112229">
+<link rel="stylesheet" href="css/app.css?v=202612121655">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -23,13 +23,13 @@
 <main class="wrap" id="main"><p class="muted" style="padding:30px 0">Loading…</p></main>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612112229";
-import { renderLesson, renderHomework } from "./js/topic.js?v=202612112229";
-import { renderRecording } from "./js/recorder.js?v=202612112229";
-import { feedbackView } from "./js/feedback.js?v=202612112229";
-import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612112229";
-import { protectPage } from "./js/protect.js?v=202612112229";
-import { sceneFor, heroArt } from "./js/scenes.js?v=202612112229";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612121655";
+import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612121655";
+import { renderRecording } from "./js/recorder.js?v=202612121655";
+import { feedbackView } from "./js/feedback.js?v=202612121655";
+import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612121655";
+import { protectPage } from "./js/protect.js?v=202612121655";
+import { sceneFor, heroArt } from "./js/scenes.js?v=202612121655";
 protectPage();
 
 const main = document.getElementById("main");
@@ -61,13 +61,14 @@ async function list() {
       const hasHw = t.homework !== false;
       const ex = !hasHw ? `<span class="pill">📖 Lesson notes</span>` : s.exercises_submitted_at ? `<span class="pill ok">Exercises ${s.score}/${s.max_score}</span>` : `<span class="pill warn">Exercises to do</span>`;
       const rec = !hasHw ? "" : s.recording_path ? `<span class="pill ok">🎤 Sent</span>` : `<span class="pill warn">🎤 To do</span>`;
-      const fb = s.reviewed_at ? `<span class="pill accent">💬 Feedback</span>` : "";
+      const wr = hasHw && t.writing ? (s.writing_submitted_at ? `<span class="pill ok">✍️ Sent</span>` : `<span class="pill warn">✍️ To do</span>`) : "";
+      const fb = s.reviewed_at || s.writing_reviewed_at ? `<span class="pill accent">💬 Feedback</span>` : "";
       const nw = isNew(t.id) && !s.exercises_submitted_at ? `<span class="pill new"><span class="sparkle">✨</span> New</span>` : "";
       if (t.kind === "lab") {
         const st = s.exercises_submitted_at ? `<span class="pill ok">Submitted · ${s.score}/${s.max_score}</span>` : s.draft ? `<span class="pill warn">✍️ In progress</span>` : `<span class="pill warn">To do</span>`;
         return `<a class="topic-card" href="reading.html#${esc(t.id)}">${sceneFor(t.id)}<div class="tc-body"><h3>${esc(t.title)}</h3><div class="status">${nw}<span class="pill">📰 Reading lab</span>${st}${fb}</div></div></a>`;
       }
-      return `<a class="topic-card" href="#/t/${esc(t.id)}">${sceneFor(t.id)}<div class="tc-body"><h3>${esc(t.title)}</h3><div class="status">${nw}${ex}${rec}${fb}</div></div></a>`;
+      return `<a class="topic-card" href="#/t/${esc(t.id)}">${sceneFor(t.id)}<div class="tc-body"><h3>${esc(t.title)}</h3><div class="status">${nw}${ex}${wr}${rec}${fb}</div></div></a>`;
     }).join("")}</div>` : `<div class="card"><p>No homework yet. Your teacher will open topics here after each class.</p></div>`}`;
   // Animate card pictures only while they are on screen (saves battery on phones).
   if ("IntersectionObserver" in window) {
@@ -112,9 +113,10 @@ async function topicPage(id, tab) {
     if (!hasHw) { el.innerHTML = `<div class="card"><h2>Homework coming soon</h2><p class="muted">Your teacher hasn't added the homework for this lesson yet. Check back later!</p></div>`; return; }
     if (sub?.reviewed_at) el.insertAdjacentHTML("beforeend", `<div class="feedback" style="margin-top:18px">💬 Your teacher left feedback${sub.teacher_mark ? `: <b>${esc(sub.teacher_mark)}</b>` : ""}. <a href="#" data-fb>Read it</a></div>`);
     const ex = document.createElement("div"); el.appendChild(ex);
+    const wrEl = document.createElement("div"); el.appendChild(wrEl);
     const recEl = document.createElement("div"); el.appendChild(recEl);
     const locked = !!sub?.exercises_submitted_at;
-    const { recording } = renderHomework(ex, topic, {
+    const { recording, writing } = renderHomework(ex, topic, {
       answers: sub?.answers, locked, showScript: locked,
       onSubmit: async (answers, score, max) => {
         const { data, error } = await c.from("submissions").upsert({ student_id: user.id, topic_id: id, answers, score, max_score: max }, { onConflict: "student_id,topic_id" }).select().single();
@@ -124,6 +126,17 @@ async function topicPage(id, tab) {
       },
     });
     el.querySelector("[data-fb]")?.addEventListener("click", (e) => { e.preventDefault(); show("feedback"); });
+    if (writing) {
+      const drawWriting = () => renderWriting(wrEl, writing, {
+        sentences: sub?.writing, feedback: sub?.writing_feedback, submittedAt: sub?.writing_submitted_at, reviewedAt: sub?.writing_reviewed_at,
+        onSubmit: async (vals) => {
+          const { data, error } = await c.from("submissions").upsert({ student_id: user.id, topic_id: id, writing: vals }, { onConflict: "student_id,topic_id" }).select().single();
+          if (error) throw error;
+          sub = data; toast("Sentences sent to your teacher ✍️"); drawWriting();
+        },
+      });
+      drawWriting();
+    }
     if (recording) {
       const saveRec = async (blob, ext, option) => {
         const path = `${user.id}/${id}-${Date.now()}.${ext}`;

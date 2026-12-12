@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612112229">
-<link rel="modulepreload" href="js/config.js?v=202612112229">
+<link rel="modulepreload" href="js/db.js?v=202612121655">
+<link rel="modulepreload" href="js/config.js?v=202612121655">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612112229">
+<link rel="stylesheet" href="css/app.css?v=202612121655">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -38,10 +38,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612112229";
-import { attachNotes } from "./js/notes.js?v=202612112229";
-import { renderLesson, renderHomework, answerKey } from "./js/topic.js?v=202612112229";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612112229";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612121655";
+import { attachNotes } from "./js/notes.js?v=202612121655";
+import { renderLesson, renderHomework, answerKey, writingItems } from "./js/topic.js?v=202612121655";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612121655";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -112,16 +112,17 @@ async function progress() {
     return;
   }
   const byKey = Object.fromEntries(subs.map((s) => [s.student_id + "|" + s.topic_id, s]));
-  const toReview = subs.filter((s) => (s.exercises_submitted_at || s.recording_path) && !s.reviewed_at && opened.some((o) => o.topic_id === s.topic_id)).length;
+  const pending = (s) => ((s.exercises_submitted_at || s.recording_path) && !s.reviewed_at) || (s.writing_submitted_at && !s.writing_reviewed_at);
+  const toReview = subs.filter((s) => pending(s) && opened.some((o) => o.topic_id === s.topic_id)).length;
   pane.innerHTML = `<div class="card">
     <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><h2>${esc(cls().name)} · Progress</h2>${toReview ? `<span class="pill accent">${toReview} waiting for review</span>` : `<span class="pill ok">All reviewed</span>`}</div>
     <p class="small muted">Click a cell to see answers, listen to the recording and leave feedback. <span class="cell none">–</span> not started · <span class="cell done">submitted</span> · <span class="cell reviewed">reviewed ✓</span></p>
     <div class="grid-wrap"><table class="grid"><tr><th>Student</th>${opened.map((o) => { const t = topicMeta(o.topic_id); return `<th>${t.emoji || ""} ${esc(t.title)}${t.level ? ` <span class="pill">${esc(t.level)}</span>` : ""}</th>`; }).join("")}</tr>
     ${students.map((st) => `<tr><td><b>${esc(st.full_name)}</b><br><span class="small muted">${esc(st.username)}</span></td>${opened.map((o) => {
       const s = byKey[st.id + "|" + o.topic_id];
-      const state = !s || (!s.exercises_submitted_at && !s.recording_path) ? "none" : s.reviewed_at ? "reviewed" : "done";
+      const state = !s || (!s.exercises_submitted_at && !s.recording_path && !s.writing_submitted_at) ? "none" : pending(s) ? "done" : "reviewed";
       const secs = s?.draft ? Object.keys(s.draft).filter((k) => k.startsWith("sub-")).length : 0;
-      const txt = state === "none" ? (s?.draft ? `✍️${secs ? ` ${secs} sec.` : ""}` : "–") : `${s.exercises_submitted_at ? `${s.score}/${s.max_score}` : "—"} ${s.recording_path ? "🎤" : ""} ${s.reviewed_at ? "✓" : s.teacher_comment ? "📝" : ""}`;
+      const txt = state === "none" ? (s?.draft ? `✍️${secs ? ` ${secs} sec.` : ""}` : "–") : `${s.exercises_submitted_at ? `${s.score}/${s.max_score}` : "—"} ${s.writing_submitted_at ? (s.writing_reviewed_at ? "✍️✓" : "✍️") : ""} ${s.recording_path ? "🎤" : ""} ${s.reviewed_at ? "✓" : s.teacher_comment ? "📝" : ""}`;
       return `<td><span class="cell ${state}" data-st="${st.id}" data-t="${esc(o.topic_id)}">${txt}</span></td>`;
     }).join("")}</tr>`).join("")}</table></div></div>`;
   pane.querySelectorAll(".cell[data-st]").forEach((el) => (el.onclick = () => review(students.find((s) => s.id === el.dataset.st), el.dataset.t, byKey[el.dataset.st + "|" + el.dataset.t])));
@@ -131,7 +132,7 @@ async function progress() {
 const overlay = document.getElementById("overlay"), dbody = document.getElementById("dbody");
 let dirty = false; // unsaved typing in the review drawer
 dbody.addEventListener("input", () => { dirty = true; });
-dbody.addEventListener("click", (e) => { if (e.target.closest("#fsave,#fdraft,#funlock")) dirty = false; });
+dbody.addEventListener("click", (e) => { if (e.target.closest("#fsave,#fdraft,#funlock,#wsave,#wdraft,#wunlock")) dirty = false; });
 window.addEventListener("beforeunload", (e) => { if (dirty && !overlay.classList.contains("hidden")) { e.preventDefault(); e.returnValue = ""; } });
 const closeDrawer = () => {
   if (dirty && !confirm("You have feedback that isn't saved yet. Close without saving?")) return;
@@ -156,6 +157,7 @@ async function review(st, topicId, sub) {
     <section class="card"><h2>🎤 Speaking</h2>
       ${sub.recording_path ? `<p class="small muted">Submitted ${fmtDate(sub.recording_submitted_at)}${opt ? ` · <b>${recSec.options.length > 1 ? `Option ${+sub.recording_option + 1}: ` : ""}${esc(opt.title)}</b>` : ""}</p>${url ? `<audio controls preload="metadata" src="${esc(url)}"></audio><button class="ghost sm" id="dl">⬇ Download recording</button>` : `<div class="notice warn">Couldn't load the audio file.</div>`}` : `<p class="muted">No recording yet.</p>`}
     </section>
+    <div id="wrev"></div>
     <section class="card"><h2>💬 Feedback</h2>
       ${sub.reviewed_at ? `<div class="notice ok small">Published ${fmtDate(sub.reviewed_at)}. The student can see this feedback, and their recording is locked.</div>` : `<p class="small muted"><b>Save draft</b> keeps your work private. <b>Publish</b> shows it to the student and locks their recording.</p>`}
       <div class="formrow"><div style="max-width:160px"><label class="field">Mark (optional)</label><input type="text" id="fmark" placeholder="e.g. 8/10 or B+" value="${esc(sub.teacher_mark || "")}"></div></div>
@@ -183,6 +185,8 @@ async function review(st, topicId, sub) {
   });
   const editor = feedbackEditor(sub.teacher_comment || "");
   dbody.querySelector("#fed").appendChild(editor.el);
+  const wSec = topic.homework.find((s) => s.type === "writing");
+  if (wSec) reviewWriting(dbody.querySelector("#wrev"), wSec, sub);
   if (sub.exercises_submitted_at) renderHomework(dbody.querySelector("#rex"), topic, { answers: sub.answers, locked: true, showScript: true });
 
   const save = async (patch, msg) => {
@@ -523,6 +527,25 @@ async function slides() {
       toast("Deleted"); slides();
     } catch (e) { alert(e.message); }
   }));
+}
+
+/* ---------- ✍️ sentences review (marked separately from the recording) ---------- */
+function reviewWriting(box, wSec, sub) {
+  const items = writingItems(wSec), sent = sub.writing || [], fb = sub.writing_feedback || {};
+  if (!sub.writing_submitted_at) { box.innerHTML = `<section class="card"><h2>✍️ Sentences</h2><p class="muted">Not submitted yet.</p></section>`; return; }
+  box.innerHTML = `<section class="card"><h2>✍️ Sentences</h2>
+    ${sub.writing_reviewed_at ? `<div class="notice ok small">Published ${fmtDate(sub.writing_reviewed_at)}. The student can see your corrections, and their sentences are locked.</div>` : `<p class="small muted">Submitted ${fmtDate(sub.writing_submitted_at)}. Edit the correction box only where something needs fixing. <b>Publish</b> shows your corrections to the student and locks their sentences.</p>`}
+    ${items.map(([form], i) => `<div class="w-rev"><div class="small"><b>${esc(form)}</b></div><div class="w-student">${esc(sent[i] || "") || "<i class='muted'>(empty)</i>"}</div>
+      <input type="text" data-fix="${i}" value="${esc(fb.items?.[i]?.fix ?? sent[i] ?? "")}" aria-label="Correction ${i + 1}">
+      <input type="text" data-note="${i}" value="${esc(fb.items?.[i]?.note || "")}" placeholder="Note (optional)" aria-label="Note ${i + 1}"></div>`).join("")}
+    <div class="formrow" style="margin-top:12px"><div style="max-width:160px"><label class="field">Mark (optional)</label><input type="text" id="wmark" placeholder="e.g. 9/11" value="${esc(fb.mark || "")}"></div></div>
+    <label class="field">Comment (optional)</label><textarea id="wcomment" rows="3">${esc(fb.comment || "")}</textarea>
+    <div class="submitbar" style="margin-top:14px"><button class="accent" id="wsave">${sub.writing_reviewed_at ? "Update corrections" : "Publish corrections"}</button>${sub.writing_reviewed_at ? `<button class="ghost" id="wunlock">Hide & unlock</button>` : `<button class="ghost" id="wdraft">Save draft</button>`}</div></section>`;
+  const val = () => ({ items: items.map((_, i) => ({ fix: box.querySelector(`[data-fix="${i}"]`).value.trim(), note: box.querySelector(`[data-note="${i}"]`).value.trim() })), comment: box.querySelector("#wcomment").value.trim(), mark: box.querySelector("#wmark").value.trim() });
+  const save = async (patch, msg) => { try { must(await c.from("submissions").update(patch).eq("id", sub.id)); toast(msg); closeDrawer(); render(); } catch (e) { alert(e.message); } };
+  box.querySelector("#wsave").onclick = () => save({ writing_feedback: val(), writing_reviewed_at: new Date().toISOString() }, "Corrections published");
+  box.querySelector("#wdraft")?.addEventListener("click", () => save({ writing_feedback: val() }, "Draft saved (not visible to the student yet)"));
+  box.querySelector("#wunlock")?.addEventListener("click", () => save({ writing_reviewed_at: null }, "Hidden. The student can edit their sentences again."));
 }
 </script>
 </body>

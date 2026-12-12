@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay } from "./db.js?v=202612112229";
-import { guardAudio } from "./protect.js?v=202612112229";
+import { esc, signSay } from "./db.js?v=202612121655";
+import { guardAudio } from "./protect.js?v=202612121655";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim();
@@ -55,7 +55,7 @@ export function renderHomework(el, topic, opts = {}) {
 
   el.innerHTML = "";
   for (const s of sections) {
-    if (s.type === "recording") continue;
+    if (s.type === "recording" || s.type === "writing") continue;
     const card = document.createElement("section");
     card.className = "card";
     card.dataset.key = s.key;
@@ -88,7 +88,7 @@ export function renderHomework(el, topic, opts = {}) {
       catch (err) { e.target.disabled = false; e.target.textContent = "Submit answers"; box.querySelector("[data-msg]").textContent = "Couldn't submit: " + (err.message || err); }
     };
   }
-  return { recording: sections.find((s) => s.type === "recording"), result };
+  return { recording: sections.find((s) => s.type === "recording"), writing: sections.find((s) => s.type === "writing"), result };
 }
 
 function gapBlock(s, saved = [], graded) {
@@ -224,4 +224,33 @@ function countEmpty(topic, answers) {
   let n = 0;
   Object.values(answers).forEach((arr) => arr.forEach((v) => { if (v === null || v === "") n++; }));
   return n;
+}
+
+/* ---------------- Writing (sentences the teacher marks) ---------------- */
+// data: { sentences: [], feedback: {items:[{fix,note}], comment, mark}, submittedAt, reviewedAt }
+export const writingItems = (s) => (s.groups || [{ items: s.items || [] }]).flatMap((g) => g.items);
+export function renderWriting(el, s, opts = {}) {
+  const sent = opts.sentences || [];
+  const fb = opts.reviewedAt ? opts.feedback || {} : null;
+  const locked = !!fb;
+  let n = 0;
+  const groups = (s.groups || [{ title: "", items: s.items || [] }]).map((g) => `${g.title ? `<h3 class="w-group">${esc(g.title)}</h3>` : ""}` + g.items.map(([form, ex]) => {
+    const i = n++, mine = sent[i] || "", f = fb?.items?.[i] || {};
+    const changed = fb && f.fix && f.fix.trim() !== mine.trim();
+    const result = fb ? `<div class="w-fb">${changed ? `<div class="w-was">${esc(mine) || "<i>(empty)</i>"}</div><div class="w-fix">✓ ${esc(f.fix)}</div>` : mine ? `<div class="w-ok">✓ ${esc(mine)}</div>` : `<div class="w-was"><i>(empty)</i></div>`}${f.note ? `<div class="w-note">💬 ${esc(f.note)}</div>` : ""}</div>` : "";
+    return `<div class="w-item"><div class="w-form"><b>${esc(form)}</b>${ex ? `<span class="w-ex">e.g. ${esc(ex)}</span>` : ""}</div>${locked ? result : `<textarea rows="2" data-w="${i}" placeholder="Write your sentence…">${esc(mine)}</textarea>`}</div>`;
+  }).join("")).join("");
+  const status = fb ? `<div class="feedback" style="margin-top:12px">${fb.mark ? `<div class="mark">${esc(fb.mark)}</div>` : ""}${fb.comment ? `<p style="margin:0;white-space:pre-line">${esc(fb.comment)}</p>` : "<p style='margin:0'>Your teacher has checked your sentences.</p>"}</div>`
+    : opts.submittedAt ? `<p class="small muted">✅ Sent to your teacher. You can still change your sentences until they're marked.</p>` : "";
+  el.innerHTML = `<section class="card writing"><h2>${esc(s.title || "Write your own sentences")}</h2>${s.instructions ? `<p class="muted small">${esc(s.instructions)}</p>` : ""}${status}${groups}
+    ${locked || !opts.onSubmit ? "" : `<div class="submitbar"><button class="accent" data-wsubmit>${opts.submittedAt ? "Update my sentences" : "Submit sentences"}</button><span class="small muted" data-wmsg></span></div>`}</section>`;
+  const btn = el.querySelector("[data-wsubmit]");
+  if (btn) btn.onclick = async () => {
+    const vals = [...el.querySelectorAll("textarea[data-w]")].map((t) => t.value.trim());
+    const empty = vals.filter((v) => !v).length;
+    if (empty && !confirm(`${empty} sentence${empty > 1 ? "s are" : " is"} empty. Send anyway?`)) return;
+    btn.disabled = true; btn.textContent = "Sending…";
+    try { await opts.onSubmit(vals); }
+    catch (err) { btn.disabled = false; btn.textContent = "Submit sentences"; el.querySelector("[data-wmsg]").textContent = "Couldn't send: " + (err.message || err); }
+  };
 }
