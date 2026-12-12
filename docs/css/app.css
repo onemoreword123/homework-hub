@@ -438,3 +438,9 @@ main>.card,main>.hero,.topic-card,.lesson-banner{animation:rise .35s ease-out bo
 .w-note{font-size:14px;color:var(--muted)}
 .w-rev{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:6px}
 .w-student{background:var(--navy-soft);border-radius:12px;padding:8px 12px}
+.vocab-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.vocab-head h3{margin:0}
+.v-more{display:none;margin:4px 0 2px 34px;font-size:14.5px}
+.show-vocab .v-more{display:block;animation:rise .25s ease-out both}
+.v-vi{display:block;font-weight:700;color:var(--deep)}
+.v-ex{display:block;color:var(--muted);font-style:italic}
