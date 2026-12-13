@@ -281,8 +281,8 @@ async function topics() {
   // group topics by level; this class's level first (matched loosely, e.g. "ielts" or a class named "Omw IELTS")
   const lv = (x) => String(x || "").trim().toUpperCase();
   const levels = [...new Set(index.map((t) => lv(t.level) || "OTHER"))];
-  const mineLv = levels.find((L) => L === lv(k.level)) || levels.find((L) => lv(k.name).includes(L)) || null;
-  const order = ["A2", "B1", "B2", "IELTS"];
+  const mineLv = levels.find((L) => L === lv(k.level)) || [...levels].sort((x, y) => y.length - x.length).find((L) => lv(k.name).includes(L)) || null; // longest match first, so "B1+" wins over "B1"
+  const order = ["A2", "B1", "B1+", "B2", "IELTS"];
   const rank = (L) => (L === mineLv ? -1 : order.includes(L) ? order.indexOf(L) : 99);
   levels.sort((a, b) => rank(a) - rank(b));
   const group = (L) => index.filter((t) => (lv(t.level) || "OTHER") === L);
