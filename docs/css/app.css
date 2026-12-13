@@ -372,7 +372,8 @@ main>.card,main>.hero,.topic-card,.lesson-banner{animation:rise .35s ease-out bo
 @keyframes bl{0%,100%{opacity:.3}50%{opacity:1}}
 .scene .fl{animation:fl 3.6s ease-in-out infinite}.scene .sw{animation:sw 4s ease-in-out infinite}.scene .sp{animation:sp 9s linear infinite}.scene .rev{animation-direction:reverse}
 .scene .dr{animation:dr 7s ease-in-out infinite}.scene .st{animation:st 2.6s ease-out infinite}.scene .gr{transform-origin:50% 100%;animation:gr 2.4s ease-in-out infinite}
-.scene .glow{animation:glow 2s ease-in-out infinite}.scene .bl{animation:bl 1.2s ease-in-out infinite}
+.scene .glow{animation:glow 2s ease-in-out infinite}.scene .day{transform-box:view-box;transform-origin:120px 96px;animation:day 9s ease-in-out infinite alternate}
+@keyframes day{from{transform:rotate(-62deg)}to{transform:rotate(62deg)}}.scene .bl{animation:bl 1.2s ease-in-out infinite}
 /* word of the day */
 .wotd{background:var(--mint);border:0;border-radius:22px;padding:18px 22px}
 .wotd-head{color:var(--navy)}
