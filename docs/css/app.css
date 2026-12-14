@@ -514,3 +514,5 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 @media (max-width:640px){.g-term{font-size:25px}.g-sent{font-size:19px}.game{padding:16px 14px 22px}.g-stats b{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.g-opt,.wotd-opt,.g-stars .on{animation:none!important}}
 .wotd [hidden],.game [hidden]{display:none!important}
+/* rewrite-the-sentence parts: one full-width box per sentence */
+.rewrite .blank{display:flex;width:100%;margin:6px 0 14px}.rewrite .blank input{flex:1;width:auto;min-width:0;font-size:16px;padding:6px 10px}.rewrite .blank .key{flex-basis:100%}

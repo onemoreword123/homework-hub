@@ -1,9 +1,9 @@
 // 🎮 Word games: Meaning Match, Listen & Pick, Fill the Gap.
 // Loaded only when a student opens the games page. Uses the same word list as Word of the day
 // (topics/words.json), so nothing new is downloaded. One small database row is saved per round.
-import { esc, mediaUrls, toast } from "./db.js?v=202612141546";
-import { md } from "./topic.js?v=202612141546";
-import { confetti } from "./fx.js?v=202612141546";
+import { esc, mediaUrls, toast } from "./db.js?v=202612141549";
+import { md } from "./topic.js?v=202612141549";
+import { confetti } from "./fx.js?v=202612141549";
 
 export const GAMES = {
   meaning: { icon: "🧩", name: "Meaning Match", desc: "See a phrase, pick its meaning." },

@@ -1,9 +1,14 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay } from "./db.js?v=202612141546";
-import { guardAudio } from "./protect.js?v=202612141546";
+import { esc, signSay } from "./db.js?v=202612141549";
+import { guardAudio } from "./protect.js?v=202612141549";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
-  .replace(/[.,!?;:"]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim();
+  .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
+  // contractions count the same as the full form (I've = I have, can't = cannot), so typed sentences aren't marked wrong for style
+  .replace(/\bcan't\b|\bcannot\b/g, "can not").replace(/\bwon't\b/g, "will not").replace(/n't\b/g, " not")
+  .replace(/'re\b/g, " are").replace(/'ve\b/g, " have").replace(/'m\b/g, " am").replace(/'ll\b/g, " will").replace(/'d\b/g, " would")
+  .replace(/\bokay\b/g, "ok").replace(/\bany more\b/g, "anymore")
+  .replace(/\s+/g, " ").trim();
 
 const BLANK = /\{([^}]+)\}/g;
 
@@ -112,7 +117,7 @@ function gapBlock(s, saved = [], graded) {
       : `<input class="gap" aria-label="Blank ${idx + 1}" autocomplete="off" value="${esc(val)}" ${graded ? "disabled" : ""}>`;
     return `<span class="blank ${graded ? (ok ? "ok" : "bad") : ""}"><span class="num">${idx + 1}</span>${field}<span class="key">${esc(accepted[0])}</span></span>`;
   };
-  html += `<div class="dialogue ${s.type === "gaptype" ? "summary" : ""}${s.flow ? " flow" : ""}">` + lines.map(([who, text]) => {
+  html += `<div class="dialogue ${s.type === "gaptype" ? "summary" : ""}${s.flow ? " flow" : ""}${s.rewrite ? " rewrite" : ""}">` + lines.map(([who, text]) => {
     // escape text but keep {…} markers
     const parts = text.split(BLANK);
     let out = "";
