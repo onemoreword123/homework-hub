@@ -1281,3 +1281,25 @@ VI.update({
 "Me neither.": "Mình cũng không.",
 "without a screen": "không có màn hình (không dùng điện thoại)",
 })
+# a2-tech (Technology & AI, A2)
+VI.update({
+"summarise + N": "tóm tắt…",
+"It used to take me + time": "Trước đây mình mất (bao lâu)…",
+"go through + N (= check carefully)": "xem kỹ, kiểm tra kỹ…",
+"look real": "trông như thật",
+"notice + N": "để ý, nhận ra…",
+"luckily": "may mắn là",
+"terrible": "tệ, kinh khủng",
+"give sb a good idea": "gợi cho ai một ý tưởng hay",
+"be honest about + N": "thành thật về…",
+"your own (work)": "(bài/việc) của chính bạn",
+"I have no idea.": "Mình không biết nữa.",
+"company rules": "quy định của công ty",
+"… would be here by now": "…thì giờ đã tới rồi",
+"Listen to yourself!": "Nghe lại xem bạn đang nói gì kìa!",
+"be (too) used to + V-ing": "(quá) quen với việc…",
+"We want everything right now.": "Chúng ta muốn mọi thứ phải có ngay.",
+"feel stressed": "cảm thấy căng thẳng",
+"That's me!": "Đúng là mình rồi!",
+"be too busy + V-ing": "quá bận làm gì",
+})
