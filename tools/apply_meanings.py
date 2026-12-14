@@ -1,5 +1,5 @@
 import json, glob, re, sys, os
-sys.path.insert(0, "/home/claude/scripts")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from meanings_vi import VI
 site = os.environ.get("SITE", "/home/claude/homework-hub/docs")
 def norm(s): return re.sub(r"\s+", " ", s.replace("*", "").replace("’", "'").replace("‘", "'").replace("...", "…")).strip()
