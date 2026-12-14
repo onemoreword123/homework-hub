@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612132143">
-<link rel="modulepreload" href="js/config.js?v=202612132143">
+<link rel="modulepreload" href="js/db.js?v=202612141007">
+<link rel="modulepreload" href="js/config.js?v=202612141007">
 <title>OneMoreWord Homework Hub</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612132143">
+<link rel="stylesheet" href="css/app.css?v=202612141007">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -23,13 +23,13 @@
 <main class="wrap" id="main"><p class="muted" style="padding:30px 0">Loading…</p></main>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612132143";
-import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612132143";
-import { renderRecording } from "./js/recorder.js?v=202612132143";
-import { feedbackView } from "./js/feedback.js?v=202612132143";
-import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612132143";
-import { protectPage } from "./js/protect.js?v=202612132143";
-import { sceneFor, heroArt } from "./js/scenes.js?v=202612132143";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612141007";
+import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612141007";
+import { renderRecording } from "./js/recorder.js?v=202612141007";
+import { feedbackView } from "./js/feedback.js?v=202612141007";
+import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612141007";
+import { protectPage } from "./js/protect.js?v=202612141007";
+import { sceneFor, heroArt } from "./js/scenes.js?v=202612141007";
 protectPage();
 
 const main = document.getElementById("main");
@@ -55,7 +55,7 @@ async function list() {
   const topics = courseOrder(index, open).map((o) => index.find((t) => t.id === o.topic_id)).filter(Boolean).reverse(); // this class's course order, latest lesson first
   const openedAt = Object.fromEntries((open || []).map((o) => [o.topic_id, new Date(o.opened_at)]));
   const isNew = (id) => Date.now() - (openedAt[id] || 0) < 3 * 24 * 3600 * 1000;
-  main.innerHTML = `<section class="hero"><div class="hero-text"><div class="tag" style="align-self:flex-start">${esc(cls?.name || "")} ${cls?.level ? "· " + esc(cls.level) : ""}</div><h2>Hi ${esc(profile.full_name.split(" ")[0])}!<i>ready for one more word?</i></h2><p class="muted" style="margin:0">Here's your homework. The latest lesson is first.</p></div>${heroArt()}</section><div id="wotd"></div>
+  main.innerHTML = `<section class="hero"><div class="hero-text"><div class="tag" style="align-self:flex-start">${esc(cls?.name || "")} ${cls?.level ? "· " + esc(cls.level) : ""}</div><h2>Hi ${esc(profile.full_name.split(" ")[0])}!<i>ready for one more word?</i></h2><p class="muted" style="margin:0">Here's your homework. The latest lesson is first.</p></div>${heroArt()}</section><div id="wotd"></div>${gamesBanner()}
     ${topics.length ? `<div class="topics">${topics.map((t) => {
       const s = subs[t.id] || {};
       const hasHw = t.homework !== false;
@@ -78,10 +78,31 @@ async function list() {
   // ✨ Word of the day (from lessons this class has open)
   const pick = await wordOfTheDay(profile.class_id, topics.map((t) => t.id), index);
   if (pick) {
-    const box = document.getElementById("wotd");
-    if (box) { box.innerHTML = wordCard(pick); bindSay(box); }
-    maybeWordPopup(pick, user.id);
+    const fill = () => { const box = document.getElementById("wotd"); if (box) { box.innerHTML = wordCard(pick); bindSay(box); } };
+    // the card on the page appears after the pop-up quiz, so it doesn't give the answer away
+    const shown = maybeWordPopup(pick, user.id, (ok) => c.from("game_scores").insert({ student_id: user.id, game: "wotd", correct: ok ? 1 : 0, total: 1, points: ok ? 10 : 0, missed: ok ? [] : [pick.w[0].replace(/\*/g, "")] }).then(() => {}, () => {}), fill);
+    if (!shown) fill();
   }
+}
+
+/* 🎮 Word games (code loads only when opened) */
+function gamesBanner() {
+  let lv = null; try { lv = JSON.parse(localStorage.getItem("hh.lvl." + user.id) || "null"); } catch (e) {}
+  return `<a class="g-banner" href="#/games"><span class="g-ic">🎮</span><span class="g-txt"><b>Word games</b><span class="small muted">Quick 1-minute games with your lesson words</span></span><span class="pill">${lv ? `${lv.icon} ${esc(lv.name)}` : "Play ▸"}</span></a>`;
+}
+let wordsP = null;
+const gameCtx = {
+  c, user,
+  words: () => (wordsP ||= (async () => {
+    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/games.js?v=202612141007")]);
+    const ids = courseOrder(index, open).map((o) => o.topic_id).reverse();
+    return G.loadWords(ids, index);
+  })()),
+};
+async function gamesPage(game) {
+  const G = await import("./js/games.js?v=202612141007");
+  main.innerHTML = `<p class="muted" style="padding:30px 0">Loading…</p>`;
+  game ? await G.playGame(main, game, gameCtx) : await G.gamesHome(main, gameCtx);
 }
 
 async function topicPage(id, tab) {
@@ -157,7 +178,8 @@ async function topicPage(id, tab) {
 
 async function route() {
   const m = location.hash.match(/^#\/t\/([\w-]+)/);
-  try { m ? await topicPage(m[1]) : await list(); }
+  const g = location.hash.match(/^#\/games(?:\/(\w+))?/);
+  try { m ? await topicPage(m[1]) : g ? await gamesPage(g[1]) : await list(); }
   catch (e) { main.innerHTML = `<div class="card"><h2>Something went wrong</h2><p>${esc(e.message)}</p><a href="#/">Back</a></div>`; }
   window.scrollTo(0, 0);
 }

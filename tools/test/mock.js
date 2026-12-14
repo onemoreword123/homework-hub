@@ -14,7 +14,9 @@
     select() { if (this.op === "select") this.op = "select"; this.ret = true; return this; }
     eq(k, v) { this.f.push((r) => r[k] === v); return this; }
     in(k, vs) { this.f.push((r) => vs.includes(r[k])); return this; }
-    order() { return this; }
+    order(k, o) { this.ord = [k, o?.ascending !== false]; return this; }
+    limit(n) { this.lim = n; return this; }
+    gte(k, v) { this.f.push((r) => r[k] >= v); return this; }
     maybeSingle() { this.one = "maybe"; return this; }
     single() { this.one = "single"; return this; }
     insert(o) { this.op = "insert"; this.val = o; return this; }
@@ -23,11 +25,11 @@
     delete() { this.op = "delete"; return this; }
     then(res, rej) { try { res(this.run()); } catch (e) { rej(e); } }
     run() {
-      const d = load(); const tbl = d[this.t]; const now = new Date().toISOString();
+      const d = load(); const tbl = (d[this.t] ||= []); const now = new Date().toISOString();
       const stamp = (r) => { if (this.t === "submissions") { if (r.answers && !r.exercises_submitted_at) r.exercises_submitted_at = now; if (!r.answers && "answers" in (this.val||{}) ) r.exercises_submitted_at = null; if (this.val && "recording_path" in this.val && this.val.recording_path) r.recording_submitted_at = now; } return r; };
       let rows;
-      if (this.op === "select") rows = tbl.filter((r) => this.f.every((f) => f(r)));
-      if (this.op === "insert") { const r = stamp({ id: uid(), opened_at: now, ...this.val }); tbl.push(r); rows = [r]; }
+      if (this.op === "select") { rows = tbl.filter((r) => this.f.every((f) => f(r))); if (this.ord) { const [k, up] = this.ord; rows.sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * (up ? 1 : -1)); } if (this.lim) rows = rows.slice(0, this.lim); }
+      if (this.op === "insert") { const r = stamp({ id: uid(), opened_at: now, created_at: now, ...this.val }); tbl.push(r); rows = [r]; }
       if (this.op === "update") { rows = tbl.filter((r) => this.f.every((f) => f(r))); rows.forEach((r) => { Object.assign(r, this.val); stamp(r); }); }
       if (this.op === "upsert") { let r = tbl.find((x) => this.conf.every((k) => x[k] === this.val[k])); if (r) Object.assign(r, this.val); else { r = { id: uid(), ...this.val }; tbl.push(r); } stamp(r); rows = [r]; }
       if (this.op === "delete") { const keep = tbl.filter((r) => !this.f.every((f) => f(r))); d[this.t] = keep; rows = []; }

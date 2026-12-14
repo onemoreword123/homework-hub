@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612132143">
-<link rel="modulepreload" href="js/config.js?v=202612132143">
+<link rel="modulepreload" href="js/db.js?v=202612141007">
+<link rel="modulepreload" href="js/config.js?v=202612141007">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612132143">
+<link rel="stylesheet" href="css/app.css?v=202612141007">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -26,6 +26,7 @@
   <div class="tabs" id="tabs">
     <button data-tab="progress" class="on">📊 Progress</button>
     <button data-tab="topics">📚 Topics</button>
+    <button data-tab="games">🎮 Games</button>
     <button data-tab="students">👥 Students</button>
     <button data-tab="slides">🎞 Slides</button>
   </div>
@@ -38,10 +39,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612132143";
-import { attachNotes } from "./js/notes.js?v=202612132143";
-import { renderLesson, renderHomework, answerKey, writingItems } from "./js/topic.js?v=202612132143";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612132143";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612141007";
+import { attachNotes } from "./js/notes.js?v=202612141007";
+import { renderLesson, renderHomework, answerKey, writingItems } from "./js/topic.js?v=202612141007";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612141007";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -101,6 +102,7 @@ async function render() {
     if (S.tab === "progress") await progress();
     if (S.tab === "topics") await topics();
     if (S.tab === "students") await students();
+    if (S.tab === "games") await gamesTab();
   } catch (e) { pane.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
 }
 
@@ -126,6 +128,39 @@ async function progress() {
       return `<td><span class="cell ${state}" data-st="${st.id}" data-t="${esc(o.topic_id)}">${txt}</span></td>`;
     }).join("")}</tr>`).join("")}</table></div></div>`;
   pane.querySelectorAll(".cell[data-st]").forEach((el) => (el.onclick = () => review(students.find((s) => s.id === el.dataset.st), el.dataset.t, byKey[el.dataset.st + "|" + el.dataset.t])));
+}
+
+/* ---------- 🎮 word games ---------- */
+async function gamesTab() {
+  const G = await import("./js/games.js?v=202612141007");
+  const st = must(await c.from("profiles").select("*").eq("class_id", S.classId).eq("role", "student").order("full_name"));
+  if (!st.length) { pane.innerHTML = `<div class="card"><p>No students in this class yet.</p></div>`; return; }
+  const since = new Date(Date.now() - 60 * 864e5).toISOString();
+  const rows = must(await c.from("game_scores").select("*").in("student_id", st.map((s) => s.id)).gte("created_at", since).order("created_at", { ascending: false }).limit(5000));
+  const week = Date.now() - 7 * 864e5, month = Date.now() - 30 * 864e5;
+  const by = (id) => rows.filter((r) => r.student_id === id);
+  const missedCount = {};
+  rows.filter((r) => new Date(r.created_at) > month).forEach((r) => (r.missed || []).forEach((w) => (missedCount[w] = (missedCount[w] || 0) + 1)));
+  const hard = Object.entries(missedCount).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  const games = Object.entries(G.GAMES);
+  pane.innerHTML = `<div class="card">
+    <h2>${esc(cls().name)} · Word games</h2>
+    <p class="small muted">Last 60 days. Level = % right in the student's last 10 rounds (needs 3 rounds): 🌱 Starter · 🌿 Growing 50%+ · 🌳 Strong 70%+ · ⭐ Word Master 85%+. Best = highest points in one round (10 words).</p>
+    <div class="grid-wrap"><table class="grid"><tr><th>Student</th><th>Level</th><th>🔥 Days in a row</th><th>Rounds this week</th><th>Rounds (60 days)</th>${games.map(([, g]) => `<th>${g.icon} ${g.name.split(" ")[0]} best</th>`).join("")}<th>✨ Word of the day (7 days)</th><th>Last played</th></tr>
+    ${st.map((s) => {
+      const r = by(s.id), lv = G.levelOf(r), games7 = r.filter((x) => x.game !== "wotd");
+      const wotd = r.filter((x) => x.game === "wotd" && new Date(x.created_at) > week);
+      return `<tr><td><b>${esc(s.full_name)}</b><br><span class="small muted">${esc(s.username)}</span></td>
+        <td>${lv.pct === null ? `<span class="muted">${games7.length ? "🌱 " + games7.length + "/3 rounds" : "–"}</span>` : `${lv.icon} ${lv.name}<br><span class="small muted">${lv.pct}%</span>`}</td>
+        <td>${G.dayStreak(r) || "–"}</td>
+        <td>${games7.filter((x) => new Date(x.created_at) > week).length || "–"}</td>
+        <td>${games7.length || "–"}</td>
+        ${games.map(([k]) => { const b = r.filter((x) => x.game === k); return `<td>${b.length ? Math.max(...b.map((x) => x.points)) : "–"}</td>`; }).join("")}
+        <td>${wotd.length ? `${wotd.filter((x) => x.correct).length}/${wotd.length} right` : "–"}</td>
+        <td class="small">${r[0] ? fmtDate(r[0].created_at) : "–"}</td></tr>`;
+    }).join("")}</table></div></div>
+    <div class="card"><h2>Words the class finds hardest</h2><p class="small muted">Words missed most often in games in the last 30 days. Good ones to revise in class.</p>
+    ${hard.length ? `<ol>${hard.map(([w, n]) => `<li><b>${esc(w)}</b> <span class="small muted">missed ${n}×</span></li>`).join("")}</ol>` : `<p class="muted">No games played yet.</p>`}</div>`;
 }
 
 /* ---------- review drawer ---------- */

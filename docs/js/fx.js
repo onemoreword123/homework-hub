@@ -1,6 +1,6 @@
 // Small visual effects + Word of the day. No libraries; respects "reduce motion".
-import { esc, signSay } from "./db.js?v=202612132143";
-import { md } from "./topic.js?v=202612132143";
+import { esc, signSay } from "./db.js?v=202612141007";
+import { md } from "./topic.js?v=202612141007";
 
 export const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -66,7 +66,14 @@ export async function wordOfTheDay(classId, topicIds, index) {
   }));
   if (!pool.length) return null;
   const today = VN_DATE();
-  return { ...pool[hash(today + "|" + classId) % pool.length], date: today };
+  const pick = pool[hash(today + "|" + classId) % pool.length];
+  // A wrong meaning for the quick quiz: another word of the same kind (phrase/noun/verb…) when possible.
+  const grp = (w) => { const p = String(w[2] || "").split(",")[0].trim(); return p === "phrasal verb" ? "pv" : ["noun", "verb", "adjective", "adverb"].includes(p) ? p : "phr"; };
+  const others = pool.filter((p) => p.w[3] && p.w[3] !== pick.w[3]);
+  const same = others.filter((p) => grp(p.w) === grp(pick.w));
+  const from = same.length ? same : others;
+  const alt = from.length ? from[hash(today + "#" + classId) % from.length].w[3] : null;
+  return { ...pick, alt, date: today, first: hash(today + "!" + classId) % 2 === 0 };
 }
 
 export function wordCard(pick, { popup = false } = {}) {
@@ -83,22 +90,50 @@ export function wordCard(pick, { popup = false } = {}) {
   </div>`;
 }
 
-/** Shows the pop-up once a day per student. */
-export function maybeWordPopup(pick, userId) {
+/** Pop-up quiz version: the word, then two meanings to choose from. */
+function quizCard(pick) {
+  const [term, ipa, pos, vi, audio, example] = pick.w;
+  const opts = pick.first ? [vi, pick.alt] : [pick.alt, vi];
+  const card = wordCard(pick, { popup: true });
+  return card
+    .replace('<span class="sparkle">✨</span> Word of the day', '<span class="sparkle">✨</span> Word of the day · quick quiz')
+    .replace(/<div class="wotd-vi">[\s\S]*?(?=<button class="accent" data-close)/, () => `<div class="wotd-q">What does it mean?</div>
+      <div class="wotd-opts">${opts.map((o) => `<button type="button" class="wotd-opt" data-ok="${o === vi ? 1 : 0}">${esc(o)}</button>`).join("")}</div>
+      <div class="wotd-res"></div>
+      <div class="wotd-more" hidden>${example ? `<div class="wotd-ex">“${md(example)}”</div>` : ""}${pick.topic ? `<div class="wotd-from">from <b>${esc(pick.topic.title)}</b></div>` : ""}`)
+    .replace('<button class="accent" data-close', '</div><button class="accent" data-close hidden');
+}
+
+/** Shows the pop-up once a day per student. With onAnswer(correct) it's a quick 2-option quiz. */
+export function maybeWordPopup(pick, userId, onAnswer, onClose) {
   const key = `hh.wotd.${userId}`;
   let last = null;
   try { last = localStorage.getItem(key); } catch {}
-  if (last === pick.date) return;
+  if (last === pick.date) return false;
   const ov = document.createElement("div");
   ov.className = "fx-overlay";
-  ov.innerHTML = wordCard(pick, { popup: true });
+  const quiz = !!(onAnswer && pick.alt && pick.w[3]);
+  ov.innerHTML = quiz ? quizCard(pick) : wordCard(pick, { popup: true });
   document.body.appendChild(ov);
   bindSay(ov);
-  const close = () => { try { localStorage.setItem(key, pick.date); } catch {} ov.classList.add("out"); setTimeout(() => ov.remove(), 250); };
+  if (quiz) ov.querySelectorAll(".wotd-opt").forEach((b) => (b.onclick = () => {
+    const ok = b.dataset.ok === "1";
+    ov.querySelectorAll(".wotd-opt").forEach((x) => { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("right"); });
+    if (!ok) b.classList.add("wrong");
+    ov.querySelector(".wotd-res").innerHTML = ok ? `<div class="g-ok">Correct! ✓ Well done 🎉</div>` : `<div class="g-no">Not quite, but now you know it 😊</div>`;
+    ov.querySelector(".wotd-more").hidden = false;
+    const done = ov.querySelector("[data-close]"); done.hidden = false; done.focus({ preventScroll: true });
+    try { localStorage.setItem(key, pick.date); } catch {}
+    if (ok && !reduceMotion()) confetti(1400);
+    try { onAnswer(ok); } catch {}
+  }));
+  let closed = false;
+  const close = () => { if (closed) return; closed = true; try { localStorage.setItem(key, pick.date); } catch {} ov.classList.add("out"); setTimeout(() => ov.remove(), 250); onClose?.(); };
   ov.querySelector("[data-close]").onclick = close;
   let downOn = false; ov.addEventListener("mousedown", (e) => { downOn = e.target === ov; });
   ov.addEventListener("click", (e) => { if (e.target === ov && downOn) close(); downOn = false; });
   window.addEventListener("hashchange", close, { once: true }); // leaving the page closes it too
+  return true;
 }
 
 let player;

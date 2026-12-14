@@ -447,3 +447,70 @@ main>.card,main>.hero,.topic-card,.lesson-banner{animation:rise .35s ease-out bo
 .v-ex{display:block;color:var(--muted);font-style:italic}
 table.t.gen td.struct{color:#a40000}
 table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
+/* 🎮 word games */
+.g-banner,.g-tile{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px 18px;text-decoration:none;color:var(--ink);transition:transform .3s,box-shadow .3s}
+.g-banner{margin:14px 0 0;background:linear-gradient(120deg,#fff,#F3F9F2)}
+.g-banner:hover,.g-tile:hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px rgba(46,90,68,.5)}
+.g-ic{font-size:30px;width:52px;height:52px;border-radius:16px;background:var(--mint);display:grid;place-items:center;flex:none}
+.g-txt{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.35}
+.g-txt b{font-family:Fraunces,Georgia,serif;font-size:19px;color:var(--deep)}
+.g-list{display:grid;gap:12px;margin:14px 0 30px}
+.g-best{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
+.g-best b{font-size:20px;color:var(--navy)}
+.g-hero{display:flex;flex-direction:column;gap:18px}
+.g-level{display:flex;gap:16px;align-items:center}
+.g-badge{font-size:40px;width:72px;height:72px;border-radius:24px;background:var(--mint);display:grid;place-items:center;flex:none}
+.g-bar{height:10px;background:var(--navy-soft);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.g-bar i{display:block;height:100%;background:linear-gradient(90deg,#7FB58F,var(--navy));border-radius:99px;transition:width .6s}
+.g-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g-stats div{background:#F4F9F3;border-radius:16px;padding:10px;text-align:center;display:flex;flex-direction:column;line-height:1.25}
+.g-stats b{font-size:22px;color:var(--deep)}.g-stats span{font-size:13px;color:var(--muted)}
+.g-pickrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.g-pickrow select{flex:1;min-width:200px}
+.game{padding:20px 22px 26px}
+.g-top{display:flex;align-items:center;gap:12px;font-size:15px}
+.g-prog{margin-left:auto;color:var(--muted)}
+.g-pts b{color:var(--navy)}
+.g-track{height:6px;background:var(--navy-soft);border-radius:9px;margin:12px 0 18px;overflow:hidden}
+.g-track i{display:block;height:100%;width:0;background:var(--navy);transition:width .4s}
+.g-prompt{text-align:center;margin:6px 0 18px}
+.g-q{font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.g-term{font-family:Fraunces,Georgia,serif;font-size:30px;line-height:1.2;color:var(--deep)}
+.g-term .say{font-size:22px;margin-right:6px}
+.g-ipa{color:var(--muted);margin-top:4px}
+.g-sent{font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.5;text-align:left;background:#F4F9F3;border-radius:18px;padding:16px 18px}
+.g-blank{display:inline-block;color:var(--line2);letter-spacing:2px;padding:0 4px}
+.g-filled{color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:0 6px}.g-filled.ok{color:var(--ok);background:var(--ok-soft)}
+.g-big-say{font-size:44px;width:96px;height:96px;border-radius:50%;justify-content:center;background:var(--mint);border-color:var(--mint);margin:4px auto 6px;color:inherit}
+.g-opts,.wotd-opts{display:grid;gap:10px}
+.g-opt,.wotd-opt{width:100%;justify-content:center;text-align:center;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-size:17px;font-weight:600;line-height:1.35}
+.g-opt:not(:disabled):hover,.wotd-opt:not(:disabled):hover{border-color:var(--navy)}
+.g-opt:disabled,.wotd-opt:disabled{opacity:1;cursor:default}
+.g-opt.right,.wotd-opt.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);animation:g-pop .35s}
+.g-opt.wrong,.wotd-opt.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad);animation:g-shake .35s}
+.g-opt.right:after,.wotd-opt.right:after{content:" ✓"}.g-opt.wrong:after,.wotd-opt.wrong:after{content:" ✗"}
+@keyframes g-pop{50%{transform:scale(1.04)}}
+@keyframes g-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.g-fb{min-height:40px;margin-top:14px;text-align:center}
+.g-ok{color:var(--ok);font-weight:800;font-size:18px}
+.g-no{color:var(--bad);font-weight:700;margin-bottom:8px}
+.g-fire{color:var(--accent);font-weight:800}
+.g-word{background:#F4F9F3;border-radius:16px;padding:12px 16px;text-align:left;margin:8px 0}
+.g-ex{font-style:italic;color:var(--muted);font-size:15px;margin-top:4px}
+.g-next{margin-top:12px}
+.g-result{text-align:center}
+.g-stars{font-size:46px;letter-spacing:6px;color:#D9E4DA}
+.g-stars .on{color:#F0B429;display:inline-block;animation:g-star .5s both}
+@keyframes g-star{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.g-score{font-family:Fraunces,Georgia,serif;font-size:52px;color:var(--deep);line-height:1}
+.g-sub{color:var(--muted);margin-top:6px}
+.g-badge2{display:inline-block;background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:6px 14px;margin:10px 4px 0;font-weight:700}
+.g-cheer{font-size:19px;font-weight:700;color:var(--navy);margin:16px 0}
+.g-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.g-review{display:grid;gap:8px}
+.wotd-q{font-weight:700;margin:12px 0 8px}
+.wotd-res{margin-top:12px;text-align:center}
+.wotd-more{margin-top:6px}
+@media (max-width:640px){.g-term{font-size:25px}.g-sent{font-size:19px}.game{padding:16px 14px 22px}.g-stats b{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.g-opt,.wotd-opt,.g-stars .on{animation:none!important}}
+.wotd [hidden],.game [hidden]{display:none!important}
