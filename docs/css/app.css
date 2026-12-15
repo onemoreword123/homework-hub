@@ -516,3 +516,9 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 .wotd [hidden],.game [hidden]{display:none!important}
 /* rewrite-the-sentence parts: one full-width box per sentence */
 .rewrite .blank{display:flex;width:100%;margin:6px 0 14px}.rewrite .blank input{flex:1;width:auto;min-width:0;font-size:16px;padding:6px 10px}.rewrite .blank .key{flex-basis:100%}
+.order-list li{background:#fff;border-radius:14px;padding-left:6px;padding-right:6px;transition:box-shadow .2s,background .2s}
+@media (hover:hover){.order-list li{cursor:grab}.order-list li:hover{background:var(--navy-soft)}}
+.ord-h{color:#9FB5A6;font-size:20px;line-height:1;padding:6px 4px;cursor:grab;touch-action:none;user-select:none}
+.order-list.sorting{user-select:none}
+.order-list li.dragging{position:relative;z-index:5;cursor:grabbing;background:#fff;box-shadow:0 16px 34px -14px rgba(31,61,46,.45);border-bottom-color:transparent}
+.order-list.sorting li:not(.dragging){transition:background .2s}

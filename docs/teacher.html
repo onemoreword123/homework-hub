@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612141549">
-<link rel="modulepreload" href="js/config.js?v=202612141549">
+<link rel="modulepreload" href="js/db.js?v=202612151010">
+<link rel="modulepreload" href="js/config.js?v=202612151010">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612141549">
+<link rel="stylesheet" href="css/app.css?v=202612151010">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -39,12 +39,12 @@
 </div></div>
 
 <script type="module">
-import { GAMES_ON } from "./js/config.js?v=202612141549";
+import { GAMES_ON } from "./js/config.js?v=202612151010";
 if (!GAMES_ON) document.querySelector('#tabs [data-tab="games"]')?.remove();
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612141549";
-import { attachNotes } from "./js/notes.js?v=202612141549";
-import { renderLesson, renderHomework, answerKey, writingItems } from "./js/topic.js?v=202612141549";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612141549";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612151010";
+import { attachNotes } from "./js/notes.js?v=202612151010";
+import { renderLesson, renderHomework, answerKey, writingItems } from "./js/topic.js?v=202612151010";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612151010";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -134,7 +134,7 @@ async function progress() {
 
 /* ---------- 🎮 word games ---------- */
 async function gamesTab() {
-  const G = await import("./js/games.js?v=202612141549");
+  const G = await import("./js/games.js?v=202612151010");
   const st = must(await c.from("profiles").select("*").eq("class_id", S.classId).eq("role", "student").order("full_name"));
   if (!st.length) { pane.innerHTML = `<div class="card"><p>No students in this class yet.</p></div>`; return; }
   const since = new Date(Date.now() - 60 * 864e5).toISOString();
@@ -328,8 +328,8 @@ async function topics() {
   const ordered = courseOrder(index, opened).filter((o) => index.some((t) => t.id === o.topic_id));
   const tt = (id) => index.find((t) => t.id === id);
   const orderCard = ordered.length > 1 ? `<div class="card"><h2>📋 Lesson order for ${esc(k.name)}</h2>
-    <p class="small muted">This is the order students in ${esc(k.name)} see (the last one is shown first as "latest"). Use ▲ ▼ to move a lesson. Each class can have its own order.</p>
-    <ol class="order-list">${ordered.map((o, i) => `<li><span class="ord-n">${i + 1}</span><span class="ord-t">${tt(o.topic_id).emoji || "📘"} ${esc(tt(o.topic_id).title)} <span class="pill">${esc(tt(o.topic_id).level || "")}</span></span>
+    <p class="small muted">This is the order students in ${esc(k.name)} see (the last one is shown first as "latest"). Drag a lesson up or down (or use ▲ ▼). Each class can have its own order.</p>
+    <ol class="order-list">${ordered.map((o, i) => `<li data-id="${esc(o.topic_id)}"><span class="ord-h" title="Drag to move" aria-hidden="true">⠿</span><span class="ord-n">${i + 1}</span><span class="ord-t">${tt(o.topic_id).emoji || "📘"} ${esc(tt(o.topic_id).title)} <span class="pill">${esc(tt(o.topic_id).level || "")}</span></span>
       <button class="ghost sm" data-move="${i}" data-dir="-1" ${i === 0 ? "disabled" : ""} title="Move up">▲</button><button class="ghost sm" data-move="${i}" data-dir="1" ${i === ordered.length - 1 ? "disabled" : ""} title="Move down">▼</button></li>`).join("")}</ol>
     <div class="submitbar"><button class="ghost sm" id="ordReset">↺ Reset to default order</button></div></div>` : "";
   pane.innerHTML = orderCard + `<div class="card"><h2>${esc(k.name)} · Topics</h2><p class="small muted">Switch a topic on to make it appear for students in ${esc(k.name)}. Turning it off hides it but keeps their answers.</p>
@@ -360,6 +360,35 @@ async function topics() {
     const ids = ordered.map((o) => o.topic_id), i = +b.dataset.move, j = i + +b.dataset.dir;
     [ids[i], ids[j]] = [ids[j], ids[i]]; saveOrder(ids);
   }));
+  // drag & drop: mouse drags the whole row; on touch screens drag by the ⠿ handle so the page can still scroll
+  const list = pane.querySelector(".order-list");
+  if (list) list.addEventListener("pointerdown", (e) => {
+    const li = e.target.closest("li");
+    if (!li || e.target.closest("button") || (e.pointerType !== "mouse" && !e.target.closest(".ord-h")) || e.button > 0) return;
+    e.preventDefault();
+    const before = [...list.children].map((x) => x.dataset.id);
+    const startY = e.clientY, top0 = li.getBoundingClientRect().top;
+    li.classList.add("dragging"); list.classList.add("sorting"); li.setPointerCapture(e.pointerId);
+    let ty = 0;
+    const move = (ev) => {
+      const sibs = [...list.children].filter((x) => x !== li);
+      const ref = sibs.find((x) => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; }) || null;
+      if (li.nextElementSibling !== ref) {
+        list.insertBefore(li, ref);
+        [...list.children].forEach((x, k) => { const n = x.querySelector(".ord-n"); if (n) n.textContent = k + 1; });
+      }
+      const natural = li.getBoundingClientRect().top - ty;
+      ty = ev.clientY - startY - (natural - top0);
+      li.style.transform = `translateY(${ty}px)`;
+    };
+    const up = () => {
+      li.removeEventListener("pointermove", move); li.removeEventListener("pointerup", up); li.removeEventListener("pointercancel", up);
+      li.classList.remove("dragging"); list.classList.remove("sorting"); li.style.transform = "";
+      const ids = [...list.children].map((x) => x.dataset.id);
+      if (ids.join() !== before.join()) saveOrder(ids);
+    };
+    li.addEventListener("pointermove", move); li.addEventListener("pointerup", up); li.addEventListener("pointercancel", up);
+  });
   pane.querySelector("#ordReset")?.addEventListener("click", async () => {
     if (!confirm(`Go back to the default lesson order for ${k.name}?`)) return;
     const { error } = await c.from("class_topics").update({ position: null }).eq("class_id", S.classId);
