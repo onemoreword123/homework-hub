@@ -542,7 +542,7 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 @keyframes pet-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.pet-cta .pet-ic{animation:none}}
 
-.w-passage{margin:0 0 6px;font-family:Fraunces,Georgia,serif;font-size:17px;line-height:1.6;color:var(--deep)}
+.w-passage{margin:0 0 6px;font-family:Mulish,system-ui,sans-serif;font-weight:400;font-size:17px;line-height:1.7;color:var(--deep)}
 
 /* formatting bar for rich answers (translation) */
 .w-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
