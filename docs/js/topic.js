@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay } from "./db.js?v=202612151013";
-import { guardAudio } from "./protect.js?v=202612151013";
+import { esc, signSay } from "./db.js?v=202612160920";
+import { guardAudio } from "./protect.js?v=202612160920";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
@@ -236,6 +236,53 @@ function countEmpty(topic, answers) {
 }
 
 /* ---------------- Writing (sentences the teacher marks) ---------------- */
+/* ---------------- Rich corrections (teacher's bold / strike / colour / bullets) ---------------- */
+// Rebuilds pasted or typed HTML from scratch, keeping only bold, italic, underline, strike-through, a text colour
+// (not black or grey) and bullet / numbered lists. Everything else (scripts, links, styles, Word junk) is dropped.
+const COLOR_OK = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\)|[a-z]{3,20})$/i;
+function keepColor(c) {
+  c = String(c || "").trim().toLowerCase();
+  if (!COLOR_OK.test(c) || /^(black|windowtext|inherit|initial|currentcolor|auto|transparent|white)$/.test(c)) return "";
+  let rgb = null;
+  if (c[0] === "#") { const h = c.length === 4 ? c.slice(1).split("").map((x) => x + x).join("") : c.slice(1); rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+  else if (c.startsWith("rgb")) rgb = c.match(/\d+/g).slice(0, 3).map(Number);
+  if (rgb && Math.max(...rgb) - Math.min(...rgb) < 40) return ""; // black / grey / white: the normal text colour
+  return c;
+}
+export function richClean(html) {
+  const src = document.createElement("template"); src.innerHTML = String(html || "");
+  const out = document.createElement("div");
+  const walk = (node, into) => {
+    for (const n of node.childNodes) {
+      if (n.nodeType === 3) { into.appendChild(document.createTextNode(n.nodeValue.replace(/\s+/g, " "))); continue; }
+      if (n.nodeType !== 1) continue;
+      const tag = n.tagName.toLowerCase();
+      if (/^(script|style|meta|link|title|head|xml|o:p)$/.test(tag)) continue;
+      if (tag === "br") { into.appendChild(document.createElement("br")); continue; }
+      const st = n.style || {};
+      const fw = st.fontWeight || "", deco = (st.textDecoration || "") + " " + (st.textDecorationLine || "");
+      const bold = (/^(b|strong)$/.test(tag) && !/^(normal|[1-4]00)$/.test(fw)) || /^(bold|bolder|[6-9]00)$/.test(fw);
+      const ital = /^(i|em)$/.test(tag) || st.fontStyle === "italic";
+      const under = tag === "u" || / underline/.test(" " + deco);
+      const strike = /^(s|strike|del)$/.test(tag) || /line-through/.test(deco);
+      const color = keepColor(st.color || n.getAttribute("color"));
+      let box = into;
+      if (/^(ul|ol)$/.test(tag)) { const l = document.createElement(tag); into.appendChild(l); box = l; }
+      else if (tag === "li") { const li = document.createElement("li"); (into.tagName === "UL" || into.tagName === "OL" ? into : into.appendChild(document.createElement("ul"))).appendChild(li); box = li; }
+      else if (/^(p|div|h[1-6]|tr)$/.test(tag) && into.childNodes.length && into.lastChild.nodeName !== "BR" && into.lastChild.nodeName !== "UL" && into.lastChild.nodeName !== "OL") into.appendChild(document.createElement("br"));
+      for (const [on, t] of [[bold, "b"], [ital, "i"], [under, "u"], [strike, "s"]]) if (on) { const w = document.createElement(t); box.appendChild(w); box = w; }
+      if (color) { const w = document.createElement("span"); w.style.color = color; box.appendChild(w); box = w; }
+      walk(n, box);
+    }
+  };
+  walk(src.content, out);
+  out.querySelectorAll("b,i,u,s,span").forEach((e) => { if (!e.textContent) e.remove(); });
+  let h = out.innerHTML.replace(/(<br>\s*)+(<[uo]l>)/g, "$2").replace(/(<\/[uo]l>)\s*<br>/g, "$1").replace(/^(\s|<br>)+|(\s|<br>)+$/g, "");
+  return h;
+}
+export const richText = (html) => { const d = document.createElement("div"); d.innerHTML = richClean(html).replace(/<br>|<\/li>|<[uo]l>/g, "\n"); return d.textContent.replace(/[ \t]+/g, " ").trim(); };
+export const isRich = (html) => /<(b|i|u|s|span|ul|ol)[\s>]/.test(richClean(html));
+
 // data: { sentences: [], feedback: {items:[{fix,note}], comment, mark}, submittedAt, reviewedAt }
 export const writingItems = (s) => (s.groups || [{ items: s.items || [] }]).flatMap((g) => g.items);
 export function renderWriting(el, s, opts = {}) {
@@ -245,8 +292,9 @@ export function renderWriting(el, s, opts = {}) {
   let n = 0;
   const groups = (s.groups || [{ title: "", items: s.items || [] }]).map((g) => `${g.title ? `<h3 class="w-group">${esc(g.title)}</h3>` : ""}` + g.items.map(([form, ex]) => {
     const i = n++, mine = sent[i] || "", f = fb?.items?.[i] || {};
+    const rich = fb && f.html && isRich(f.html); // teacher's formatted correction: show it exactly as marked up
     const changed = fb && f.fix && f.fix.trim() !== mine.trim();
-    const result = fb ? `<div class="w-fb">${changed ? `<div class="w-was">${esc(mine) || "<i>(empty)</i>"}</div><div class="w-fix">✓ ${esc(f.fix)}</div>` : mine ? `<div class="w-ok">✓ ${esc(mine)}</div>` : `<div class="w-was"><i>(empty)</i></div>`}${f.note ? `<div class="w-note">💬 ${esc(f.note)}</div>` : ""}</div>` : "";
+    const result = !fb ? "" : `<div class="w-fb">${rich ? `<div class="w-rich">${richClean(f.html)}</div>` : changed ? `<div class="w-was">${esc(mine) || "<i>(empty)</i>"}</div><div class="w-fix">✓ ${esc(f.fix)}</div>` : mine ? `<div class="w-ok">✓ ${esc(mine)}</div>` : `<div class="w-was"><i>(empty)</i></div>`}${f.note ? `<div class="w-note">💬 ${esc(f.note)}</div>` : ""}</div>`;
     return `<div class="w-item"><div class="w-form"><b>${esc(form)}</b>${ex ? `<span class="w-ex">e.g. ${esc(ex)}</span>` : ""}</div>${locked ? result : `<textarea rows="2" data-w="${i}" placeholder="Write your sentence…">${esc(mine)}</textarea>`}</div>`;
   }).join("")).join("");
   const status = fb ? `<div class="feedback" style="margin-top:12px">${fb.mark ? `<div class="mark">${esc(fb.mark)}</div>` : ""}${fb.comment ? `<p style="margin:0;white-space:pre-line">${esc(fb.comment)}</p>` : "<p style='margin:0'>Your teacher has checked your sentences.</p>"}</div>`

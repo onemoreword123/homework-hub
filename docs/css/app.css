@@ -522,3 +522,11 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 .order-list.sorting{user-select:none}
 .order-list li.dragging{position:relative;z-index:5;cursor:grabbing;background:#fff;box-shadow:0 16px 34px -14px rgba(31,61,46,.45);border-bottom-color:transparent}
 .order-list.sorting li:not(.dragging){transition:background .2s}
+/* teacher's formatted sentence corrections (bold, strike, colour, bullets) */
+.rich-box{min-height:44px;border:1.5px solid var(--line2);border-radius:12px;background:#fff;padding:8px 12px;font-size:16px;line-height:1.55;outline:none}
+.rich-box:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(31,74,52,.12)}
+.rich-box ul,.rich-box ol,.w-rich ul,.w-rich ol{margin:4px 0;padding-left:22px}
+.rich-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.rich-bar button{min-width:36px;height:32px;padding:0 10px;font-size:14px;border-radius:8px}
+.w-rich{line-height:1.6}
+
