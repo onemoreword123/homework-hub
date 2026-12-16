@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay } from "./db.js?v=202612161447";
-import { guardAudio } from "./protect.js?v=202612161447";
+import { esc, signSay } from "./db.js?v=202612161456";
+import { guardAudio } from "./protect.js?v=202612161456";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
@@ -295,6 +295,7 @@ export const isRich = (html) => /<(b|i|u|s|span|ul|ol)[\s>]/.test(richClean(html
 
 // data: { sentences: [], feedback: {items:[{fix,note}], comment, mark}, submittedAt, reviewedAt }
 export const writingItems = (s) => (s.groups || [{ items: s.items || [] }]).flatMap((g) => g.items);
+const RICHBAR = `<div class="w-bar" role="toolbar" aria-label="Formatting"><button type="button" data-cmd="bold" title="Bold"><b>B</b></button><button type="button" data-cmd="italic" title="Italic"><i>I</i></button><button type="button" data-cmd="red" title="Red" style="color:#D93025">A</button><button type="button" data-cmd="blue" title="Blue" style="color:#1A5FD0">A</button><button type="button" data-cmd="black" title="Black" style="color:#1F2A24">A</button><button type="button" data-cmd="hilite" title="Highlight"><span style="background:#FFE066;padding:0 4px">ab</span></button><button type="button" data-cmd="clear" title="Clear formatting">⌫</button></div>`;
 export function renderWriting(el, s, opts = {}) {
   const sent = opts.sentences || [];
   const fb = opts.reviewedAt ? opts.feedback || {} : null;
@@ -302,20 +303,40 @@ export function renderWriting(el, s, opts = {}) {
   let n = 0;
   const groups = (s.groups || [{ title: "", items: s.items || [] }]).map((g) => `${g.title ? `<h3 class="w-group">${esc(g.title)}</h3>` : ""}` + g.items.map(([form, ex]) => {
     const i = n++, mine = sent[i] || "", f = fb?.items?.[i] || {};
+    const mineHtml = s.rich ? richClean(mine) : esc(mine);
     const rich = fb && f.html && isRich(f.html); // teacher's formatted correction: show it exactly as marked up
-    const changed = fb && f.fix && f.fix.trim() !== mine.trim();
-    const result = !fb ? "" : `<div class="w-fb">${rich ? `<div class="w-rich">${richClean(f.html)}</div>` : changed ? `<div class="w-was">${esc(mine) || "<i>(empty)</i>"}</div><div class="w-fix">✓ ${esc(f.fix)}</div>` : mine ? `<div class="w-ok">✓ ${esc(mine)}</div>` : `<div class="w-was"><i>(empty)</i></div>`}${f.note ? `<div class="w-note">💬 ${esc(f.note)}</div>` : ""}</div>`;
-    return `<div class="w-item"><div class="w-form">${s.passage ? `<p class="w-passage">${esc(form)}</p>` : `<b>${esc(form)}</b>`}${ex ? `<span class="w-ex">e.g. ${esc(ex)}</span>` : ""}</div>${locked ? result : `<textarea rows="${s.rows || 2}" data-w="${i}" placeholder="${esc(s.placeholder || "Write your sentence…")}">${esc(mine)}</textarea>`}</div>`;
+    const changed = fb && f.fix && f.fix.trim() !== (s.rich ? richText(mine) : mine).trim();
+    const result = !fb ? "" : `<div class="w-fb">${rich ? `<div class="w-rich">${richClean(f.html)}</div>` : changed ? `<div class="w-was">${mineHtml || "<i>(empty)</i>"}</div><div class="w-fix">✓ ${esc(f.fix)}</div>` : mine ? (s.rich ? `<div class="w-rich">${mineHtml}</div>` : `<div class="w-ok">✓ ${mineHtml}</div>`) : `<div class="w-was"><i>(empty)</i></div>`}${f.note ? `<div class="w-note">💬 ${esc(f.note)}</div>` : ""}</div>`;
+    return `<div class="w-item"><div class="w-form">${s.passage ? `<p class="w-passage">${esc(form)}</p>` : `<b>${esc(form)}</b>`}${ex ? `<span class="w-ex">e.g. ${esc(ex)}</span>` : ""}</div>${locked ? result : s.rich ? `${RICHBAR}<div class="rich-box w-rich-in" contenteditable="true" data-w="${i}" role="textbox" aria-multiline="true" aria-label="${esc(s.placeholder || "Your answer")}" data-ph="${esc(s.placeholder || "")}" style="min-height:${(s.rows || 2) * 1.7}em">${richClean(mine)}</div>` : `<textarea rows="${s.rows || 2}" data-w="${i}" placeholder="${esc(s.placeholder || "Write your sentence…")}">${esc(mine)}</textarea>`}</div>`;
   }).join("")).join("");
   const status = fb ? `<div class="feedback" style="margin-top:12px">${fb.mark ? `<div class="mark">${esc(fb.mark)}</div>` : ""}${fb.comment ? `<p style="margin:0;white-space:pre-line">${esc(fb.comment)}</p>` : "<p style='margin:0'>Your teacher has checked your sentences.</p>"}</div>`
     : opts.submittedAt ? `<p class="small muted">✅ Sent to your teacher. You can still change your sentences until they're marked.</p>` : "";
   el.innerHTML = `<section class="card writing"><h2>${esc(s.title || "Write your own sentences")}</h2>${s.instructions ? `<p class="muted small">${esc(s.instructions)}</p>` : ""}${status}${groups}
     ${locked || !opts.onSubmit ? "" : `<div class="submitbar"><button class="accent" data-wsubmit>${opts.submittedAt ? (s.updateLabel || "Update my sentences") : (s.submitLabel || "Submit sentences")}</button><span class="small muted" data-wmsg></span></div>`}</section>`;
+  // formatting toolbar for rich answers (translation): bold, italic, red, blue, black, highlight, clear
+  el.querySelectorAll(".w-bar").forEach((bar) => bar.addEventListener("mousedown", (e) => {
+    const b = e.target.closest("[data-cmd]"); if (!b) return;
+    e.preventDefault();
+    const ed = bar.nextElementSibling; if (document.activeElement !== ed) ed.focus();
+    const cmd = b.dataset.cmd;
+    document.execCommand("styleWithCSS", false, true);
+    if (cmd === "red") document.execCommand("foreColor", false, "#D93025");
+    else if (cmd === "blue") document.execCommand("foreColor", false, "#1A5FD0");
+    else if (cmd === "black") document.execCommand("foreColor", false, "#1F2A24");
+    else if (cmd === "hilite") document.execCommand("hiliteColor", false, "#FFE066");
+    else if (cmd === "clear") { document.execCommand("removeFormat"); document.execCommand("foreColor", false, "#1F2A24"); document.execCommand("hiliteColor", false, "transparent"); }
+    else document.execCommand(cmd);
+  }));
+  el.querySelectorAll(".w-rich-in").forEach((ed) => ed.addEventListener("paste", (e) => {
+    e.preventDefault();
+    const html = e.clipboardData.getData("text/html"), txt = e.clipboardData.getData("text/plain");
+    document.execCommand("insertHTML", false, html ? richClean(html) : esc(txt).replace(/\n/g, "<br>"));
+  }));
   const btn = el.querySelector("[data-wsubmit]");
   if (btn) btn.onclick = async () => {
-    const vals = [...el.querySelectorAll("textarea[data-w]")].map((t) => t.value.trim());
+    const vals = [...el.querySelectorAll("[data-w]")].map((t) => (t.tagName === "TEXTAREA" ? t.value.trim() : richText(t.innerHTML) ? richClean(t.innerHTML) : ""));
     const empty = vals.filter((v) => !v).length;
-    if (empty && !confirm(`${empty} sentence${empty > 1 ? "s are" : " is"} empty. Send anyway?`)) return;
+    if (empty && !confirm(`${s.rich ? "Your answer is" : `${empty} sentence${empty > 1 ? "s are" : " is"}`} empty. Send anyway?`)) return;
     btn.disabled = true; btn.textContent = "Sending…";
     try { await opts.onSubmit(vals); }
     catch (err) { btn.disabled = false; btn.textContent = "Submit sentences"; el.querySelector("[data-wmsg]").textContent = "Couldn't send: " + (err.message || err); }
