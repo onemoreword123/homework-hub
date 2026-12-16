@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay } from "./db.js?v=202612161134";
-import { guardAudio } from "./protect.js?v=202612161134";
+import { esc, signSay } from "./db.js?v=202612161447";
+import { guardAudio } from "./protect.js?v=202612161447";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
@@ -305,12 +305,12 @@ export function renderWriting(el, s, opts = {}) {
     const rich = fb && f.html && isRich(f.html); // teacher's formatted correction: show it exactly as marked up
     const changed = fb && f.fix && f.fix.trim() !== mine.trim();
     const result = !fb ? "" : `<div class="w-fb">${rich ? `<div class="w-rich">${richClean(f.html)}</div>` : changed ? `<div class="w-was">${esc(mine) || "<i>(empty)</i>"}</div><div class="w-fix">✓ ${esc(f.fix)}</div>` : mine ? `<div class="w-ok">✓ ${esc(mine)}</div>` : `<div class="w-was"><i>(empty)</i></div>`}${f.note ? `<div class="w-note">💬 ${esc(f.note)}</div>` : ""}</div>`;
-    return `<div class="w-item"><div class="w-form"><b>${esc(form)}</b>${ex ? `<span class="w-ex">e.g. ${esc(ex)}</span>` : ""}</div>${locked ? result : `<textarea rows="2" data-w="${i}" placeholder="Write your sentence…">${esc(mine)}</textarea>`}</div>`;
+    return `<div class="w-item"><div class="w-form">${s.passage ? `<p class="w-passage">${esc(form)}</p>` : `<b>${esc(form)}</b>`}${ex ? `<span class="w-ex">e.g. ${esc(ex)}</span>` : ""}</div>${locked ? result : `<textarea rows="${s.rows || 2}" data-w="${i}" placeholder="${esc(s.placeholder || "Write your sentence…")}">${esc(mine)}</textarea>`}</div>`;
   }).join("")).join("");
   const status = fb ? `<div class="feedback" style="margin-top:12px">${fb.mark ? `<div class="mark">${esc(fb.mark)}</div>` : ""}${fb.comment ? `<p style="margin:0;white-space:pre-line">${esc(fb.comment)}</p>` : "<p style='margin:0'>Your teacher has checked your sentences.</p>"}</div>`
     : opts.submittedAt ? `<p class="small muted">✅ Sent to your teacher. You can still change your sentences until they're marked.</p>` : "";
   el.innerHTML = `<section class="card writing"><h2>${esc(s.title || "Write your own sentences")}</h2>${s.instructions ? `<p class="muted small">${esc(s.instructions)}</p>` : ""}${status}${groups}
-    ${locked || !opts.onSubmit ? "" : `<div class="submitbar"><button class="accent" data-wsubmit>${opts.submittedAt ? "Update my sentences" : "Submit sentences"}</button><span class="small muted" data-wmsg></span></div>`}</section>`;
+    ${locked || !opts.onSubmit ? "" : `<div class="submitbar"><button class="accent" data-wsubmit>${opts.submittedAt ? (s.updateLabel || "Update my sentences") : (s.submitLabel || "Submit sentences")}</button><span class="small muted" data-wmsg></span></div>`}</section>`;
   const btn = el.querySelector("[data-wsubmit]");
   if (btn) btn.onclick = async () => {
     const vals = [...el.querySelectorAll("textarea[data-w]")].map((t) => t.value.trim());

@@ -541,3 +541,5 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 .pet-cta .pet-go{font-size:20px;margin-left:6px;opacity:.85}
 @keyframes pet-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.pet-cta .pet-ic{animation:none}}
+
+.w-passage{margin:0 0 6px;font-family:Fraunces,Georgia,serif;font-size:17px;line-height:1.6;color:var(--deep)}

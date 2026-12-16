@@ -40,7 +40,7 @@ const S = {
 
 export function sceneFor(id = "") {
   const base = String(id).replace(/^(a2|b1p|b1|b2|ielts)-/, "").replace(/\d+$/, "");
-  const [tile, ink, draw] = S[{ "b1p-habits": "daily" }[id]] || S[base] || S.default;
+  const [tile, ink, draw] = S[{ "b1p-habits": "daily", "b1p-character": "personality" }[id]] || S[base] || S.default;
   return `<div class="tile" style="background:${tile}"><svg class="scene" viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="${ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${draw()}</g></svg></div>`;
 }
 
