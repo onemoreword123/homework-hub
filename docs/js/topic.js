@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay } from "./db.js?v=202612160920";
-import { guardAudio } from "./protect.js?v=202612160920";
+import { esc, signSay } from "./db.js?v=202612160932";
+import { guardAudio } from "./protect.js?v=202612160932";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
@@ -249,6 +249,15 @@ function keepColor(c) {
   if (rgb && Math.max(...rgb) - Math.min(...rgb) < 40) return ""; // black / grey / white: the normal text colour
   return c;
 }
+function keepBg(c) { // highlight colour: anything but white / transparent
+  c = String(c || "").trim().toLowerCase();
+  if (!COLOR_OK.test(c) || /^(white|transparent|inherit|initial|auto|window)$/.test(c) || /rgba\(.*,\s*0\s*\)$/.test(c)) return "";
+  let rgb = null;
+  if (c[0] === "#") { const h = c.length === 4 ? c.slice(1).split("").map((x) => x + x).join("") : c.slice(1); rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+  else if (c.startsWith("rgb")) rgb = c.match(/\d+/g).slice(0, 3).map(Number);
+  if (rgb && Math.min(...rgb) > 235) return "";
+  return c;
+}
 export function richClean(html) {
   const src = document.createElement("template"); src.innerHTML = String(html || "");
   const out = document.createElement("div");
@@ -266,12 +275,13 @@ export function richClean(html) {
       const under = tag === "u" || / underline/.test(" " + deco);
       const strike = /^(s|strike|del)$/.test(tag) || /line-through/.test(deco);
       const color = keepColor(st.color || n.getAttribute("color"));
+      const bg = tag === "mark" ? (keepBg(st.backgroundColor) || "#FFE066") : keepBg(st.backgroundColor) || (/mso-highlight:\s*yellow/i.test(n.getAttribute("style") || "") ? "#FFE066" : "");
       let box = into;
       if (/^(ul|ol)$/.test(tag)) { const l = document.createElement(tag); into.appendChild(l); box = l; }
       else if (tag === "li") { const li = document.createElement("li"); (into.tagName === "UL" || into.tagName === "OL" ? into : into.appendChild(document.createElement("ul"))).appendChild(li); box = li; }
       else if (/^(p|div|h[1-6]|tr)$/.test(tag) && into.childNodes.length && into.lastChild.nodeName !== "BR" && into.lastChild.nodeName !== "UL" && into.lastChild.nodeName !== "OL") into.appendChild(document.createElement("br"));
       for (const [on, t] of [[bold, "b"], [ital, "i"], [under, "u"], [strike, "s"]]) if (on) { const w = document.createElement(t); box.appendChild(w); box = w; }
-      if (color) { const w = document.createElement("span"); w.style.color = color; box.appendChild(w); box = w; }
+      if (color || bg) { const w = document.createElement("span"); if (color) w.style.color = color; if (bg) w.style.backgroundColor = bg; box.appendChild(w); box = w; }
       walk(n, box);
     }
   };

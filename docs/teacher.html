@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612160920">
-<link rel="modulepreload" href="js/config.js?v=202612160920">
+<link rel="modulepreload" href="js/db.js?v=202612160932">
+<link rel="modulepreload" href="js/config.js?v=202612160932">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612160920">
+<link rel="stylesheet" href="css/app.css?v=202612160932">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -39,12 +39,12 @@
 </div></div>
 
 <script type="module">
-import { GAMES_ON } from "./js/config.js?v=202612160920";
+import { GAMES_ON } from "./js/config.js?v=202612160932";
 if (!GAMES_ON) document.querySelector('#tabs [data-tab="games"]')?.remove();
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612160920";
-import { attachNotes } from "./js/notes.js?v=202612160920";
-import { renderLesson, renderHomework, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612160920";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612160920";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612160932";
+import { attachNotes } from "./js/notes.js?v=202612160932";
+import { renderLesson, renderHomework, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612160932";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612160932";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -134,7 +134,7 @@ async function progress() {
 
 /* ---------- 🎮 word games ---------- */
 async function gamesTab() {
-  const G = await import("./js/games.js?v=202612160920");
+  const G = await import("./js/games.js?v=202612160932");
   const st = must(await c.from("profiles").select("*").eq("class_id", S.classId).eq("role", "student").order("full_name"));
   if (!st.length) { pane.innerHTML = `<div class="card"><p>No students in this class yet.</p></div>`; return; }
   const since = new Date(Date.now() - 60 * 864e5).toISOString();
@@ -597,7 +597,7 @@ function reviewWriting(box, wSec, sub) {
   if (!sub.writing_submitted_at) { box.innerHTML = `<section class="card"><h2>✍️ Sentences</h2><p class="muted">Not submitted yet.</p></section>`; return; }
   box.innerHTML = `<section class="card"><h2>✍️ Sentences</h2>
     <div class="rich-bar small muted" id="wbar">Format the correction boxes (or paste from Word / Google Docs):
-      <button type="button" class="ghost" data-cmd="bold" title="Bold"><b>B</b></button><button type="button" class="ghost" data-cmd="strikeThrough" title="Cross out"><s>S</s></button><button type="button" class="ghost" data-cmd="red" title="Red text" style="color:#D93025;font-weight:700">A</button><button type="button" class="ghost" data-cmd="insertUnorderedList" title="Bullet points">• List</button><button type="button" class="ghost" data-cmd="removeFormat" title="Clear formatting">✕ Clear</button></div>
+      <button type="button" class="ghost" data-cmd="bold" title="Bold"><b>B</b></button><button type="button" class="ghost" data-cmd="strikeThrough" title="Cross out"><s>S</s></button><button type="button" class="ghost" data-cmd="red" title="Red text" style="color:#D93025;font-weight:700">A</button><button type="button" class="ghost" data-cmd="hilite" title="Highlight" style="background:#FFE066">🖍</button><button type="button" class="ghost" data-cmd="insertUnorderedList" title="Bullet points">• List</button><button type="button" class="ghost" data-cmd="removeFormat" title="Clear formatting">✕ Clear</button></div>
     ${sub.writing_reviewed_at ? `<div class="notice ok small">Published ${fmtDate(sub.writing_reviewed_at)}. The student can see your corrections, and their sentences are locked.</div>` : `<p class="small muted">Submitted ${fmtDate(sub.writing_submitted_at)}. Edit the correction box only where something needs fixing. <b>Publish</b> shows your corrections to the student and locks their sentences.</p>`}
     ${items.map(([form], i) => `<div class="w-rev"><div class="small"><b>${esc(form)}</b></div><div class="w-student">${esc(sent[i] || "") || "<i class='muted'>(empty)</i>"}</div>
       <div class="rich-box" contenteditable="true" data-fix="${i}" role="textbox" aria-multiline="true" aria-label="Correction ${i + 1}">${fb.items?.[i]?.html ? richClean(fb.items[i].html) : esc(fb.items?.[i]?.fix ?? sent[i] ?? "")}</div>
@@ -617,7 +617,8 @@ function reviewWriting(box, wSec, sub) {
     if (!document.activeElement?.classList.contains("rich-box")) return;
     const cmd = b.dataset.cmd;
     if (cmd === "red") { document.execCommand("styleWithCSS", false, true); document.execCommand("foreColor", false, "#D93025"); }
-    else if (cmd === "removeFormat") { document.execCommand("removeFormat"); document.execCommand("styleWithCSS", false, true); document.execCommand("foreColor", false, "#1F2A24"); }
+    else if (cmd === "hilite") { document.execCommand("styleWithCSS", false, true); document.execCommand("hiliteColor", false, "#FFE066"); }
+    else if (cmd === "removeFormat") { document.execCommand("removeFormat"); document.execCommand("styleWithCSS", false, true); document.execCommand("foreColor", false, "#1F2A24"); document.execCommand("hiliteColor", false, "transparent"); }
     else document.execCommand(cmd);
   });
   const fixOf = (i) => { const h = richClean(box.querySelector(`[data-fix="${i}"]`).innerHTML); return { fix: richText(h), ...(isRich(h) ? { html: h } : {}) }; };
