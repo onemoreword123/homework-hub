@@ -530,3 +530,14 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 .rich-bar button{min-width:36px;height:32px;padding:0 10px;font-size:14px;border-radius:8px}
 .w-rich{line-height:1.6}
 
+
+/* 🐣 Feed your pet button in the welcome banner */
+.pet-cta{display:inline-flex;align-items:center;gap:14px;align-self:flex-start;margin-top:6px;padding:12px 18px 12px 12px;border-radius:22px;background:#2E5A44;color:#fff;text-decoration:none;box-shadow:0 14px 28px -16px rgba(46,90,68,.8);transition:transform .25s,box-shadow .25s}
+.pet-cta:hover{transform:translateY(-3px);box-shadow:0 18px 32px -16px rgba(46,90,68,.9);color:#fff}
+.pet-cta:active{transform:translateY(1px) scale(.98)}
+.pet-cta .pet-ic{width:48px;height:48px;border-radius:16px;background:#E3F3E4;display:grid;place-items:center;font-size:28px;animation:pet-bob 2.4s ease-in-out infinite}
+.pet-cta b{display:block;font-size:19px;line-height:1.2}
+.pet-cta small{display:block;color:#CFE5D3;font-size:14px;font-weight:600}
+.pet-cta .pet-go{font-size:20px;margin-left:6px;opacity:.85}
+@keyframes pet-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.pet-cta .pet-ic{animation:none}}
