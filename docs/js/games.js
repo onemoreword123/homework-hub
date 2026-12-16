@@ -1,9 +1,9 @@
 // 🎮 Word games: Meaning Match, Listen & Pick, Fill the Gap.
 // Loaded only when a student opens the games page. Uses the same word list as Word of the day
 // (topics/words.json), so nothing new is downloaded. One small database row is saved per round.
-import { esc, mediaUrls, toast } from "./db.js?v=202612160932";
-import { md } from "./topic.js?v=202612160932";
-import { confetti } from "./fx.js?v=202612160932";
+import { esc, mediaUrls, toast } from "./db.js?v=202612161038";
+import { md } from "./topic.js?v=202612161038";
+import { confetti } from "./fx.js?v=202612161038";
 
 export const GAMES = {
   meaning: { icon: "🧩", name: "Meaning Match", desc: "See a phrase, pick its meaning." },
@@ -81,10 +81,10 @@ export async function loadWords(topicIds, index) {
   let all;
   try { all = await (await fetch("topics/words.json")).json(); } catch { return []; }
   const seen = new Set(), out = [];
-  topicIds.forEach((id) => (all[id] || []).forEach(([term, ipa, pos, vi, audio, example]) => {
+  topicIds.forEach((id) => (all[id] || []).forEach(([term, ipa, pos, vi, audio, example, exAudio]) => {
     const k = plain(term).toLowerCase();
     if (!k || seen.has(k)) return; seen.add(k);
-    out.push({ term, show: plain(term), ipa, pos, vi, audio, example, group: groupOf(pos), topic: id, gap: gapOf(term, example), lesson: index.find((t) => t.id === id)?.title || "" });
+    out.push({ term, show: plain(term), ipa, pos, vi, audio, example, exAudio, group: groupOf(pos), topic: id, gap: gapOf(term, example), lesson: index.find((t) => t.id === id)?.title || "" });
   }));
   return out;
 }

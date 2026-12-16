@@ -1,0 +1,282 @@
+// 🐣 Feed your pet: hear a word or sentence from your lessons, type it, feed your pet.
+// Loaded only when a student opens the game. Words and example sentences come from the lessons
+// their class has open (topics/words.json); audio is the teacher's word clips plus example clips.
+// Pet, name, stars, outfit and mistake bag are saved in pet_state (one row per student).
+import { esc, mediaUrls, toast } from "./db.js?v=202612161038";
+
+const CSS = `#pg{color-scheme:light;--bg:light-dark(#EEF4EC,#12201A);--card:light-dark(#FFFFFF,#1B2E25);--ink:light-dark(#1F2D25,#E8F1EA);--muted:light-dark(#55665B,#A9BBAE);--deep:light-dark(#1F3D2E,#CFE5D3);--line:light-dark(#D5E4D6,#2E463A);--green:#2E5A44;--mint:light-dark(#DCEBDD,#24392E);--bad:#D65C48}#pg *{box-sizing:border-box;min-width:0}#pg h1,#pg h2,#pg h3{font-family:Fraunces,Georgia,serif;color:var(--deep);line-height:1.08;margin:0}#pg button{font:inherit;font-weight:800;border:0;border-radius:999px;min-height:46px;padding:10px 20px;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}#pg button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(46,90,68,.6)}#pg button:active{transform:translateY(1px) scale(.97)}#pg button:disabled{opacity:.45;cursor:default}#pg button:focus-visible,#pg input:focus-visible{outline:3px solid #8FC4A1;outline-offset:2px}#pg .primary{background:var(--green);color:#fff}#pg .soft{background:var(--mint);color:var(--deep)}#pg .ghost{background:transparent;color:var(--deep);border:1.5px solid var(--line)}#pg .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}#pg .top h1{font-size:38px}#pg .top h1 i{font-weight:400;color:#4F8466}#pg .top p{margin:4px 0 0;color:var(--muted)}#pg .stats{display:flex;gap:8px;flex-wrap:wrap}#pg .stat{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}#pg .stat b{color:var(--green)}#pg .stage{position:relative;background:light-dark(#FFF7EE,#24302A);border-radius:30px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:440px}@media(max-width:680px){#pg .stage{grid-template-columns:1fr}}#pg .left{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:22px 16px 18px;min-height:360px}#pg .hills{position:absolute;inset:auto 0 0 0;height:90px}#pg .petname{position:absolute;top:16px;left:18px;z-index:2;font:700 18px Fraunces,serif;color:var(--deep);background:var(--card);padding:4px 14px;border-radius:999px}#pg .bubble{position:relative;z-index:2;background:var(--card);border-radius:20px;padding:10px 16px;font-weight:800;font-size:18px;max-width:92%;text-align:center;box-shadow:0 12px 26px -16px rgba(31,61,46,.5);margin-bottom:10px;min-height:46px}#pg .bubble:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:var(--card)}#pg .bubble.pop{animation:pg-pop .4s cubic-bezier(.2,.9,.3,1.3)}@keyframes pg-pop{0%{transform:scale(.7)}100%{transform:scale(1)}}#pg .pet{position:relative;z-index:1;width:230px;height:236px;overflow:visible}#pg .pet .body{transform-box:fill-box;transform-origin:50% 100%;animation:pg-breathe 3s ease-in-out infinite}@keyframes pg-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.96) scaleX(1.02)}}#pg .happy .pet .body{animation:pg-bounce .6s cubic-bezier(.3,1.6,.5,1) 2}@keyframes pg-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px) scaleY(1.06)}70%{transform:translateY(0) scaleY(.92)}}#pg .hurt .pet .body{animation:pg-shake .45s ease-in-out 2}@keyframes pg-shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-10px) rotate(-5deg)}75%{transform:translateX(10px) rotate(5deg)}}#pg .sleep .pet .body{animation:pg-snore 3.4s ease-in-out infinite}@keyframes pg-snore{0%,100%{transform:scaleY(.94) scaleX(1.04)}50%{transform:scaleY(1) scaleX(1)}}#pg .dead .pet .body{animation:none;transform:rotate(-80deg) translate(10px,30px);transition:transform .8s}#pg .face{display:none}#pg .calm .f-calm,#pg .happy .f-happy,#pg .hurt .f-hurt,#pg .low .f-low,#pg .dead .f-dead,#pg .sleep .f-sleep{display:inline}#pg .low:not(.hurt):not(.happy):not(.sleep) .f-calm{display:none}#pg .sleep .f-calm,#pg .sleep .f-low{display:none!important}#pg .sweat{opacity:0}#pg .hurt .sweat,#pg .low:not(.sleep) .sweat{opacity:1;animation:pg-drip 1s ease-in infinite}@keyframes pg-drip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}#pg .hearts{position:absolute;left:50%;bottom:235px;z-index:3;pointer-events:none}#pg .hearts span{position:absolute;color:#E8798A;font-size:22px;animation:pg-float 1.1s ease-out forwards}@keyframes pg-float{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--x),-90px) scale(1.2)}}#pg .zzz{position:absolute;z-index:3;right:16%;top:44%;font:700 28px Fraunces,serif;color:#3E9A5B;opacity:0;pointer-events:none}#pg .dead .zzz,#pg .sleep .zzz{opacity:1;animation:pg-zz 2s ease-in-out infinite}@keyframes pg-zz{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}#pg .battery{position:relative;z-index:2;display:flex;align-items:center;gap:10px;width:min(260px,90%);margin-top:6px}#pg .cell{flex:1;height:22px;border:3px solid var(--deep);border-radius:9px;padding:2px;position:relative;background:var(--card)}#pg .cell:after{content:"";position:absolute;right:-8px;top:4px;width:5px;height:8px;border-radius:0 3px 3px 0;background:var(--deep)}#pg .fill{height:100%;border-radius:5px;background:#5FB37C;transition:width .5s cubic-bezier(.2,.8,.2,1),background .5s}#pg .pct{font-weight:800;font-size:14px;width:44px;text-align:right}#pg .tummy{position:relative;z-index:2;font-size:13px;color:var(--muted);margin-top:4px;font-weight:700}#pg .right{background:var(--card);padding:24px;display:flex;flex-direction:column;gap:12px;justify-content:center}#pg .screen{display:none;flex-direction:column;gap:12px}#pg .screen.on{display:flex;animation:pg-pop .35s ease-out}#pg .right h2{font-size:26px}#pg .lv{font-size:13px;font-weight:800;color:var(--green);background:var(--mint);border-radius:999px;padding:4px 12px;align-self:flex-start}#pg .timer{height:10px;border-radius:999px;background:var(--mint);overflow:hidden}#pg .timer i{display:block;height:100%;width:100%;background:#5FB37C;transition:width .25s linear,background .3s}#pg .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#pg .ans{width:100%;font:700 19px Mulish,sans-serif;padding:13px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}#pg .ans.ok{border-color:#3E8E5E;background:light-dark(#E3F5E8,#1E3A2A)}#pg .ans.bad{border-color:var(--bad);background:light-dark(#FDECE8,#3A2222);animation:pg-shake .35s}#pg .hint{color:var(--muted);font-size:15px;min-height:20px;letter-spacing:.05em}#pg .reveal{min-height:56px;border-radius:16px;padding:10px 14px;background:var(--mint);display:none}#pg .reveal.on{display:block;animation:pg-pop .3s ease-out}#pg .reveal b{display:block;color:var(--deep);font-size:17px}#pg .reveal .ipa{display:block;font-style:normal;color:#5560D6;font-size:15px}#pg .reveal span{display:block;color:var(--muted);font-style:italic}#pg .pets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:420px){#pg .pets{grid-template-columns:repeat(2,minmax(0,1fr))}}#pg .petbtn{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;font-size:13px;min-height:auto}#pg .petbtn svg{width:70px;height:72px}#pg .petbtn[aria-pressed=true]{border-color:var(--green);background:var(--mint)}#pg .namebox{font:700 17px Mulish,sans-serif;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}#pg .levels{display:grid;gap:8px}#pg .lvbtn{display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--bg);border:2px solid var(--line);color:var(--ink);border-radius:18px;padding:12px 16px}#pg .lvbtn small{display:block;color:var(--muted);font-weight:700}#pg .stars{color:#E8B04B;letter-spacing:2px;font-size:18px}#pg .muted{color:var(--muted);margin:0}#pg .bagbtn{display:flex;justify-content:space-between;align-items:center;background:light-dark(#FFF3E2,#3A3020);border:2px dashed #E8B04B;color:var(--ink);border-radius:18px;padding:12px 16px;text-align:left}#pg .bagbtn small{display:block;color:var(--muted);font-weight:700}#pg .fromBag{font-size:13px;font-weight:800;color:#8A5A00;background:#FFF0BF;border-radius:999px;padding:4px 12px;align-self:flex-start}#pg .rush{position:absolute;top:14px;right:16px;z-index:4;background:#F7D774;color:#5A3E00;font-weight:800;border-radius:999px;padding:6px 14px;display:none;box-shadow:0 8px 20px -10px rgba(90,62,0,.6)}#pg .rushing .rush{display:block;animation:pg-pop .4s ease-out}#pg .rushing .pet{filter:drop-shadow(0 0 10px #F7D774) drop-shadow(0 0 22px #FFE9A8);animation:pg-glow 1s ease-in-out infinite alternate}@keyframes pg-glow{from{filter:drop-shadow(0 0 6px #F7D774)}to{filter:drop-shadow(0 0 22px #F7D774) drop-shadow(0 0 34px #FFE9A8)}}#pg .rushing{background:light-dark(#FFF4D6,#3A3420)!important}#pg .wardrobe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#pg .wbtn{min-height:auto;padding:6px 2px;border-radius:14px;background:var(--bg);border:2px solid var(--line);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}#pg .wbtn svg{width:34px;height:34px}#pg .wbtn[aria-pressed=true]{border-color:var(--green);background:var(--mint)}#pg .wbtn:disabled{opacity:.5}#pg .starbank{font-weight:800;color:#B07A00}#pg .note{font-size:13px;color:var(--muted);margin:14px 4px 0}#pg .reveal .key{display:inline;font-size:inherit;color:var(--deep);font-style:normal}`;
+const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+const CONTR = { "i'm": "i am", "you're": "you are", "we're": "we are", "they're": "they are", "he's": "he is", "she's": "she is", "it's": "it is", "that's": "that is", "there's": "there is", "here's": "here is", "what's": "what is", "where's": "where is", "who's": "who is", "how's": "how is", "let's": "let us", "don't": "do not", "doesn't": "does not", "didn't": "did not", "can't": "cannot", "won't": "will not", "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not", "haven't": "have not", "hasn't": "has not", "hadn't": "had not", "couldn't": "could not", "shouldn't": "should not", "wouldn't": "would not", "mustn't": "must not", "i've": "i have", "we've": "we have", "you've": "you have", "they've": "they have", "i'll": "i will", "we'll": "we will", "you'll": "you will", "they'll": "they will", "he'll": "he will", "she'll": "she will", "it'll": "it will", "i'd": "i would", "you'd": "you would", "we'd": "we would", "they'd": "they would", "he'd": "he would", "she'd": "she would", "ok": "okay" };
+const norm = (s) => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim()
+  .split(" ").map((w) => CONTR[w] || w).join(" ").replace(/\bcan not\b/g, "cannot").replace(/'/g, "");
+const dist = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 3) return 9; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
+const plain = (s) => String(s || "").replace(/\*/g, "").replace(/\s+/g, " ").trim();
+const nWords = (s) => plain(s).split(" ").filter(Boolean).length;
+const typeable = (s) => /^[a-z0-9 ,.'’?!-]+$/i.test(s) && !/\b(sth|sb|sb's|somebody|something|n|v)\b/i.test(s) && s.length <= 40;
+
+/** Turns lesson words into the three levels. Items: [text, vi, level, ipa, audio, key]. */
+function buildData(words) {
+  const L1 = [], L2 = [], L3 = [], seen = new Set();
+  for (const w of words) {
+    const t = plain(w.show).replace(/\s*\.\.\.$|…$/, "");
+    if (w.audio && w.vi && typeable(t) && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); L1.push([t, w.vi, 1, w.ipa || "", w.audio, ""]); }
+    const ex = plain(w.example);
+    if (!w.exAudio || !ex || seen.has(ex.toLowerCase()) || /[^\x20-\x7E’‘“”…]/.test(ex)) continue;
+    const n = nWords(ex);
+    if (n < 3 || n > 18) continue;
+    seen.add(ex.toLowerCase());
+    (n <= 9 ? L2 : L3).push([ex, w.vi, n <= 9 ? 2 : 3, "", w.exAudio, plain(w.show)]);
+  }
+  return {
+    1: { name: "Words", secs: 15, items: L1 },
+    2: { name: "Short sentences", secs: 25, items: L2 },
+    3: { name: "Longer sentences", secs: 40, items: L3 },
+  };
+}
+const secsFor = (lv, text) => (lv === 1 ? 15 : lv === 2 ? Math.max(20, Math.round(nWords(text) * 3)) : Math.max(30, Math.round(nWords(text) * 3.2)));
+
+const PER_LEVEL = 20, HAPPY_AT = 15;
+const INK = "#3E9A5B";
+// little head decorations
+const flower = (x, y, r, col, mid = "#F7D774") => `<g>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + Math.cos((a - 90) * Math.PI / 180) * r * .95).toFixed(1)}" cy="${(y + Math.sin((a - 90) * Math.PI / 180) * r * .95).toFixed(1)}" r="${(r * .72).toFixed(1)}" fill="${col}"/>`).join("")}<circle cx="${x}" cy="${y}" r="${(r * .62).toFixed(1)}" fill="${mid}"/></g>`;
+const star = (x, y, R, col) => `<path fill="${col}" d="M${Array.from({ length: 10 }, (_, i) => { const a = (i * 36 - 90) * Math.PI / 180, rr = i % 2 ? R * .45 : R; return (x + Math.cos(a) * rr).toFixed(1) + " " + (y + Math.sin(a) * rr).toFixed(1); }).join("L")}Z"/>`;
+const heart = (x, y, s, col) => `<path fill="${col}" d="M${x} ${y + s * .9}C${x - s * 1.4} ${y} ${x - s} ${y - s * .9} ${x} ${y - s * .3}C${x + s} ${y - s * .9} ${x + s * 1.4} ${y} ${x} ${y + s * .9}Z"/>`;
+const leaf = (x, y, dir, col = "#9ED89A") => `<path fill="${col}" d="M${x} ${y}q${dir * 8} -14 ${dir * 20} -10q${dir * -4} 12 ${dir * -20} 10z"/>`;
+const stem = (d) => `<path d="${d}" fill="none"/>`;
+const PETS = [
+  { id: "bud", label: "Bud", top: stem("M105 26q-3-12 0-24") + leaf(104, 18, -1) + flower(105, -10, 16, "#F6A5BE") },
+  { id: "puff", label: "Puff", top: stem("M105 26q3-8 0-14") + heart(105, -6, 24, "#B79CF2") },
+  { id: "star", label: "Twinkle", top: stem("M105 26q4-10 0-20") + star(105, -10, 22, "#F7D774") },
+  { id: "cap", label: "Cappy", top: stem("M105 26q-2-6-2-12M103 14q-12-6-14-20M103 14q12-6 14-20") + leaf(104, -8, 1) + `<g fill="#EF6F7A"><circle cx="88" cy="2" r="11"/><circle cx="118" cy="2" r="11"/></g><g fill="#fff" stroke="none"><circle cx="84" cy="-2" r="3"/><circle cx="114" cy="-2" r="3"/></g>` }
+];
+const OUTFITS = [
+  { id: "none", label: "None", need: 0, svg: "" },
+  { id: "bow", box: "126 28 52 36", label: "Bow", need: 1, svg: `<g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M152 46l-18-12v24zM152 46l18-12v24z" fill="#F48FA6"/><circle cx="152" cy="46" r="6" fill="#F48FA6"/></g>` },
+  { id: "scarf", box: "60 108 90 50", label: "Scarf", need: 3, svg: `<g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M68 116q37 14 74 0l3 14q-40 16-80 0z" fill="#E86A6A"/><path d="M118 126l6 28h16l-5-31z" fill="#E86A6A"/><path d="M82 122v10M98 125v10M114 125v10" stroke="#fff" stroke-width="3" fill="none"/></g>` },
+  { id: "glasses", box: "42 54 126 44", label: "Glasses", need: 5, svg: `<g stroke="${INK}" stroke-width="4.5" fill="rgba(255,255,255,.25)"><circle cx="82" cy="76" r="16"/><circle cx="128" cy="76" r="16"/><path d="M98 74q7-6 14 0M66 72l-20-6M144 72l20-6" fill="none"/></g>` },
+  { id: "santa", box: "42 -8 150 72", label: "Santa hat", need: 7, hideTop: true, svg: `<g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M56 38q30-62 94-26q16 10 22 34q-58-18-116-8z" fill="#E5484D"/><path d="M50 44q58-16 122-2l-2 16q-60-14-118 2z" fill="#fff"/><circle cx="176" cy="52" r="10" fill="#fff"/></g>` },
+  { id: "crown", box: "62 -14 86 48", label: "Crown", need: 9, hideTop: true, svg: `<g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M68 28l10-32 19 20 8-26 8 26 19-20 10 32z" fill="#F7D774"/><circle cx="105" cy="10" r="4" fill="#F48FA6"/><circle cx="84" cy="20" r="3" fill="#8EC5FF"/><circle cx="126" cy="20" r="3" fill="#9ED89A"/></g>` }
+];
+const HEAD = "M105 24C152 22 168 50 166 78C164 108 142 126 105 126C68 126 46 108 44 78C42 50 58 26 105 24Z";
+const TRUNK = "M76 112C72 136 66 160 70 176C82 188 128 188 140 176C144 160 138 136 134 112Z";
+// arm from shoulder with a round hand at the end
+const arm = (d, hx, hy) => `<path d="${d}" stroke-width="7"/><circle cx="${hx}" cy="${hy}" r="8.5" fill="#fff" stroke-width="5.5"/>`;
+const ARMS = {
+  calm: arm("M74 130q-14 12-14 30", 60, 162) + arm("M136 130q14 12 14 30", 150, 162),
+  happy: arm("M74 128q-18-6-24-30", 50, 96) + arm("M136 128q18-6 24-30", 160, 96),
+  hurt: arm("M76 132q4 20 20 24", 98, 157) + arm("M134 132q-4 20-20 24", 112, 157),
+  low: arm("M74 134q-6 18-2 34", 72, 170) + arm("M136 134q6 18 2 34", 138, 170),
+  sleep: arm("M76 136q10 18 22 20", 100, 157) + arm("M134 136q-10 18-22 20", 110, 157),
+  dead: arm("M74 134q-6 18-2 34", 72, 170) + arm("M136 134q6 18 2 34", 138, 170)
+};
+// faces + arms change with mood (calm, happy, hurt, low, sleep, dead)
+const FACES = `<g stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <g class="face f-calm"><circle cx="82" cy="76" r="7" fill="${INK}" stroke="none"/><circle cx="128" cy="76" r="7" fill="${INK}" stroke="none"/><path d="M98 96q7 7 14 0"/>${ARMS.calm}</g>
+  <g class="face f-happy"><path d="M72 78q10-12 20 0M118 78q10-12 20 0"/><path d="M92 92q13 20 26 0z" fill="#E36F7E"/>${ARMS.happy}</g>
+  <g class="face f-hurt"><path d="M72 68l16 9-16 9M138 68l-16 9 16 9"/><path d="M92 102q6-8 13 0t13 0"/>${ARMS.hurt}</g>
+  <g class="face f-low"><path d="M72 78h18M120 78h18"/><path d="M96 100q9-6 18 0"/>${ARMS.low}</g>
+  <g class="face f-sleep"><path d="M72 76q10 10 20 0M118 76q10 10 20 0"/><ellipse cx="105" cy="98" rx="5" ry="4" stroke-width="4"/>${ARMS.sleep}</g>
+  <g class="face f-dead"><path d="M76 68l13 13M89 68l-13 13M121 68l13 13M134 68l-13 13"/><path d="M96 100h18"/>${ARMS.dead}</g></g>`;
+const SMALLFACE = `<g stroke="${INK}" stroke-width="6" stroke-linecap="round" fill="none"><circle cx="82" cy="76" r="7" fill="${INK}" stroke="none"/><circle cx="128" cy="76" r="7" fill="${INK}" stroke="none"/><path d="M98 96q7 7 14 0"/>${ARMS.calm}</g>`;
+const petSVG = (p, big, outfit = "none") => { const o = OUTFITS.find((x) => x.id === outfit) || OUTFITS[0]; return `<svg class="${big ? "pet" : ""}" viewBox="0 -24 210 224" ${big ? `role="img" aria-label="${p.label}"` : 'aria-hidden="true"'}><g class="body">
+  <ellipse cx="105" cy="192" rx="52" ry="6" fill="rgba(62,154,91,.15)"/>
+  <g filter="url(#wob)">
+  ${o.hideTop ? "" : `<g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${p.top}</g>`}
+  <g stroke="${INK}" stroke-width="6"><ellipse cx="88" cy="184" rx="14" ry="7" fill="#fff"/><ellipse cx="122" cy="184" rx="14" ry="7" fill="#fff"/></g>
+  <path d="${TRUNK}" fill="#FFFFFF" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="105" cy="156" rx="19" ry="15" fill="#E3F3E4"/>
+  <path class="skin" d="${HEAD}" fill="#FFFFFF" stroke="${INK}" stroke-width="7"/>
+  <ellipse cx="62" cy="92" rx="13" ry="8" fill="#F4B4BC"/><ellipse cx="148" cy="92" rx="13" ry="8" fill="#F4B4BC"/>
+  ${big ? FACES : SMALLFACE}
+  ${o.svg}
+  ${big ? `<path class="sweat" d="M162 44q7 11 0 16q-7-5 0-16z" fill="#BFD4FF" stroke="${INK}" stroke-width="3"/>` : ""}</g></g></svg>`; };
+const YUM = ["Yum! Thanks!", "You fed me!", "Delicious word!", "More please!", "I feel amazing!", "Best snack ever!", "You're my hero!", "Mmm, crunchy!"];
+const OUCH = ["Ouch!", "That hurts!", "Nooo, my battery!", "Owww, my tummy!", "That's not food!", "I'm fading…", "Help! Wrong snack!", "I'm dying here!"];
+const SLOW = ["Too slow! I'm starving!", "Hurry, I'm so hungry!", "Time's up… my tummy…"];
+const WEAK = ["Please… the right word…", "So… hungry…", "Battery… almost… empty…"];
+const STREAK = ["Streak! You're on fire!", "Unstoppable!", "I'm so full of energy!"];
+
+
+export async function playPet(root, ctx) {
+  const { c, user } = ctx;
+  if (!document.getElementById("pg-css")) { const st = document.createElement("style"); st.id = "pg-css"; st.textContent = CSS; document.head.appendChild(st); }
+  root.innerHTML = `<div style="padding-top:18px"><a href="#/" class="small">← All homework</a></div><p class="muted" style="padding:20px 0">Loading your pet…</p>`;
+  const [allWords, saved] = await Promise.all([ctx.words(), c.from("pet_state").select("data").eq("student_id", user.id).maybeSingle().then((r) => r.data?.data || null, () => null)]);
+  const cacheKey = "pet." + user.id;
+  let S = saved; if (!S) { try { S = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch (e) {} }
+  S = Object.assign({ id: "bud", name: "", stars: {}, best: 0, bag: {}, bank: 0, outfit: "none" }, S || {});
+  let saveT;
+  const store = {
+    get: (k, d) => S[k] ?? d,
+    set(k, v) {
+      S[k] = v; try { localStorage.setItem(cacheKey, JSON.stringify(S)); } catch (e) {}
+      clearTimeout(saveT);
+      saveT = setTimeout(async () => { const { error } = await c.from("pet_state").upsert({ student_id: user.id, data: S, updated_at: new Date().toISOString() }, { onConflict: "student_id" }); if (error) console.warn("pet save", error.message); }, 1200);
+    },
+  };
+  const lessons = [...new Map(allWords.map((w) => [w.topic, w.lesson])).entries()];
+  let lessonSel = sessionStorage.getItem("hh.pet.lesson") || "";
+  let DATA = buildData(allWords);
+  const useLesson = (id) => {
+    lessonSel = id; sessionStorage.setItem("hh.pet.lesson", id);
+    const one = id ? buildData(allWords.filter((w) => w.topic === id)) : null;
+    const all = buildData(allWords);
+    DATA = one ? { 1: one[1].items.length >= 6 ? one[1] : all[1], 2: one[2].items.length >= 4 ? one[2] : all[2], 3: one[3].items.length >= 4 ? one[3] : all[3] } : all;
+  };
+  useLesson(lessonSel && lessons.some(([id]) => id === lessonSel) ? lessonSel : "");
+  if (!DATA[1].items.length && !DATA[2].items.length) { root.innerHTML = `<div style="padding-top:18px"><a href="#/" class="small">← All homework</a></div><div class="card"><h2>🐣 Feed your pet</h2><p>No words yet. Your teacher will open lessons for your class soon!</p></div>`; return; }
+
+  root.innerHTML = `<div style="padding-top:18px"><a href="#/" class="small">← All homework</a></div><div id="pg"><div class="top"> <div><h1>Feed <i id="titleName">your pet</i></h1><p>Listen, type what you hear, and keep your pet happy.</p></div> <div class="stats"><span class="stat">Score <b id="score">0</b></span><span class="stat">Streak <b id="streak">0</b></span><span class="stat">Best <b id="best">0</b></span></div> </div> <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></svg> <div class="stage calm" id="stage"> <div class="left"> <svg class="hills" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50q100-40 200-10t200-14V90H0z" fill="#DCEBDD"/><path d="M0 70q120-26 240-4t160-6V90H0z" fill="#C3DEC8"/></svg> <div class="petname" id="petname" hidden></div> <div class="rush" id="rush">⚡ Sugar rush ×2 · <span id="rushT">30</span>s</div> <div class="bubble" id="bubble" aria-live="polite">Hi! Pick me, or one of my friends!</div> <div class="hearts" id="hearts" aria-hidden="true"></div> <div id="petBox"></div> <div class="zzz" aria-hidden="true">z z z</div> <div class="battery"><div class="cell" aria-hidden="true"><div class="fill" id="fill" style="width:100%"></div></div><span class="pct" id="pct">100%</span></div> <div class="tummy" id="tummy">Tummy: 0 / 20</div> </div> <div class="right"> <div class="screen on" id="sPick"> <h2>Choose your pet</h2> <div class="pets" id="pets" role="group" aria-label="Pets"></div> <label for="petName" class="muted">Give it a name</label> <input class="namebox" id="petName" maxlength="14" placeholder="e.g. Bơ, Mochi, Tí…"> <div class="row" style="justify-content:space-between"><span class="muted">Outfits</span><span class="starbank" id="bank">★ 0</span></div> <div class="wardrobe" id="wardrobe" role="group" aria-label="Outfits"></div> <button class="primary" id="toLevels" type="button">Let's go</button> </div> <div class="screen" id="sLevels"> <h2>Pick a level</h2> <label class="muted" for="lessonSel">Words from</label><select class="namebox" id="lessonSel"></select> <div class="levels" id="levels"></div> <button type="button" class="bagbtn" id="bagBtn"></button> <button class="ghost" id="changePet" type="button">Change pet</button> </div> <div class="screen" id="sPlay"> <span class="fromBag" id="fromBag" hidden>🎒 From your mistake bag</span> <div class="row" style="justify-content:space-between"><span class="lv" id="lvTag">Level 1 · Words</span><b id="count" style="color:var(--muted);font-size:14px">1 / 20</b></div> <div class="timer" aria-hidden="true"><i id="time"></i></div> <div class="row"><button class="soft" id="say" type="button">🔊 Listen</button><button class="ghost" id="slow" type="button">🐢 Slowly</button><button class="ghost" id="hintBtn" type="button">Hint</button><b id="secs" style="margin-left:auto;color:var(--muted)">15s</b></div> <form id="form" autocomplete="off"><label for="ans" style="position:absolute;left:-9999px">Type what you hear</label><input class="ans" id="ans" placeholder="Type what you hear…" spellcheck="false" autocapitalize="off"></form> <div class="hint" id="hint"></div> <div class="reveal" id="reveal"></div> <div class="row"><button class="primary" id="check" type="button">Feed it</button><button class="ghost" id="skip" type="button">Skip</button><button class="ghost" id="quit" type="button" style="margin-left:auto">Levels</button></div> </div> <div class="screen" id="sDone"> <h2 id="doneTitle">Full tummy!</h2> <p class="muted" id="doneText"></p> <div class="stars" id="doneStars"></div> <div class="row"><button class="primary" id="nextLv" type="button">Wake up · next level</button><button class="ghost" id="backLv" type="button">Levels</button></div> </div> </div> </div></div>`;
+  const player = new Audio();
+  const play = async (it, rate = 1) => {
+    if (!it) return;
+    if (it[4]) {
+      try { const url = (await mediaUrls([it[4]]))[it[4]]; player.src = url; player.playbackRate = rate; player.preservesPitch = true; await player.play(); return; } catch (e) {}
+    }
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(it[0]); u.lang = "en-GB"; u.rate = rate * .95; speechSynthesis.speak(u); } catch (e) {}
+  };
+  const bye = () => { if (!location.hash.startsWith("#/pet")) { clearInterval(tick); clearInterval(rushTick); clearTimeout(mood); playing = false; try { player.pause(); } catch (e) {} window.removeEventListener("hashchange", bye); } };
+  window.addEventListener("hashchange", bye);
+
+  const $ = (id) => root.querySelector("#" + id);
+  const st = $("stage"), bub = $("bubble"), ans = $("ans");
+  let pet = PETS.find((p) => p.id === store.get("id", "bud")) || PETS[0], name = store.get("name", ""), stars = store.get("stars", {}), best = store.get("best", 0);
+  let bag = store.get("bag", {}), starBank = store.get("bank", 0), outfit = store.get("outfit", "none"), bagMode = false, rushUntil = 0, rushTick;
+  let full = 15, miss = [], lvPts = 0, level = 1, queue = [], cur = null, idx = 0, eaten = 0, energy = 100, score = 0, streak = 0, tries = 0, hintN = 0, playing = false, left = 0, tick, mood;
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  let actx; const tone = (f1, f2, d, type = "sine", v = .16) => { try { actx = actx || new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f1, actx.currentTime); o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + d); g.gain.setValueAtTime(v, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + d); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + d); } catch (e) {} };
+  const yumSound = () => { tone(520, 880, .12); setTimeout(() => tone(700, 1200, .16), 110); };
+  const ouchSound = () => tone(300, 90, .35, "sawtooth", .1);
+  const snoreSound = () => { tone(180, 120, .6, "triangle", .08); setTimeout(() => tone(140, 200, .7, "triangle", .06), 800); };
+  const speakUnused = (t, rate = .95) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; u.rate = rate; const v = speechSynthesis.getVoices().find((x) => /en-GB/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {} };
+  const say = (t) => { bub.textContent = t; bub.classList.remove("pop"); void bub.offsetWidth; bub.classList.add("pop"); };
+  const setMood = (m, ms) => { clearTimeout(mood); st.classList.remove("happy", "hurt", "calm", "sleep", "dead"); st.classList.add(m); if (ms) mood = setTimeout(() => { st.classList.remove(m); st.classList.add("calm"); }, ms); };
+  const show = (id) => root.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id));
+  const drawPet = () => { $("petBox").innerHTML = petSVG(pet, true, outfit); $("petname").hidden = !name; $("petname").textContent = name; $("titleName").textContent = name || "your pet"; };
+  const draw = () => {
+    $("fill").style.width = energy + "%"; $("pct").textContent = energy + "%";
+    $("fill").style.background = energy > 60 ? "#5FB37C" : energy > 30 ? "#E8B04B" : "#D65C48";
+    const sk = root.querySelector(".pet .skin"); if (sk) sk.setAttribute("fill", energy > 60 ? "#FFFFFF" : energy > 30 ? "#F1F1F8" : "#E3E4F0");
+    st.classList.toggle("low", energy <= 30 && energy > 0);
+    $("score").textContent = score; $("streak").textContent = streak; $("best").textContent = best;
+    $("tummy").textContent = `Tummy: ${eaten} / ${bagMode ? queueGoal : PER_LEVEL}${!bagMode && eaten >= HAPPY_AT ? " · so happy!" : ""}`;
+  };
+  const hearts = () => { for (let i = 0; i < 5; i++) { const s = document.createElement("span"); s.textContent = "♥"; s.style.setProperty("--x", (Math.random() * 120 - 60) + "px"); s.style.left = (Math.random() * 40 - 20) + "px"; s.style.animationDelay = i * .08 + "s"; $("hearts").appendChild(s); setTimeout(() => s.remove(), 1400); } };
+
+  // pick pet
+  $("pets").innerHTML = PETS.map((p) => `<button type="button" class="petbtn" data-id="${p.id}" aria-pressed="${p.id === pet.id}">${petSVG(p)}<span>${p.label}</span></button>`).join("");
+  $("petName").value = name;
+  const drawWardrobe = () => {
+    $("bank").textContent = `★ ${starBank}`;
+    $("wardrobe").innerHTML = OUTFITS.map((o) => { const ok = starBank >= o.need; return `<button type="button" class="wbtn" data-o="${o.id}" aria-pressed="${o.id === outfit}" ${ok ? "" : "disabled"} title="${o.label}${ok ? "" : ` · unlock with ${o.need}★`}">${o.id === "none" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#9AA" stroke-width="2"/></svg>' : `<svg viewBox="${o.box || "0 0 210 200"}" aria-hidden="true">${o.svg}</svg>`}<span>${ok ? o.label : "🔒 " + o.need + "★"}</span></button>`; }).join("");
+  };
+  drawWardrobe();
+  $("wardrobe").onclick = (e) => { const b = e.target.closest(".wbtn"); if (!b || b.disabled) return; outfit = b.dataset.o; store.set("outfit", outfit); drawWardrobe(); drawPet(); setMood("happy", 900); say(outfit === "none" ? "Back to basics!" : "Do I look good?"); };
+  $("pets").onclick = (e) => { const b = e.target.closest(".petbtn"); if (!b) return; pet = PETS.find((p) => p.id === b.dataset.id); root.querySelectorAll(".petbtn").forEach((x) => x.setAttribute("aria-pressed", x === b)); drawPet(); setMood("happy", 900); say(`Hi! I'm ${name || pet.label}!`); };
+  $("petName").oninput = () => { name = $("petName").value.trim(); drawPet(); };
+  const levelsScreen = () => {
+    $("lessonSel").innerHTML = `<option value="">All my lessons</option>${lessons.map(([id, t]) => `<option value="${esc(id)}"${id === lessonSel ? " selected" : ""}>${esc(t)}</option>`).join("")}`;
+    $("levels").innerHTML = [1, 2, 3].map((n) => `<button type="button" class="lvbtn" data-lv="${n}" ${DATA[n].items.length ? "" : "disabled"}><span><b>Level ${n} · ${DATA[n].name}</b><small>${n === 1 ? "15 seconds each" : "more time for longer ones"} · ${PER_LEVEL} to fill the tummy</small></span><span class="stars">${"★".repeat(stars[n] || 0)}${"☆".repeat(3 - (stars[n] || 0))}</span></button>`).join("");
+    const n = Object.keys(bag).length;
+    $("bagBtn").innerHTML = `<span><b>🎒 Mistake bag · ${n} item${n === 1 ? "" : "s"}</b><small>${n ? "Feed me the ones you missed. Each comes back until you get it right twice." : "Empty! Words you miss will wait here."}</small></span><span>›</span>`;
+    $("bagBtn").disabled = !n;
+    show("sLevels"); setMood("calm"); say(`${name || pet.label} is hungry! Pick a level.`);
+  };
+  $("toLevels").onclick = () => { name = $("petName").value.trim() || pet.label; $("petName").value = name; store.set("id", pet.id); store.set("name", name); drawPet(); levelsScreen(); };
+  $("changePet").onclick = () => show("sPick");
+  let queueGoal = PER_LEVEL;
+  $("bagBtn").onclick = () => { const n = Object.keys(bag).length; if (!n) return; queueGoal = Math.min(PER_LEVEL, n * 2); startLevel(1, true); say("My bag of leftovers! Let's try again!"); };
+  $("levels").onclick = (e) => { const b = e.target.closest("[data-lv]"); if (b) startLevel(+b.dataset.lv); };
+
+  // play
+  const shuffle = (a) => a.sort(() => Math.random() - .5);
+  const bagItems = (lv) => Object.entries(bag).filter(([, v]) => !lv || v.lv === lv).map(([t, v]) => [t, v.vi, v.lv, v.ipa, v.audio, v.key || ""]);
+  const buildQueue = () => {
+    if (bagMode) return shuffle(bagItems());
+    const fromBag = shuffle(bagItems(level)).slice(0, 4);
+    const rest = shuffle(DATA[level].items.filter(([t]) => !bag[t]));
+    return [...fromBag, ...rest];
+  };
+  const startLevel = (n, fromBagMode = false) => {
+    bagMode = fromBagMode; level = n; queue = buildQueue(); idx = 0; eaten = 0; energy = 100; streak = 0; playing = true; miss = []; lvPts = 0;
+    try { player.src = SILENT; player.play().catch(() => {}); } catch (e) {} mediaUrls(queue.slice(0, 60).map((x) => x[4]).filter(Boolean));
+    $("lvTag").textContent = bagMode ? "🎒 Mistake bag" : `Level ${n} · ${DATA[n].name}`; show("sPlay"); setMood("calm"); draw();
+    say(n === 1 ? "Feed me words!" : n === 2 ? "Now feed me sentences!" : "Big sentences! I'm starving!"); next();
+  };
+  const next = () => {
+    clearInterval(tick);
+    const goal = bagMode ? Math.min(PER_LEVEL, queueGoal) : PER_LEVEL;
+    if (eaten >= goal) return finish();
+    if (idx >= queue.length) { queue = buildQueue(); idx = 0; if (!queue.length) return finish(); }
+    cur = queue[idx++]; tries = 0; hintN = 0;
+    if (bagMode) level = cur[2] || 1;
+    $("fromBag").hidden = !bag[cur[0]] || bagMode;
+    ans.value = ""; ans.className = "ans"; ans.disabled = false; $("hint").textContent = ""; $("reveal").className = "reveal"; $("check").disabled = false;
+    $("count").textContent = `${eaten + 1} / ${goal}`; ans.focus(); play(cur);
+    left = full = secsFor(level, cur[0]); timer();
+    tick = setInterval(() => { if (!playing) return; left -= .25; timer(); if (left <= 0) { clearInterval(tick); wrong(true); } }, 250);
+  };
+  const timer = () => { const f = Math.max(0, left / full); $("time").style.width = f * 100 + "%"; $("time").style.background = f > .5 ? "#5FB37C" : f > .25 ? "#E8B04B" : "#D65C48"; $("secs").textContent = Math.ceil(Math.max(0, left)) + "s"; };
+  const revealIt = () => { $("reveal").innerHTML = `<b>${esc(cur[0])}</b>${cur[3] ? `<em class="ipa">${esc(cur[3])}</em>` : ""}<span>${cur[5] ? `🔑 <b class="key">${esc(cur[5])}</b> ` : ""}${esc(cur[1])}</span>`; $("reveal").className = "reveal on"; };
+  const toBag = () => { if (!bag[cur[0]]) miss.push(cur[0]); bag[cur[0]] = { vi: cur[1], lv: cur[2] || level, ipa: cur[3] || "", audio: cur[4] || "", key: cur[5] || "", need: 2 }; const ks = Object.keys(bag); if (ks.length > 60) delete bag[ks[0]]; store.set("bag", bag); };
+  const fromBagRight = () => { const b = bag[cur[0]]; if (!b) return ""; b.need--; if (b.need <= 0) { delete bag[cur[0]]; store.set("bag", bag); return " Out of the bag!"; } store.set("bag", bag); return " One more time to clear it!"; };
+  const rushing = () => Date.now() < rushUntil;
+  const startRush = () => {
+    rushUntil = Date.now() + 30000; st.classList.add("rushing"); tone(600, 1400, .5, "triangle", .12);
+    clearInterval(rushTick); rushTick = setInterval(() => { const l = Math.ceil((rushUntil - Date.now()) / 1000); $("rushT").textContent = Math.max(0, l); if (l <= 0) { clearInterval(rushTick); st.classList.remove("rushing"); } }, 250);
+  };
+  const right = (almost) => {
+    const bagMsg = fromBagRight();
+    clearInterval(tick); const gain = rushing() ? 2 : 1; score += gain; lvPts += gain; streak++; eaten++; energy = Math.min(100, energy + 10);
+    if (score > best) { best = score; store.set("best", best); }
+    ans.className = "ans ok"; ans.disabled = true; $("check").disabled = true; revealIt(); setMood("happy", 1300); hearts(); yumSound();
+    if (!bagMode && eaten === HAPPY_AT) { setMood("happy", 2600); hearts(); setTimeout(hearts, 350); setTimeout(hearts, 700); tone(523, 784, .15); setTimeout(() => tone(659, 988, .15), 150); setTimeout(() => tone(784, 1318, .3), 300); say(`${HAPPY_AT} words! I'm SO happy! ${PER_LEVEL - HAPPY_AT} more and I'm full!`); }
+    else if (streak % 5 === 0 && !rushing()) { startRush(); say("SUGAR RUSH! Double points!"); }
+    else say((almost ? "Yum! Almost perfect, check the spelling!" : eaten >= (bagMode ? queueGoal : PER_LEVEL) ? "So full… so sleepy…" : streak % 3 === 0 ? pick(STREAK) : pick(YUM)) + bagMsg);
+    draw();
+    setTimeout(next, 2200);
+  };
+  const wrong = (timeout) => {
+    tries++; streak = 0; toBag(); rushUntil = 0; st.classList.remove("rushing"); energy = Math.max(0, energy - 20); ans.className = "ans bad"; setMood("hurt", 900); ouchSound(); draw();
+    if (!energy) return faint();
+    say(timeout ? pick(SLOW) : energy <= 30 ? pick(WEAK) : pick(OUCH));
+    if (timeout || tries >= 2) { clearInterval(tick); ans.disabled = true; $("check").disabled = true; revealIt(); setTimeout(next, 2600); }
+    else setTimeout(() => { ans.className = "ans"; ans.select(); play(cur); }, 700);
+  };
+  const faint = () => {
+    clearInterval(tick); playing = false; record(); stopRush(); ans.disabled = true; $("check").disabled = true; revealIt();
+    setMood("dead"); say("I'm dying… zzz");
+    setTimeout(() => { $("doneTitle").textContent = `${name || pet.label} fainted!`; $("doneText").textContent = `Fed ${eaten} of ${PER_LEVEL}. Try this level again, slowly!`; $("doneStars").textContent = ""; $("nextLv").textContent = "Try again"; $("nextLv").onclick = () => startLevel(level); show("sDone"); }, 1800);
+  };
+  const stopRush = () => { rushUntil = 0; clearInterval(rushTick); st.classList.remove("rushing"); };
+  const finish = () => {
+    clearInterval(tick); playing = false; record(); stopRush(); const s = energy >= 80 ? 3 : energy >= 50 ? 2 : 1;
+    if (!bagMode) { stars[level] = Math.max(stars[level] || 0, s); store.set("stars", stars); }
+    const before = starBank; starBank += s; store.set("bank", starBank); drawWardrobe();
+    const unlocked = OUTFITS.filter((o) => o.need > before && o.need <= starBank).map((o) => o.label);
+    setMood("sleep"); snoreSound(); say("Full tummy… good night… zzz");
+    $("doneTitle").textContent = `${name || pet.label} is full and fast asleep!`;
+    $("doneText").textContent = `${bagMode ? "Mistake bag" : `Level ${level} · ${DATA[level].name}`}: ${eaten} eaten with ${energy}% battery left. +${s}★ (you have ${starBank}★).${unlocked.length ? ` New outfit unlocked: ${unlocked.join(", ")}! Change it under Change pet.` : ""}`;
+    $("doneStars").textContent = "★".repeat(s) + "☆".repeat(3 - s);
+    $("nextLv").textContent = level < 3 ? "Wake up · next level" : "Play again"; $("nextLv").onclick = () => startLevel(level < 3 ? level + 1 : 1);
+    show("sDone");
+  };
+  $("form").onsubmit = (e) => { e.preventDefault(); if (!playing || ans.disabled || !ans.value.trim()) return; const a = norm(ans.value), b = norm(cur[0]); if (a === b) return right(); if (b.length > 6 && dist(a, b) <= (b.length > 30 ? 2 : 1)) return right(true); wrong(false); };
+  $("check").onclick = () => $("form").requestSubmit();
+  $("say").onclick = () => play(cur); $("slow").onclick = () => play(cur, .7);
+  $("hintBtn").onclick = () => { if (!playing || ans.disabled) return; const w = cur[0]; hintN = Math.min(hintN + (level === 1 ? 1 : 3), w.length); $("hint").textContent = w.split("").map((c, i) => c === " " ? "  " : i < hintN || /[^a-z]/i.test(c) ? c : "_").join(" "); energy = Math.max(0, energy - 5); draw(); say("Here's a clue… it costs a little battery!"); if (!energy) faint(); };
+  $("skip").onclick = () => { if (!playing || ans.disabled) return; clearInterval(tick); streak = 0; toBag(); draw(); ans.disabled = true; revealIt(); say("Okay, next one!"); setTimeout(next, 2200); };
+  $("quit").onclick = () => { clearInterval(tick); if (playing && eaten) record(); playing = false; rushUntil = 0; st.classList.remove("rushing"); levelsScreen(); };
+  $("backLv").onclick = levelsScreen;
+  drawPet(); draw();
+  if (name) say(`Welcome back! ${name} missed you!`);
+
+  $("lessonSel").onchange = (e) => { useLesson(e.target.value); levelsScreen(); };
+  // one game_scores row per finished (or fainted) level, like the other word games
+  function record() {
+    const total = Math.min(50, eaten + miss.length); if (!total) return;
+    c.from("game_scores").insert({ student_id: user.id, game: "pet", correct: Math.min(eaten, total), total, points: Math.min(lvPts, total * 15), missed: miss.slice(0, 50) }).then(({ error }) => error && console.warn("pet score", error.message));
+    miss = []; lvPts = 0;
+  }
+
+}
