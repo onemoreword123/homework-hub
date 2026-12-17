@@ -101,8 +101,8 @@ begin
     new.exercises_submitted_at := null;
   end if;
 
-  if old.reviewed_at is not null then
-    -- recording is locked once the teacher has reviewed it
+  if old.reviewed_at is not null and old.recording_path is not null then
+    -- recording is locked once the teacher has reviewed it (feedback given before any recording doesn't lock it)
     new.recording_path := old.recording_path;
     new.recording_option := old.recording_option;
     new.recording_submitted_at := old.recording_submitted_at;
