@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612172055">
-<link rel="modulepreload" href="js/config.js?v=202612172055">
+<link rel="modulepreload" href="js/db.js?v=202612181503">
+<link rel="modulepreload" href="js/config.js?v=202612181503">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612172055">
+<link rel="stylesheet" href="css/app.css?v=202612181503">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -39,12 +39,12 @@
 </div></div>
 
 <script type="module">
-import { GAMES_ON } from "./js/config.js?v=202612172055";
+import { GAMES_ON } from "./js/config.js?v=202612181503";
 if (!GAMES_ON) document.querySelector('#tabs [data-tab="games"]')?.remove();
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612172055";
-import { attachNotes } from "./js/notes.js?v=202612172055";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612172055";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612172055";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612181503";
+import { attachNotes } from "./js/notes.js?v=202612181503";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612181503";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612181503";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -134,7 +134,7 @@ async function progress() {
 
 /* ---------- 🎮 word games ---------- */
 async function gamesTab() {
-  const G = await import("./js/games.js?v=202612172055");
+  const G = await import("./js/games.js?v=202612181503");
   const st = must(await c.from("profiles").select("*").eq("class_id", S.classId).eq("role", "student").order("full_name"));
   if (!st.length) { pane.innerHTML = `<div class="card"><p>No students in this class yet.</p></div>`; return; }
   const since = new Date(Date.now() - 60 * 864e5).toISOString();
@@ -319,7 +319,7 @@ async function topics() {
   const lv = (x) => String(x || "").trim().toUpperCase();
   const levels = [...new Set(index.map((t) => lv(t.level) || "OTHER"))];
   const mineLv = levels.find((L) => L === lv(k.level)) || [...levels].sort((x, y) => y.length - x.length).find((L) => lv(k.name).includes(L)) || null; // longest match first, so "B1+" wins over "B1"
-  const order = ["A2", "B1", "B1+", "B2", "IELTS"];
+  const order = ["A2", "B1-", "B1", "B1+", "B2", "IELTS"];
   const rank = (L) => (L === mineLv ? -1 : order.includes(L) ? order.indexOf(L) : 99);
   levels.sort((a, b) => rank(a) - rank(b));
   const group = (L) => index.filter((t) => (lv(t.level) || "OTHER") === L);
