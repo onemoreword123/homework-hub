@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay } from "./db.js?v=202612181503";
-import { guardAudio } from "./protect.js?v=202612181503";
+import { esc, signSay } from "./db.js?v=202612201442";
+import { guardAudio } from "./protect.js?v=202612201442";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
@@ -301,16 +301,20 @@ export function renderWriting(el, s, opts = {}) {
   const fb = opts.reviewedAt ? opts.feedback || {} : null;
   const locked = !!fb;
   let n = 0;
-  const groups = (s.groups || [{ title: "", items: s.items || [] }]).map((g) => `${g.title ? `<h3 class="w-group">${esc(g.title)}</h3>` : ""}` + g.items.map(([form, ex]) => {
+  const done = !!(opts.submittedAt || fb || opts.showSamples);
+  // per-group extras (translation tasks): 🔑 keywords students can open, and a sample answer shown once they've sent theirs
+  const keysOf = (g) => g.keys?.length ? `<details class="w-keys"><summary>🔑 Key</summary><ul>${g.keys.map(([k, m]) => `<li><b>${esc(k)}</b>${m ? `: ${esc(m)}` : ""}</li>`).join("")}</ul></details>` : "";
+  const sampleOf = (g) => g.sample && done ? `<div class="w-sample"><div class="w-sample-h">Sample answer</div><p>${esc(g.sample)}</p></div>` : "";
+  const groups = (s.groups || [{ title: "", items: s.items || [] }]).map((g) => `${g.title ? `<h3 class="w-group">${esc(g.title)}</h3>` : ""}` + g.items.map(([form, ex], k) => {
     const i = n++, mine = sent[i] || "", f = fb?.items?.[i] || {};
     const mineHtml = s.rich ? richClean(mine) : esc(mine);
     const rich = fb && f.html && isRich(f.html); // teacher's formatted correction: show it exactly as marked up
     const changed = fb && f.fix && f.fix.trim() !== (s.rich ? richText(mine) : mine).trim();
     const result = !fb ? "" : `<div class="w-fb">${rich ? `<div class="w-rich">${richClean(f.html)}</div>` : changed ? `<div class="w-was">${mineHtml || "<i>(empty)</i>"}</div><div class="w-fix">✓ ${esc(f.fix)}</div>` : mine ? (s.rich ? `<div class="w-rich">${mineHtml}</div>` : `<div class="w-ok">✓ ${mineHtml}</div>`) : `<div class="w-was"><i>(empty)</i></div>`}${f.note ? `<div class="w-note">💬 ${esc(f.note)}</div>` : ""}</div>`;
-    return `<div class="w-item"><div class="w-form">${s.passage ? `<p class="w-passage">${esc(form)}</p>` : `<b>${esc(form)}</b>`}${ex ? `<span class="w-ex">e.g. ${esc(ex)}</span>` : ""}</div>${locked ? result : s.rich ? `${RICHBAR}<div class="rich-box w-rich-in" contenteditable="true" data-w="${i}" role="textbox" aria-multiline="true" aria-label="${esc(s.placeholder || "Your answer")}" data-ph="${esc(s.placeholder || "")}" style="min-height:${(s.rows || 2) * 1.7}em">${richClean(mine)}</div>` : `<textarea rows="${s.rows || 2}" data-w="${i}" placeholder="${esc(s.placeholder || "Write your sentence…")}">${esc(mine)}</textarea>`}</div>`;
-  }).join("")).join("");
+    return `<div class="w-item"><div class="w-form">${s.passage ? `<p class="w-passage">${esc(form)}</p>` : `<b>${esc(form)}</b>`}${ex ? `<span class="w-ex">e.g. ${esc(ex)}</span>` : ""}</div>${k === 0 ? keysOf(g) : ""}${locked ? result : s.rich ? `${RICHBAR}<div class="rich-box w-rich-in" contenteditable="true" data-w="${i}" role="textbox" aria-multiline="true" aria-label="${esc(s.placeholder || "Your answer")}" data-ph="${esc(s.placeholder || "")}" style="min-height:${(s.rows || 2) * 1.7}em">${richClean(mine)}</div>` : `<textarea rows="${s.rows || 2}" data-w="${i}" placeholder="${esc(s.placeholder || "Write your sentence…")}">${esc(mine)}</textarea>`}</div>`;
+  }).join("") + sampleOf(g)).join("");
   const status = fb ? `<div class="feedback" style="margin-top:12px">${fb.mark ? `<div class="mark">${esc(fb.mark)}</div>` : ""}${fb.comment ? `<p style="margin:0;white-space:pre-line">${esc(fb.comment)}</p>` : "<p style='margin:0'>Your teacher has checked your sentences.</p>"}</div>`
-    : opts.submittedAt ? `<p class="small muted">✅ Sent to your teacher. You can still change your sentences until they're marked.</p>` : "";
+    : opts.submittedAt ? `<p class="small muted">✅ Sent to your teacher. You can still change your ${s.translate ? "translations" : "sentences"} until they're marked.${s.translate ? " Compare yours with the sample answers below." : ""}</p>` : "";
   el.innerHTML = `<section class="card writing"><h2>${esc(s.title || "Write your own sentences")}</h2>${s.instructions ? `<p class="muted small">${esc(s.instructions)}</p>` : ""}${status}${groups}
     ${locked || !opts.onSubmit ? "" : `<div class="submitbar"><button class="accent" data-wsubmit>${opts.submittedAt ? (s.updateLabel || "Update my sentences") : (s.submitLabel || "Submit sentences")}</button><span class="small muted" data-wmsg></span></div>`}</section>`;
   // formatting toolbar for rich answers (translation): bold, italic, red, blue, black, highlight, clear

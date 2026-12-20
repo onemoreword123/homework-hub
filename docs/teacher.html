@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612181503">
-<link rel="modulepreload" href="js/config.js?v=202612181503">
+<link rel="modulepreload" href="js/db.js?v=202612201442">
+<link rel="modulepreload" href="js/config.js?v=202612201442">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612181503">
+<link rel="stylesheet" href="css/app.css?v=202612201442">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -39,12 +39,12 @@
 </div></div>
 
 <script type="module">
-import { GAMES_ON } from "./js/config.js?v=202612181503";
+import { GAMES_ON } from "./js/config.js?v=202612201442";
 if (!GAMES_ON) document.querySelector('#tabs [data-tab="games"]')?.remove();
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612181503";
-import { attachNotes } from "./js/notes.js?v=202612181503";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612181503";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612181503";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612201442";
+import { attachNotes } from "./js/notes.js?v=202612201442";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612201442";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612201442";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -134,7 +134,7 @@ async function progress() {
 
 /* ---------- 🎮 word games ---------- */
 async function gamesTab() {
-  const G = await import("./js/games.js?v=202612181503");
+  const G = await import("./js/games.js?v=202612201442");
   const st = must(await c.from("profiles").select("*").eq("class_id", S.classId).eq("role", "student").order("full_name"));
   if (!st.length) { pane.innerHTML = `<div class="card"><p>No students in this class yet.</p></div>`; return; }
   const since = new Date(Date.now() - 60 * 864e5).toISOString();
@@ -451,7 +451,7 @@ async function preview(id) {
   if (writing && wFirst) dbody.querySelector("#ph").appendChild(wBox);
   if (recording) dbody.querySelector("#ph").insertAdjacentHTML("beforeend", `<section class="card"><h2>${esc(recording.title)}</h2><p class="small muted">${esc(recording.instructions || "")}</p>${recording.options.map((o, i) => `<p><b>${recording.options.length > 1 ? `Option ${i + 1}: ` : ""}${esc(o.title)}</b><br>${o.choices?.length ? `<span class="small">Choose one: ${o.choices.map(esc).join(" · ")}</span><br>` : ""}<span class="small muted">${o.questionsLabel ? esc(o.questionsLabel) + " " : ""}${o.questions.map(esc).join(" · ")}</span></p>`).join("")}</section>`);
   if (writing && !wFirst) dbody.querySelector("#ph").appendChild(wBox);
-  if (writing) renderWriting(wBox, writing, {}); // what students see before sending (teacher-marked, no key)
+  if (writing) renderWriting(wBox, writing, { showSamples: true }); // what students see before sending (teacher-marked, no key)
   renderLesson(dbody.querySelector("#pl"), topic);
   attachNotes(dbody.querySelector("#pl"), id);
 }
