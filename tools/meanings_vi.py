@@ -1391,3 +1391,22 @@ VI.update({
 "I've been meaning to + V": "mình định… từ lâu rồi (mà chưa làm)",
 "eat healthier": "ăn uống lành mạnh hơn",
 })
+# b1p-home (Home & living spaces, B1+)
+VI.update({
+"accumulate + N": "tích lũy, gom góp dần…",
+"stuff": "đồ đạc, đồ linh tinh",
+"cosy": "ấm cúng",
+"the complete opposite": "hoàn toàn trái ngược",
+"switch off (= relax)": "thả lỏng, nghỉ ngơi đầu óc",
+"bright (room / flat)": "sáng sủa (phòng / căn hộ)",
+"poky": "chật chội, tù túng",
+"a studio (flat)": "căn hộ studio",
+"cramped": "chật chội",
+"a house share": "nhà ở ghép",
+"The only downside is…": "Điểm trừ duy nhất là…",
+"move back in with + sb": "chuyển về sống lại với ai",
+"throw money away": "ném tiền qua cửa sổ, phí tiền",
+"ideally": "lý tưởng nhất là",
+"a nightmare": "cơn ác mộng (rất tệ)",
+"drive sb mad": "làm ai phát điên",
+})
