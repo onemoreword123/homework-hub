@@ -561,3 +561,11 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 .w-sample{margin:4px 0 18px;padding:12px 16px;border-radius:14px;background:#EAF5EC;border:1px solid #CFE5D3}
 .w-sample-h{font-weight:800;font-size:13px;color:var(--navy);margin-bottom:4px}
 .w-sample p{margin:0;line-height:1.6}
+
+/* "← All homework" back button */
+.back-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px 10px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line2);color:var(--navy);font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 6px 16px -12px rgba(46,90,68,.6);transition:transform .2s,background .2s,box-shadow .2s,border-color .2s}
+.back-btn span{font-size:18px;transition:transform .2s}
+.back-btn:hover{background:#E3F3E4;border-color:#A9CDB9;color:var(--deep);transform:translateY(-1px);box-shadow:0 10px 20px -12px rgba(46,90,68,.7)}
+.back-btn:hover span{transform:translateX(-3px)}
+.back-btn:active{transform:translateY(1px) scale(.98)}
+.back-btn:focus-visible{outline:3px solid #A9CDB9;outline-offset:2px}

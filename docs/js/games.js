@@ -1,9 +1,9 @@
 // 🎮 Word games: Meaning Match, Listen & Pick, Fill the Gap.
 // Loaded only when a student opens the games page. Uses the same word list as Word of the day
 // (topics/words.json), so nothing new is downloaded. One small database row is saved per round.
-import { esc, mediaUrls, toast } from "./db.js?v=202612211138";
-import { md } from "./topic.js?v=202612211138";
-import { confetti } from "./fx.js?v=202612211138";
+import { esc, mediaUrls, toast } from "./db.js?v=202612211142";
+import { md } from "./topic.js?v=202612211142";
+import { confetti } from "./fx.js?v=202612211142";
 
 export const GAMES = {
   meaning: { icon: "🧩", name: "Meaning Match", desc: "See a phrase, pick its meaning." },
@@ -136,7 +136,7 @@ async function say(path) {
 /** Games home: level, streak, the three games. */
 export async function gamesHome(el, ctx) {
   const { c, user } = ctx;
-  el.innerHTML = `<div style="padding-top:18px"><a href="#/" class="small">← All homework</a></div><p class="muted">Loading…</p>`;
+  el.innerHTML = `<div style="padding-top:18px"><a href="#/" class="back-btn"><span aria-hidden="true">←</span> All homework</a></div><p class="muted">Loading…</p>`;
   const [words, rows] = await Promise.all([ctx.words(), myRows(c, user.id)]);
   const lv = levelOf(rows), streak = dayStreak(rows);
   saveLevel(user.id, lv);
@@ -145,7 +145,7 @@ export async function gamesHome(el, ctx) {
   const lessons = [...new Map(words.map((w) => [w.topic, w.lesson])).entries()];
   const sel = sessionStorage.getItem("hh.g.lesson") || "";
   const toNext = lv.next ? lv.next.min - (lv.pct ?? 0) : 0;
-  el.innerHTML = `<div style="padding-top:18px"><a href="#/" class="small">← All homework</a></div>
+  el.innerHTML = `<div style="padding-top:18px"><a href="#/" class="back-btn"><span aria-hidden="true">←</span> All homework</a></div>
     <section class="card g-hero">
       <div class="g-level"><div class="g-badge">${lv.icon}</div><div style="flex:1;min-width:0">
         <div class="small muted">Your level</div><h2 style="margin:0">${lv.name}</h2>
