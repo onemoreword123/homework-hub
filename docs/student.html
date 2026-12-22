@@ -203,8 +203,14 @@ async function topicPage(id, tab) {
 async function route() {
   const m = location.hash.match(/^#\/t\/([\w-]+)/);
   const pet = PET_ON && location.hash.startsWith("#/pet");
-  try { m ? await topicPage(m[1]) : pet ? await petPage() : await list(); }
-  catch (e) { main.innerHTML = `<div class="card"><h2>Something went wrong</h2><p>${esc(e.message)}</p><a href="#/">Back</a></div>`; }
+  try { m ? await topicPage(m[1]) : pet ? await petPage() : await list(); sessionStorage.removeItem("hh.reloaded"); }
+  catch (e) {
+    // the site was updated while this page was open, so a newer file isn't there yet: reload once
+    if (/dynamically imported module|Importing a module script failed/i.test(e.message || "") && !sessionStorage.getItem("hh.reloaded")) {
+      sessionStorage.setItem("hh.reloaded", "1"); main.innerHTML = `<p class="muted" style="padding:24px 0">Updating…</p>`; setTimeout(() => location.reload(), 1500); return;
+    }
+    main.innerHTML = `<div class="card"><h2>Something went wrong</h2><p>${esc(e.message)}</p><p class="small muted">Try reloading the page in a minute.</p><a href="#/">Back</a></div>`;
+  }
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
