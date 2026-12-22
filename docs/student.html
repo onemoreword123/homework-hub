@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612221105">
-<link rel="modulepreload" href="js/config.js?v=202612221105">
+<link rel="modulepreload" href="js/db.js?v=202612221106">
+<link rel="modulepreload" href="js/config.js?v=202612221106">
 <title>OneMoreWord Homework Hub</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612221105">
+<link rel="stylesheet" href="css/app.css?v=202612221106">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -23,14 +23,14 @@
 <main class="wrap" id="main"><p class="muted" style="padding:30px 0">Loading…</p></main>
 
 <script type="module">
-import { GAMES_ON, WOTD_QUIZ_ON, PET_ON } from "./js/config.js?v=202612221105";
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612221105";
-import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612221105";
-import { renderRecording } from "./js/recorder.js?v=202612221105";
-import { feedbackView } from "./js/feedback.js?v=202612221105";
-import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612221105";
-import { protectPage } from "./js/protect.js?v=202612221105";
-import { sceneFor, heroArt } from "./js/scenes.js?v=202612221105";
+import { GAMES_ON, WOTD_QUIZ_ON, PET_ON } from "./js/config.js?v=202612221106";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612221106";
+import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612221106";
+import { renderRecording } from "./js/recorder.js?v=202612221106";
+import { feedbackView } from "./js/feedback.js?v=202612221106";
+import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612221106";
+import { protectPage } from "./js/protect.js?v=202612221106";
+import { sceneFor, heroArt } from "./js/scenes.js?v=202612221106";
 protectPage();
 
 const main = document.getElementById("main");
@@ -93,7 +93,7 @@ function petBanner() {
   return `<a class="pet-cta" href="#/pet"><span class="pet-ic" aria-hidden="true">🐣</span><span><b>${p?.name ? `Feed ${esc(p.name)}` : "Feed your pet"}</b><small>Listen and type your lesson words</small></span><span class="pet-go" aria-hidden="true">▸</span></a>`;
 }
 async function petPage() {
-  const P = await import("./js/pet.js?v=202612221105");
+  const P = await import("./js/pet.js?v=202612221106");
   await P.playPet(main, gameCtx);
 }
 
@@ -107,13 +107,13 @@ let wordsP = null;
 const gameCtx = {
   c, user,
   words: () => (wordsP ||= (async () => {
-    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/games.js?v=202612221105")]);
+    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/games.js?v=202612221106")]);
     const ids = courseOrder(index, open).map((o) => o.topic_id).reverse();
     return G.loadWords(ids, index);
   })()),
 };
 async function gamesPage(game) {
-  const G = await import("./js/games.js?v=202612221105");
+  const G = await import("./js/games.js?v=202612221106");
   main.innerHTML = `<p class="muted" style="padding:30px 0">Loading…</p>`;
   game ? await G.playGame(main, game, gameCtx) : await G.gamesHome(main, gameCtx);
 }

@@ -569,3 +569,5 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 .back-btn:hover span{transform:translateX(-3px)}
 .back-btn:active{transform:translateY(1px) scale(.98)}
 .back-btn:focus-visible{outline:3px solid #A9CDB9;outline-offset:2px}
+.g-heard{color:var(--muted);margin-top:4px}
+.g-clue{margin-top:10px;text-align:left;background:var(--warn-soft);border-radius:12px;padding:8px 14px;font-size:16px}

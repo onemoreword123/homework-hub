@@ -1,14 +1,14 @@
 // 🎮 Word games: Meaning Match, Listen & Pick, Fill the Gap.
 // Loaded only when a student opens the games page. Uses the same word list as Word of the day
 // (topics/words.json), so nothing new is downloaded. One small database row is saved per round.
-import { esc, mediaUrls, toast } from "./db.js?v=202612221100";
-import { md } from "./topic.js?v=202612221100";
-import { confetti } from "./fx.js?v=202612221100";
+import { esc, mediaUrls, toast } from "./db.js?v=202612221106";
+import { md } from "./topic.js?v=202612221106";
+import { confetti } from "./fx.js?v=202612221106";
 
 export const GAMES = {
   meaning: { icon: "🧩", name: "Meaning Match", desc: "See a phrase, pick its meaning." },
-  listen: { icon: "🎧", name: "Listen & Pick", desc: "Hear it, then choose the phrase." },
-  gap: { icon: "✏️", name: "Fill the Gap", desc: "Complete a sentence from the lesson." },
+  listen: { icon: "🎧", name: "Listen & Pick", desc: "Hear it, then choose what it means." },
+  gap: { icon: "✏️", name: "Fill the Gap", desc: "Use the meaning clue to complete a sentence." },
 };
 const ROUND = 10, PTS = 10, BONUS = 5; // 10 points a word, +5 from the 3rd right answer in a row
 
@@ -101,7 +101,7 @@ const MIX = [4, 3, 3]; // a round: 4 short words, then 3 phrases, then 3 sentenc
 
 /** Builds the questions for one round: short words first, then phrases, then sentences (each short → long). */
 function makeRound(game, words, focus = []) {
-  const usable = game === "gap" ? words.filter((w) => w.gap) : game === "listen" ? words.filter((w) => w.audio) : words.filter((w) => w.vi);
+  const usable = game === "gap" ? words.filter((w) => w.gap && w.vi) : game === "listen" ? words.filter((w) => w.audio && w.vi) : words.filter((w) => w.vi);
   if (usable.length < 4) return [];
   const keys = new Set(focus), n = Math.min(ROUND, usable.length);
   const byTier = [0, 1, 2].map((t) => { const a = usable.filter((w) => w.tier === t); return [...shuffle(a.filter((w) => keys.has(w.show))), ...shuffle(a.filter((w) => !keys.has(w.show)))]; });
@@ -111,13 +111,13 @@ function makeRound(game, words, focus = []) {
   usable.filter((w) => keys.has(w.show)).slice(0, n).forEach((w) => { picks.push(w); want[w.tier] = Math.max(0, want[w.tier] - 1); byTier[w.tier] = byTier[w.tier].filter((x) => x !== w); });
   for (let t = 0; t < 3; t++) picks.push(...byTier[t].splice(0, Math.min(want[t], n - picks.length)));
   for (const t of [1, 0, 2]) if (picks.length < n) picks.push(...byTier[t].splice(0, n - picks.length)); // a tier ran short: fill from the others
-  const val = (w) => (game === "meaning" ? w.vi : game === "gap" ? w.gap.answer : w.show);
+  const val = (w) => (game === "gap" ? w.gap.answer : w.vi); // Meaning Match and Listen & Pick: Vietnamese meanings
   const len = (w) => val(w).length;
   picks.sort((a, b) => a.tier - b.tier || plain(a.show).length - plain(b.show).length);
   return picks.map((w) => {
     const right = val(w), seen = new Set([right.toLowerCase()]), wrong = [];
     // wrong options: same size (word/phrase/sentence) and kind first, so the answer doesn't stand out
-    const others = usable.filter((x) => x !== w);
+    const others = usable.filter((x) => x !== w && plain(x.vi).toLowerCase() !== plain(w.vi).toLowerCase()); // never two options with the same meaning
     const rank = (x) => (x.tier === w.tier ? 0 : 2) + (x.group === w.group ? 0 : 1);
     const pool = shuffle(others).sort((a, b) => rank(a) - rank(b) || Math.abs(len(a) - len(w)) / 15 - Math.abs(len(b) - len(w)) / 15 | 0);
     for (const x of pool) {
@@ -212,8 +212,8 @@ export async function playGame(el, game, ctx, focus = []) {
     const prompt = game === "meaning"
       ? `<div class="g-q">What does this mean?</div><div class="g-term">${q.w.audio ? `<button type="button" class="say" data-play aria-label="Listen">🔊</button>` : ""}${esc(q.w.show)}</div><div class="g-ipa">${esc(q.w.ipa || "")}</div>`
       : game === "listen"
-        ? `<div class="g-q">Listen. Which phrase do you hear?</div><button type="button" class="g-big-say" data-play aria-label="Play again">🔊</button><div class="small muted">Tap to hear it again</div>`
-        : `<div class="g-q">Choose the missing words.</div><div class="g-sent">${esc(q.w.gap.before)}<span class="g-blank">______</span>${esc(q.w.gap.after)}</div>`;
+        ? `<div class="g-q">Listen. What does it mean?</div><button type="button" class="g-big-say" data-play aria-label="Play again">🔊</button><div class="small muted">Tap to hear it again</div>`
+        : `<div class="g-q">Choose the missing words.</div><div class="g-sent">${esc(q.w.gap.before)}<span class="g-blank">______</span>${esc(q.w.gap.after)}</div><div class="g-clue">💡 Nghĩa: <b>${esc(q.w.vi)}</b></div>`;
     body.innerHTML = `<div class="g-prompt">${prompt}</div><div class="g-opts">${q.options.map((o, k) => `<button type="button" class="g-opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div class="g-fb"></div>`;
     body.querySelector("[data-play]")?.addEventListener("click", () => say(q.w.audio));
     if (game === "listen") say(q.w.audio);
@@ -230,8 +230,8 @@ export async function playGame(el, game, ctx, focus = []) {
     const extra = `<div class="g-word">${q.w.audio && game !== "meaning" ? `<button type="button" class="say" data-play2 aria-label="Listen">🔊</button>` : ""}<b>${esc(q.w.show)}</b>${game !== "meaning" ? ` · ${esc(q.w.vi)}` : ""}${q.w.example && game !== "gap" ? `<div class="g-ex">“${md(q.w.example)}”</div>` : ""}</div>`;
     const fb = body.querySelector(".g-fb");
     if (ok) {
-      fb.innerHTML = `<div class="g-ok">${pick1(["Correct! ✓", "Yes! ✓", "Nice one! ✓", "Spot on! ✓"])}${streak >= 3 ? ` <span class="g-fire">🔥 ${streak} in a row +${BONUS}</span>` : ""}</div>`;
-      setTimeout(next, streak >= 3 ? 1100 : 850);
+      fb.innerHTML = `<div class="g-ok">${pick1(["Correct! ✓", "Yes! ✓", "Nice one! ✓", "Spot on! ✓"])}${streak >= 3 ? ` <span class="g-fire">🔥 ${streak} in a row +${BONUS}</span>` : ""}</div>${game === "listen" ? `<div class="g-heard">You heard: <b>${esc(q.w.show)}</b></div>` : ""}`;
+      setTimeout(next, (streak >= 3 ? 1100 : 850) + (game === "listen" ? 600 : 0));
     } else {
       fb.innerHTML = `<div class="g-no">Not quite. Here's the answer:</div>${extra}<button class="accent g-next">${i < qs.length ? "Next →" : "See my score"}</button>`;
       fb.querySelector("[data-play2]")?.addEventListener("click", () => say(q.w.audio));
