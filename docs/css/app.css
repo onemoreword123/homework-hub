@@ -522,3 +522,4 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 .back-btn:hover span{transform:translateX(-3px)}
 .back-btn:active{transform:translateY(1px) scale(.98)}
 .back-btn:focus-visible{outline:3px solid #A9CDB9;outline-offset:2px}
+.gap-why{display:block;margin:2px 0 12px;padding:8px 12px;border-radius:10px;background:#FFF7DB;font-size:15px;line-height:1.5;color:var(--ink)}

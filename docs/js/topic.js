@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay } from "./db.js?v=202612222217";
-import { guardAudio } from "./protect.js?v=202612222217";
+import { esc, signSay } from "./db.js?v=202612222236";
+import { guardAudio } from "./protect.js?v=202612222236";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
@@ -117,7 +117,9 @@ function gapBlock(s, saved = [], graded) {
       : `<input class="gap" aria-label="Blank ${idx + 1}" autocomplete="off" value="${esc(val)}" ${graded ? "disabled" : ""}>`;
     return `<span class="blank ${graded ? (ok ? "ok" : "bad") : ""}"><span class="num">${idx + 1}</span>${field}<span class="key">${esc(accepted[0])}</span></span>`;
   };
-  html += `<div class="dialogue ${s.type === "gaptype" ? "summary" : ""}${s.flow ? " flow" : ""}${s.rewrite ? " rewrite" : ""}">` + lines.map(([who, text]) => {
+  // optional 3rd item on a line: a short explanation shown once the answers are marked (**bold** allowed)
+  const why = (w) => graded && w ? `<span class="gap-why">💡 ${esc(w).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</span>` : "";
+  html += `<div class="dialogue ${s.type === "gaptype" ? "summary" : ""}${s.flow ? " flow" : ""}${s.rewrite ? " rewrite" : ""}">` + lines.map(([who, text, w]) => {
     // escape text but keep {…} markers
     const parts = text.split(BLANK);
     let out = "";
@@ -129,7 +131,7 @@ function gapBlock(s, saved = [], graded) {
         .replace(/(<li>.*?<\/li>)+/g, (m) => `<ul>${m}</ul>`);
       return `<div class="flow-step">${who ? `<div class="flow-head">${esc(who)}</div>` : ""}${body}</div>`;
     }
-    return `<p>${who ? `<b class="who">${esc(who)}:</b>` : ""}${out}</p>`;
+    return `<p>${who ? `<b class="who">${esc(who)}:</b>` : ""}${out}${why(w)}</p>`;
   }).join(s.flow ? `<div class="flow-arrow">▼</div>` : "") + `</div>`;
   wrap.innerHTML = html;
   return wrap;
