@@ -28,7 +28,21 @@ def phonemes(tok, text, lang="en-gb"):
     return ph
 
 
-def speak(k, text, voice="bf_emma", speed=1.0, lang="en-gb"):
+# Voices: lessons alternate within each level (1st Lily, 2nd Lewis, 3rd Lily…) so students hear both.
+VOICES = ("bf_lily", "bm_lewis")
+
+
+def voice_for(topic_id, site=None):
+    import json, os
+    site = site or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
+    ix = json.load(open(f"{site}/topics/index.json"))
+    t = next((t for t in ix if t["id"] == topic_id), None)
+    if not t: return VOICES[0]
+    same = [x["id"] for x in ix if x["level"] == t["level"]]
+    return VOICES[same.index(topic_id) % 2]
+
+
+def speak(k, text, voice="bf_lily", speed=1.0, lang="en-gb"):
     """Kokoro audio for text, with FIXES applied."""
     return k.create(phonemes(k.tokenizer, text, lang), voice=voice, speed=speed, is_phonemes=True)
 

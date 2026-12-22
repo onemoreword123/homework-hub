@@ -1,7 +1,7 @@
 // Rich feedback: short comment + full corrected version + error table.
 // Stored inside submissions.teacher_comment as JSON {v:2, comment, corrected, errors:[[mistakeHtml, fixHtml], ...]}
 // so no database change is needed. Old plain-text comments still work.
-import { esc } from "./db.js?v=202612221153";
+import { esc, mediaUrls } from "./db.js?v=202612221232";
 
 /* ---------- storage ---------- */
 export function unpack(raw) {
@@ -198,7 +198,8 @@ export function feedbackView(raw) {
 
 /* ---------- 🔊 listen buttons for "Pronunciation" rows ----------
    Each line in the right-hand cell ("- trailer", "• comfortable /ˈkʌmftəbl/ (3 syllables)") gets a button
-   that reads the word aloud with the device's built-in English voice. Free, no files needed. */
+   that reads the word aloud. If the site's voice library already has a clip for that word (lesson words, Lily/Lewis
+   voices, file name = sha1 of the lower-case text), it plays that; otherwise the device's built-in English voice. */
 const PRON = /pronunciation|phát âm/i;
 const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 /* Words spelled the same but said differently (read /red/ vs /riːd/). The device voice can't tell them apart,
@@ -235,7 +236,6 @@ function speakText0(line) {
     .replace(/["“”]/g, "").replace(/\s+/g, " ").trim();
 }
 function speakChips(html) {
-  if (!canSpeak()) return "";
   const lines = String(html || "").replace(/<br\s*\/?>|<\/?(p|div|li|ul|ol|h\d)\b[^>]*>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").split("\n");
   const seen = new Set(), items = [];
   lines.forEach((l) => { const show = speakText0(l), say = speakText(l); if (show && show.length <= 80 && !seen.has(show + say)) { seen.add(show + say); items.push([show, say]); } });
@@ -248,17 +248,35 @@ function pickVoice() {
   const pref = (re) => vs.find((v) => re.test(v.lang) && /natural|google|samantha|daniel|serena|libby|sonia|neural/i.test(v.name)) || vs.find((v) => re.test(v.lang));
   voice = pref(/en[-_]GB/i) || pref(/en[-_]US/i) || vs[0] || null;
 }
-if (canSpeak()) {
-  pickVoice(); speechSynthesis.onvoiceschanged = pickVoice;
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-speak]"); if (!b) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(b.dataset.speak);
-    if (voice) u.voice = voice;
-    u.lang = voice?.lang || "en-GB";
-    u.rate = b.dataset.slow ? 0.55 : 0.9;
-    b.classList.add("on"); u.onend = u.onerror = () => b.classList.remove("on");
-    speechSynthesis.speak(u);
-  });
+const clipPath = async (text) => {
+  const h = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text.toLowerCase()));
+  return "audio/v/" + [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 10) + ".mp3";
+};
+const player = typeof Audio !== "undefined" ? new Audio() : null;
+function deviceSay(b) {
+  if (!canSpeak()) { b.classList.remove("on"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(b.dataset.speak);
+  if (voice) u.voice = voice;
+  u.lang = voice?.lang || "en-GB";
+  u.rate = b.dataset.slow ? 0.55 : 0.9;
+  u.onend = u.onerror = () => b.classList.remove("on");
+  speechSynthesis.speak(u);
 }
+if (canSpeak()) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+if (typeof document !== "undefined") document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-speak]"); if (!b) return;
+  b.classList.add("on");
+  try { canSpeak() && speechSynthesis.cancel(); player.pause(); } catch (err) {}
+  try {
+    const path = await clipPath(b.dataset.speak);
+    const url = (await mediaUrls([path]))[path];
+    if (url && url !== path) {
+      player.src = url; player.playbackRate = b.dataset.slow ? 0.7 : 1; player.preservesPitch = true;
+      player.onended = player.onerror = () => b.classList.remove("on");
+      await player.play(); return;
+    }
+  } catch (err) {}
+  deviceSay(b);
+});
 

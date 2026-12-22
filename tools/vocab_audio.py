@@ -2,7 +2,7 @@
 import sys, json, re, hashlib, os, subprocess, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pronounce import speak
+from pronounce import speak, voice_for
 import os as _os
 site = _os.environ.get("SITE", "/home/claude/homework-hub/docs")
 k = Kokoro("/home/claude/tts/kokoro.onnx", "/home/claude/tts/voices.bin")
@@ -16,7 +16,7 @@ def spoken(term):
     return t
 made = 0
 for f in sys.argv[1:]:
-    p = f"{site}/topics/{f}.json"; topic = json.load(open(p))
+    p = f"{site}/topics/{f}.json"; topic = json.load(open(p)); voice = voice_for(f, site)
     for b in topic["lesson"]:
         if b.get("type") == "table":
             b["say"] = [["" for _ in r] for r in b["rows"]]
@@ -38,7 +38,7 @@ for f in sys.argv[1:]:
                 if not text: continue
                 h = hashlib.sha1(text.lower().encode()).hexdigest()[:10]; path = f"audio/v/{h}.mp3"
                 if not os.path.exists(f"{site}/{path}"):
-                    a, sr = speak(k, text)
+                    a, sr = speak(k, text, voice=voice)
                     a = np.concatenate([np.zeros(int(sr*0.05), dtype=a.dtype), a, np.zeros(int(sr*0.15), dtype=a.dtype)])
                     sf.write("/tmp/v.wav", a, sr)
                     subprocess.run(["ffmpeg","-y","-loglevel","error","-i","/tmp/v.wav","-ac","1","-codec:a","libmp3lame","-b:a","56k",f"{site}/{path}"], check=True)
@@ -49,7 +49,7 @@ for f in sys.argv[1:]:
             h = hashlib.sha1(text.lower().encode()).hexdigest()[:10]
             path = f"audio/v/{h}.mp3"
             if not os.path.exists(f"{site}/{path}"):
-                a, sr = speak(k, text)
+                a, sr = speak(k, text, voice=voice)
                 a = np.concatenate([np.zeros(int(sr*0.05), dtype=a.dtype), a, np.zeros(int(sr*0.15), dtype=a.dtype)])
                 sf.write("/tmp/v.wav", a, sr)
                 subprocess.run(["ffmpeg","-y","-loglevel","error","-i","/tmp/v.wav","-ac","1","-codec:a","libmp3lame","-b:a","56k",f"{site}/{path}"], check=True)
