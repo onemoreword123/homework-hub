@@ -2,6 +2,8 @@
 # Same voice and file scheme as vocab_audio.py: audio/v/<sha1(text.lower())[:10]>.mp3
 import json, re, hashlib, os, subprocess, sys, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pronounce import speak
 site = os.environ.get("SITE", "/home/claude/homework-hub/docs")
 k = Kokoro("/home/claude/tts/kokoro.onnx", "/home/claude/tts/voices.bin")
 def plain(s): return re.sub(r"\s+", " ", re.sub(r"[*]", "", s or "")).strip()
@@ -13,7 +15,7 @@ made = 0
 for text in todo:
     p = f"{site}/{clip_path(text)}"
     if os.path.exists(p): continue
-    a, sr = k.create(text, voice="bf_emma", speed=1.0, lang="en-gb")
+    a, sr = speak(k, text)
     a = np.concatenate([np.zeros(int(sr*0.05), dtype=a.dtype), a, np.zeros(int(sr*0.2), dtype=a.dtype)])
     sf.write("/tmp/ex.wav", a, sr)
     subprocess.run(["ffmpeg","-y","-loglevel","error","-i","/tmp/ex.wav","-ac","1","-codec:a","libmp3lame","-b:a","48k",p], check=True)

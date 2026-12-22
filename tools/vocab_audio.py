@@ -1,6 +1,8 @@
 # Adds a 5th field (audio path) to every vocab entry in the given topic files and generates missing clips.
 import sys, json, re, hashlib, os, subprocess, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pronounce import speak
 import os as _os
 site = _os.environ.get("SITE", "/home/claude/homework-hub/docs")
 k = Kokoro("/home/claude/tts/kokoro.onnx", "/home/claude/tts/voices.bin")
@@ -36,7 +38,7 @@ for f in sys.argv[1:]:
                 if not text: continue
                 h = hashlib.sha1(text.lower().encode()).hexdigest()[:10]; path = f"audio/v/{h}.mp3"
                 if not os.path.exists(f"{site}/{path}"):
-                    a, sr = k.create(text, voice="bf_emma", speed=1.0, lang="en-gb")
+                    a, sr = speak(k, text)
                     a = np.concatenate([np.zeros(int(sr*0.05), dtype=a.dtype), a, np.zeros(int(sr*0.15), dtype=a.dtype)])
                     sf.write("/tmp/v.wav", a, sr)
                     subprocess.run(["ffmpeg","-y","-loglevel","error","-i","/tmp/v.wav","-ac","1","-codec:a","libmp3lame","-b:a","56k",f"{site}/{path}"], check=True)
@@ -47,7 +49,7 @@ for f in sys.argv[1:]:
             h = hashlib.sha1(text.lower().encode()).hexdigest()[:10]
             path = f"audio/v/{h}.mp3"
             if not os.path.exists(f"{site}/{path}"):
-                a, sr = k.create(text, voice="bf_emma", speed=1.0, lang="en-gb")
+                a, sr = speak(k, text)
                 a = np.concatenate([np.zeros(int(sr*0.05), dtype=a.dtype), a, np.zeros(int(sr*0.15), dtype=a.dtype)])
                 sf.write("/tmp/v.wav", a, sr)
                 subprocess.run(["ffmpeg","-y","-loglevel","error","-i","/tmp/v.wav","-ac","1","-codec:a","libmp3lame","-b:a","56k",f"{site}/{path}"], check=True)
