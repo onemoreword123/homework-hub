@@ -29,6 +29,33 @@ Deno.serve(async (req) => {
     }
     return reply(out);
   }
+  // { say: true, known: ["v/…mp3", …] } lists the spoken text of every word clip used in lessons (vocab, dialogue
+  // vocab, phonemic-chart tables) that is not in "known", as [path, source text], so clips can be made again.
+  if (body.say) {
+    const known = new Set(Array.isArray(body.known) ? body.known : []);
+    const list: [string, string][] = [];
+    const seen = new Set<string>();
+    const add = (path: unknown, text: unknown) => {
+      if (typeof path !== "string" || typeof text !== "string" || !path.startsWith("audio/v/")) return;
+      const p = "v/" + path.slice(8);
+      if (known.has(p) || seen.has(p)) return;
+      seen.add(p); list.push([p, text]);
+    };
+    const { data: objs } = await db.storage.from("media").list("t", { limit: 1000 });
+    for (const o of objs || []) {
+      if (!o.name.endsWith(".json")) continue;
+      try {
+        const { data } = await db.storage.from("media").download("t/" + o.name);
+        const t = JSON.parse(await data!.text());
+        for (const b of t.lesson || []) {
+          if (b.type === "table" && Array.isArray(b.say)) b.say.forEach((r: string[], ri: number) => (r || []).forEach((p, ci) => p && add(p, "TABLE:" + b.rows?.[ri]?.[ci])));
+          if (b.type === "vocab") (b.rows || []).forEach((v: string[]) => add(v[3], v[0]));
+          if (b.type === "dialogue") (b.vocab || []).forEach((v: string[]) => add(v[4], v[0]));
+        }
+      } catch (_) { /* skip a broken file */ }
+    }
+    return reply({ count: list.length, list });
+  }
   if (body.put) {
     const { path, json } = body.put;
     try {
