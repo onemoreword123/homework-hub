@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612221522">
-<link rel="modulepreload" href="js/config.js?v=202612221522">
+<link rel="modulepreload" href="js/db.js?v=202612222217">
+<link rel="modulepreload" href="js/config.js?v=202612222217">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612221522">
+<link rel="stylesheet" href="css/app.css?v=202612222217">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -26,6 +26,7 @@
   <div class="tabs" id="tabs">
     <button data-tab="progress" class="on">📊 Progress</button>
     <button data-tab="topics">📚 Topics</button>
+    <button data-tab="games">🎮 Games</button>
     <button data-tab="students">👥 Students</button>
     <button data-tab="slides">🎞 Slides</button>
   </div>
@@ -38,10 +39,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612221522";
-import { attachNotes } from "./js/notes.js?v=202612221522";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612221522";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612221522";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612222217";
+import { attachNotes } from "./js/notes.js?v=202612222217";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612222217";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612222217";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -101,7 +102,51 @@ async function render() {
     if (S.tab === "progress") await progress();
     if (S.tab === "topics") await topics();
     if (S.tab === "students") await students();
+    if (S.tab === "games") await games();
   } catch (e) { pane.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
+}
+
+/* ---------- games: who plays Feed your pet ---------- */
+async function games() {
+  const [st, all] = await Promise.all([
+    c.from("profiles").select("id,full_name,username").eq("class_id", S.classId).eq("role", "student").order("full_name"),
+    c.from("profiles").select("id,class_id").eq("role", "student"),
+  ]);
+  const students = must(st), everyone = must(all);
+  const ids = everyone.map((s) => s.id);
+  const [ps, gs] = ids.length ? await Promise.all([
+    c.from("pet_state").select("student_id,data,updated_at").in("student_id", ids),
+    c.from("game_scores").select("student_id,correct,total,created_at").eq("game", "pet").in("student_id", ids).order("created_at", { ascending: false }).limit(5000),
+  ]) : [{ data: [] }, { data: [] }];
+  const pets = Object.fromEntries(must(ps).map((r) => [r.student_id, r]));
+  const rounds = {}; for (const g of must(gs)) (rounds[g.student_id] ||= []).push(g);
+  const weekAgo = Date.now() - 7 * 864e5, DAY = 864e5;
+  const last = (id) => Math.max(...[pets[id]?.updated_at, rounds[id]?.[0]?.created_at].filter(Boolean).map((d) => +new Date(d)), 0);
+  const ago = (t) => { if (!t) return "never"; const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+  const ST = (n) => `<span style="color:#E8A93B;letter-spacing:1px">${"★".repeat(n)}</span><span style="color:#C9CFC9;letter-spacing:1px">${"★".repeat(3 - n)}</span>`;
+  const played = students.filter((s) => last(s.id)), week = students.filter((s) => last(s.id) > weekAgo);
+  const rows = [...students].sort((a, b) => last(b.id) - last(a.id) || a.full_name.localeCompare(b.full_name)).map((s) => {
+    const p = pets[s.id]?.data || {}, r = rounds[s.id] || [], t = last(s.id), stars = p.stars || {};
+    const wk = r.filter((g) => +new Date(g.created_at) > weekAgo).length;
+    const right = r.reduce((a, g) => a + (g.correct || 0), 0), tot = r.reduce((a, g) => a + (g.total || 0), 0);
+    const bag = p.bag ? Object.keys(p.bag).length : 0;
+    const dot = !t ? "#C9CFC9" : t > Date.now() - 2 * DAY ? "#3E9A5B" : t > weekAgo ? "#E8A93B" : "#D65C48";
+    return `<tr${t ? "" : ' style="opacity:.6"'}><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${dot};margin-right:8px"></span><b>${esc(s.full_name)}</b></td>
+      <td>${p.name ? esc(p.name) : '<span class="muted">–</span>'}</td><td>${ago(t)}</td>
+      <td>${wk} <span class="small muted">/ ${r.length} total</span></td>
+      <td>${tot ? `${Math.round(right / tot * 100)}% <span class="small muted">(${right}/${tot})</span>` : '<span class="muted">–</span>'}</td>
+      <td style="white-space:nowrap">${[1, 2, 3, 4].map((n) => `<span title="Level ${n}">${n} ${ST(stars[n] || 0)}</span>`).join(" &nbsp;")}</td>
+      <td>${bag || '<span class="muted">0</span>'}</td></tr>`;
+  }).join("");
+  const byClass = S.classes.map((k) => { const m = everyone.filter((e) => e.class_id === k.id); return { k, n: m.length, w: m.filter((e) => last(e.id) > weekAgo).length }; }).filter((x) => x.n);
+  pane.innerHTML = `<div class="card">
+    <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><h2>${esc(cls().name)} · Feed your pet</h2>
+      <span class="pill ${week.length ? "ok" : "warn"}">${week.length} of ${students.length} played this week</span><span class="pill">${played.length} have ever played</span></div>
+    <p class="small muted"><span style="color:#3E9A5B">●</span> last 2 days · <span style="color:#E8A93B">●</span> this week · <span style="color:#D65C48">●</span> over a week ago · <span style="color:#C9CFC9">●</span> never. A <b>round</b> is one level played until the tummy is full or the student stops. Stars are each student's best for Levels 1–4.</p>
+    ${students.length ? `<div class="grid-wrap"><table class="t"><tr><th>Student</th><th>Pet</th><th>Last played</th><th>Rounds this week</th><th>Correct</th><th>Best stars</th><th>Mistake bag</th></tr>${rows}</table></div>` : `<p class="muted">No students in this class yet.</p>`}
+  </div>
+  <div class="card"><h2>All classes this week</h2><div style="display:flex;gap:8px;flex-wrap:wrap">${byClass.map((x) => `<button class="${x.k.id === S.classId ? "" : "ghost "}sm" data-gc="${x.k.id}">${esc(x.k.name)} · <b>${x.w}/${x.n}</b></button>`).join("")}</div></div>`;
+  pane.querySelectorAll("[data-gc]").forEach((b) => (b.onclick = () => { S.classId = b.dataset.gc; localStorage.setItem("hh.class", S.classId); loadClasses().then(render); }));
 }
 
 /* ---------- progress ---------- */
