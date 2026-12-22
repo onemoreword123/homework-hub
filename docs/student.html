@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612221111">
-<link rel="modulepreload" href="js/config.js?v=202612221111">
+<link rel="modulepreload" href="js/db.js?v=202612221116">
+<link rel="modulepreload" href="js/config.js?v=202612221116">
 <title>OneMoreWord Homework Hub</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612221111">
+<link rel="stylesheet" href="css/app.css?v=202612221116">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -23,14 +23,14 @@
 <main class="wrap" id="main"><p class="muted" style="padding:30px 0">Loading…</p></main>
 
 <script type="module">
-import { WOTD_QUIZ_ON, PET_ON } from "./js/config.js?v=202612221111";
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612221111";
-import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612221111";
-import { renderRecording } from "./js/recorder.js?v=202612221111";
-import { feedbackView } from "./js/feedback.js?v=202612221111";
-import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612221111";
-import { protectPage } from "./js/protect.js?v=202612221111";
-import { sceneFor, heroArt } from "./js/scenes.js?v=202612221111";
+import { WOTD_QUIZ_ON, PET_ON } from "./js/config.js?v=202612221116";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612221116";
+import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612221116";
+import { renderRecording } from "./js/recorder.js?v=202612221116";
+import { feedbackView } from "./js/feedback.js?v=202612221116";
+import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612221116";
+import { protectPage } from "./js/protect.js?v=202612221116";
+import { sceneFor, heroArt } from "./js/scenes.js?v=202612221116";
 protectPage();
 
 const main = document.getElementById("main");
@@ -87,13 +87,32 @@ async function list() {
 }
 
 /* 🐣 Feed your pet (code loads only when opened) */
+// tiny drawing of the student's pet for the banner button (same look as in the game, without loading it)
+function miniPet(id) {
+  const G = "#3E9A5B";
+  const star = (x, y, R, c) => `<path fill="${c}" d="M${Array.from({ length: 10 }, (_, i) => { const a = (i * 36 - 90) * Math.PI / 180, r = i % 2 ? R * .45 : R; return (x + Math.cos(a) * r).toFixed(1) + " " + (y + Math.sin(a) * r).toFixed(1); }).join("L")}Z"/>`;
+  const flower = (x, y, r, c) => [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + Math.cos((a - 90) * Math.PI / 180) * r).toFixed(1)}" cy="${(y + Math.sin((a - 90) * Math.PI / 180) * r).toFixed(1)}" r="${r * .72}" fill="${c}"/>`).join("") + `<circle cx="${x}" cy="${y}" r="${r * .6}" fill="#F7D774"/>`;
+  const top = {
+    bud: `<path d="M50 20v-6" fill="none"/>${flower(50, 4, 8, "#F6A5BE")}`,
+    puff: `<path d="M50 20v-4" fill="none"/><path fill="#B79CF2" d="M50 17C35 7 38 -5 50 2C62 -5 65 7 50 17Z"/>`,
+    star: `<path d="M50 20v-5" fill="none"/>${star(50, 3, 12, "#F7D774")}`,
+    cap: `<path d="M50 20v-5M50 15q-6-2-8-9M50 15q6-2 8-9" fill="none"/><circle cx="41" cy="6" r="7" fill="#EF6F7A"/><circle cx="59" cy="6" r="7" fill="#EF6F7A"/>`,
+  }[id] || "";
+  return `<svg viewBox="0 -10 100 110" aria-hidden="true"><g stroke="${G}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g stroke-width="2.2">${top}</g>
+    <path d="M36 66C34 78 32 88 34 94C40 99 60 99 66 94C68 88 66 78 64 66Z" fill="#fff"/>
+    <path d="M36 74q-8 6-8 14M64 74q8 6 8 14" fill="none"/>
+    <path d="M50 18C74 17 83 31 82 45C81 60 70 68 50 68C30 68 19 60 18 45C17 31 26 19 50 18Z" fill="#fff"/></g>
+    <ellipse cx="30" cy="51" rx="6" ry="4" fill="#F4B4BC"/><ellipse cx="70" cy="51" rx="6" ry="4" fill="#F4B4BC"/>
+    <path d="M34 42q5-6 10 0M56 42q5-6 10 0" stroke="${G}" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M44 51q6 9 12 0z" fill="#E36F7E" stroke="${G}" stroke-width="3" stroke-linejoin="round"/></svg>`;
+}
 function petBanner() {
   if (!PET_ON) return "";
   let p = null; try { p = JSON.parse(localStorage.getItem("pet." + user.id) || "null"); } catch (e) {}
-  return `<a class="pet-cta" href="#/pet"><span class="pet-ic" aria-hidden="true">🐣</span><span><b>${p?.name ? `Feed ${esc(p.name)}` : "Feed your pet"}</b><small>Listen and type your lesson words</small></span><span class="pet-go" aria-hidden="true">▸</span></a>`;
+  return `<a class="pet-cta" href="#/pet"><span class="pet-ic">${miniPet(p?.id || "bud")}</span><span class="pet-txt"><b>${p?.name ? `Feed ${esc(p.name)}!` : "Feed your pet!"}</b><small>Listen and type your lesson words</small></span><span class="pet-go">Play <span aria-hidden="true">▸</span></span></a>`;
 }
 async function petPage() {
-  const P = await import("./js/pet.js?v=202612221111");
+  const P = await import("./js/pet.js?v=202612221116");
   await P.playPet(main, gameCtx);
 }
 
@@ -102,7 +121,7 @@ let wordsP = null;
 const gameCtx = {
   c, user,
   words: () => (wordsP ||= (async () => {
-    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/words.js?v=202612221111")]);
+    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/words.js?v=202612221116")]);
     const ids = courseOrder(index, open).map((o) => o.topic_id).reverse();
     return G.loadWords(ids, index);
   })()),
