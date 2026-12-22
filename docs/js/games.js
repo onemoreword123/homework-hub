@@ -1,9 +1,9 @@
 // 🎮 Word games: Meaning Match, Listen & Pick, Fill the Gap.
 // Loaded only when a student opens the games page. Uses the same word list as Word of the day
 // (topics/words.json), so nothing new is downloaded. One small database row is saved per round.
-import { esc, mediaUrls, toast } from "./db.js?v=202612211142";
-import { md } from "./topic.js?v=202612211142";
-import { confetti } from "./fx.js?v=202612211142";
+import { esc, mediaUrls, toast } from "./db.js?v=202612221058";
+import { md } from "./topic.js?v=202612221058";
+import { confetti } from "./fx.js?v=202612221058";
 
 export const GAMES = {
   meaning: { icon: "🧩", name: "Meaning Match", desc: "See a phrase, pick its meaning." },
@@ -84,25 +84,43 @@ export async function loadWords(topicIds, index) {
   topicIds.forEach((id) => (all[id] || []).forEach(([term, ipa, pos, vi, audio, example, exAudio]) => {
     const k = plain(term).toLowerCase();
     if (!k || seen.has(k)) return; seen.add(k);
-    out.push({ term, show: plain(term), ipa, pos, vi, audio, example, exAudio, group: groupOf(pos), topic: id, gap: gapOf(term, example), lesson: index.find((t) => t.id === id)?.title || "" });
+    out.push({ term, show: plain(term), ipa, pos, vi, audio, example, exAudio, group: groupOf(pos), tier: tierOf(term), topic: id, gap: gapOf(term, example), lesson: index.find((t) => t.id === id)?.title || "" });
   }));
   return out;
 }
 
 /** Builds the questions for one round. */
+/** 0 = word (1–2 words), 1 = phrase, 2 = sentence. Notes like "sth", "+ N", "(for sth)" don't count. */
+export function tierOf(term) {
+  const t = plain(term);
+  const core = t.replace(/\([^)]*\)/g, " ").replace(/\+.*$/, " ").replace(/\b(sth|sb|someone|something)\b/gi, " ").replace(/[.,!?…:;'’]/g, " ").trim().split(/\s+/).filter(Boolean);
+  if (/^[A-Z]/.test(t) && (/[.?!…]$/.test(t) || core.length >= 3) && !/^[A-Z][a-z]*$/.test(t)) return 2;
+  return core.length <= 2 ? 0 : 1;
+}
+const MIX = [4, 3, 3]; // a round: 4 short words, then 3 phrases, then 3 sentences
+
+/** Builds the questions for one round: short words first, then phrases, then sentences (each short → long). */
 function makeRound(game, words, focus = []) {
   const usable = game === "gap" ? words.filter((w) => w.gap) : game === "listen" ? words.filter((w) => w.audio) : words.filter((w) => w.vi);
   if (usable.length < 4) return [];
-  const keys = new Set(focus);
-  const first = shuffle(usable.filter((w) => keys.has(w.show)));
-  const rest = shuffle(usable.filter((w) => !keys.has(w.show)));
-  const picks = [...first, ...rest].slice(0, Math.min(ROUND, usable.length));
+  const keys = new Set(focus), n = Math.min(ROUND, usable.length);
+  const byTier = [0, 1, 2].map((t) => { const a = usable.filter((w) => w.tier === t); return [...shuffle(a.filter((w) => keys.has(w.show))), ...shuffle(a.filter((w) => !keys.has(w.show)))]; });
+  const picks = [];
+  const want = MIX.map((m) => Math.round((m * n) / ROUND));
+  // practise-my-mistakes words come first, in their own tier
+  usable.filter((w) => keys.has(w.show)).slice(0, n).forEach((w) => { picks.push(w); want[w.tier] = Math.max(0, want[w.tier] - 1); byTier[w.tier] = byTier[w.tier].filter((x) => x !== w); });
+  for (let t = 0; t < 3; t++) picks.push(...byTier[t].splice(0, Math.min(want[t], n - picks.length)));
+  for (const t of [1, 0, 2]) if (picks.length < n) picks.push(...byTier[t].splice(0, n - picks.length)); // a tier ran short: fill from the others
   const val = (w) => (game === "meaning" ? w.vi : game === "gap" ? w.gap.answer : w.show);
-  return shuffle(picks).map((w) => {
+  const len = (w) => val(w).length;
+  picks.sort((a, b) => a.tier - b.tier || plain(a.show).length - plain(b.show).length);
+  return picks.map((w) => {
     const right = val(w), seen = new Set([right.toLowerCase()]), wrong = [];
-    const same = shuffle(usable.filter((x) => x !== w && x.group === w.group));
-    const other = shuffle(usable.filter((x) => x !== w && x.group !== w.group));
-    for (const x of [...same, ...other]) {
+    // wrong options: same size (word/phrase/sentence) and kind first, so the answer doesn't stand out
+    const others = usable.filter((x) => x !== w);
+    const rank = (x) => (x.tier === w.tier ? 0 : 2) + (x.group === w.group ? 0 : 1);
+    const pool = shuffle(others).sort((a, b) => rank(a) - rank(b) || Math.abs(len(a) - len(w)) / 15 - Math.abs(len(b) - len(w)) / 15 | 0);
+    for (const x of pool) {
       const v = val(x); if (seen.has(v.toLowerCase())) continue;
       seen.add(v.toLowerCase()); wrong.push(v); if (wrong.length === 2) break;
     }
