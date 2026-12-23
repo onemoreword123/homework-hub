@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_KEY, EMAIL_DOMAIN } from "./config.js?v=202612231614";
+import { SUPABASE_URL, SUPABASE_KEY, EMAIL_DOMAIN } from "./config.js?v=202612231656";
 
 let client;
 export async function sb() {
@@ -21,7 +21,8 @@ export async function signIn(username, password) {
 
 export async function signOut() {
   const c = await sb();
-  await c.auth.signOut();
+  // only this device: logging out on a phone must not cut off the same account on a laptop mid-homework
+  try { await c.auth.signOut({ scope: "local" }); } catch (e) {}
   location.href = "index.html";
 }
 

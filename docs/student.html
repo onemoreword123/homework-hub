@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612231614">
-<link rel="modulepreload" href="js/config.js?v=202612231614">
+<link rel="modulepreload" href="js/db.js?v=202612231656">
+<link rel="modulepreload" href="js/config.js?v=202612231656">
 <title>OneMoreWord Homework Hub</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612231614">
+<link rel="stylesheet" href="css/app.css?v=202612231656">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -23,14 +23,14 @@
 <main class="wrap" id="main"><p class="muted" style="padding:30px 0">Loading…</p></main>
 
 <script type="module">
-import { WOTD_QUIZ_ON, PET_ON } from "./js/config.js?v=202612231614";
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612231614";
-import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612231614";
-import { renderRecording } from "./js/recorder.js?v=202612231614";
-import { feedbackView } from "./js/feedback.js?v=202612231614";
-import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612231614";
-import { protectPage } from "./js/protect.js?v=202612231614";
-import { sceneFor, heroArt } from "./js/scenes.js?v=202612231614";
+import { WOTD_QUIZ_ON, PET_ON } from "./js/config.js?v=202612231656";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612231656";
+import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612231656";
+import { renderRecording } from "./js/recorder.js?v=202612231656";
+import { feedbackView } from "./js/feedback.js?v=202612231656";
+import { celebrate, wordOfTheDay, wordCard, maybeWordPopup, bindSay } from "./js/fx.js?v=202612231656";
+import { protectPage } from "./js/protect.js?v=202612231656";
+import { sceneFor, heroArt } from "./js/scenes.js?v=202612231656";
 protectPage();
 
 const main = document.getElementById("main");
@@ -112,7 +112,7 @@ function petBanner() {
   return `<a class="pet-cta" href="#/pet"><span class="pet-ic">${miniPet(p?.id || "bud")}</span><span class="pet-txt"><b>${p?.name ? `Feed ${esc(p.name)}!` : "Feed your pet!"}</b><small>Listen and type your lesson words</small></span><span class="pet-go">Play <span aria-hidden="true">▸</span></span></a>`;
 }
 async function petPage() {
-  const P = await import("./js/pet.js?v=202612231614");
+  const P = await import("./js/pet.js?v=202612231656");
   await P.playPet(main, gameCtx);
 }
 
@@ -122,7 +122,7 @@ const gameCtx = {
   c, user,
   get level() { return cls?.level || ""; }, // class level picks the Reactions set (A2 or B1)
   words: () => (wordsP ||= (async () => {
-    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/words.js?v=202612231614")]);
+    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/words.js?v=202612231656")]);
     const ids = courseOrder(index, open).map((o) => o.topic_id).reverse();
     return G.loadWords(ids, index);
   })()),
@@ -160,12 +160,35 @@ async function topicPage(id, tab) {
     // writing and recording appear in the order the lesson lists them (e.g. a translation after the speaking task)
     const wrLast = topic.homework.findIndex((x) => x.type === "writing") > topic.homework.findIndex((x) => x.type === "recording");
     el.append(...(wrLast ? [recEl, wrEl] : [wrEl, recEl]));
+    // Saving: if the login on this device has run out, try to renew it once. If it can't be renewed,
+    // keep the student's work on this device, tell them to log in again, and fill it back in afterwards.
+    const PEND = `hh.pending.${user.id}.${id}`;
+    let pending = {}; try { pending = JSON.parse(localStorage.getItem(PEND) || "{}"); } catch (e) {}
+    const authErr = (e) => /jwt|token|auth|401|not authori[sz]ed|permission/i.test(String(e?.message || e?.code || e));
+    const freshLogin = async () => { const { data } = await c.auth.getSession(); const exp = data.session?.expires_at || 0; if (!data.session || exp * 1000 < Date.now() + 60e3) { const r = await c.auth.refreshSession(); if (r.error || !r.data.session) throw new Error("login expired"); } };
+    const saveSub = async (fields, keep) => {
+      const run = () => c.from("submissions").upsert({ student_id: user.id, topic_id: id, ...fields }, { onConflict: "student_id,topic_id" }).select().single();
+      let r;
+      try { await freshLogin(); r = await run(); } catch (e) { r = { error: e }; }
+      if (r.error && authErr(r.error)) { const x = await c.auth.refreshSession(); if (!x.error && x.data.session) r = await run(); }
+      if (r.error) {
+        if (authErr(r.error)) {
+          if (keep) try { localStorage.setItem(PEND, JSON.stringify({ ...pending, ...keep })); } catch (e) {}
+          alert("Your login has run out on this device, so your work couldn't be sent yet.\n\nYour answers are saved on this device. Please log in again, open this homework and press Submit again.");
+          try { await c.auth.signOut({ scope: "local" }); } catch (e) {}
+          location.href = "index.html";
+          throw new Error("Please log in again");
+        }
+        throw r.error;
+      }
+      if (keep) { Object.keys(keep).forEach((k) => delete pending[k]); try { Object.keys(pending).length ? localStorage.setItem(PEND, JSON.stringify(pending)) : localStorage.removeItem(PEND); } catch (e) {} }
+      return r.data;
+    };
     const locked = !!sub?.exercises_submitted_at;
     const { recording, writing } = renderHomework(ex, topic, {
-      answers: sub?.answers, locked, showScript: locked,
+      answers: sub?.answers || pending.answers, locked, showScript: locked,
       onSubmit: async (answers, score, max) => {
-        const { data, error } = await c.from("submissions").upsert({ student_id: user.id, topic_id: id, answers, score, max_score: max }, { onConflict: "student_id,topic_id" }).select().single();
-        if (error) throw error;
+        const data = await saveSub({ answers, score, max_score: max }, { answers });
         sub = data; celebrate(score, max);
         await homework(el); window.scrollTo({ top: 0, behavior: "smooth" });
       },
@@ -173,10 +196,9 @@ async function topicPage(id, tab) {
     el.querySelector("[data-fb]")?.addEventListener("click", (e) => { e.preventDefault(); show("feedback"); });
     if (writing) {
       const drawWriting = () => renderWriting(wrEl, writing, {
-        sentences: sub?.writing, feedback: sub?.writing_feedback, submittedAt: sub?.writing_submitted_at, reviewedAt: sub?.writing_reviewed_at,
+        sentences: sub?.writing || pending.writing, feedback: sub?.writing_feedback, submittedAt: sub?.writing_submitted_at, reviewedAt: sub?.writing_reviewed_at,
         onSubmit: async (vals) => {
-          const { data, error } = await c.from("submissions").upsert({ student_id: user.id, topic_id: id, writing: vals }, { onConflict: "student_id,topic_id" }).select().single();
-          if (error) throw error;
+          const data = await saveSub({ writing: vals }, { writing: vals });
           sub = data; toast(writing.translate ? "Sent! Check the sample answers ✍️" : writing.rich ? "Sent to your teacher ✍️" : "Sentences sent to your teacher ✍️"); drawWriting();
         },
       });
@@ -185,11 +207,11 @@ async function topicPage(id, tab) {
     if (recording) {
       const saveRec = async (blob, ext, option) => {
         const path = `${user.id}/${id}-${Date.now()}.${ext}`;
+        await freshLogin();
         const up = await c.storage.from("recordings").upload(path, blob, { contentType: blob.type || "audio/webm", upsert: false });
         if (up.error) throw up.error;
         const old = sub?.recording_path;
-        const { data, error } = await c.from("submissions").upsert({ student_id: user.id, topic_id: id, recording_path: path, recording_option: String(option) }, { onConflict: "student_id,topic_id" }).select().single();
-        if (error) throw error;
+        const data = await saveSub({ recording_path: path, recording_option: String(option) });
         if (old && old !== path) c.storage.from("recordings").remove([old]);
         sub = data; toast("Recording submitted 🎉");
         renderRecording(recEl, recording, { submission: sub, locked: false, currentUrl: await signedUrl(path), onSave: saveRec });
