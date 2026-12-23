@@ -7,7 +7,8 @@ import re
 # (regex on the English text, wrong phonemes, right phonemes)
 FIXES = [
     (r"\blives? up to\b", "lˈaɪv", "lˈɪv"),   # live up to the hype: verb /lɪv/, not adjective /laɪv/
-    (r"\blives? on\b", "lˈaɪv", "lˈɪv"),      # live on + N (food, money): verb /lɪv/
+    (r"(?<!go )(?<!goes )(?<!going )(?<!went )(?<!gone )\blives? on\b", "lˈaɪv", "lˈɪv"),  # live on + N (food, money): verb /lɪv/; not "go live on" (adjective /laɪv/)
+    (r"\bA/B\b", "ɐ slˈaʃ bˈiː", "ˈeɪ bˈiː"),  # A/B test: "A B", not "a slash B"
     (r"\bused to\b", "jˈuːzd t", "jˈuːst t"),  # used to / get used to: /juːst tə/
     (r"\bexcuse me\b", "ɛkskjˈuːs", "ɛkskjˈuːz"),  # Excuse me: verb /z/ (no excuse: noun /s/ stays)
     (r"\bI read somewhere\b", "ɹˈiːd", "ɹˈɛd"),  # past tense read /rɛd/
