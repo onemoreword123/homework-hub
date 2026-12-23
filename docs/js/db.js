@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_KEY, EMAIL_DOMAIN } from "./config.js?v=202612231143";
+import { SUPABASE_URL, SUPABASE_KEY, EMAIL_DOMAIN } from "./config.js?v=202612231153";
 
 let client;
 export async function sb() {
@@ -109,7 +109,7 @@ export function fmtDate(d) {
 }
 
 export async function signedUrl(path) {
-  if (!path) return null;
+  if (!path || path.startsWith("deleted/")) return null; // old recordings removed to save space
   const c = await sb();
   const { data, error } = await c.storage.from("recordings").createSignedUrl(path, 3600);
   if (error) return null;

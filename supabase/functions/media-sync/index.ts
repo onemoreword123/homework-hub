@@ -1,7 +1,10 @@
 // media-sync: copies encrypted lesson files from the homework-hub GitHub repo into the private 'media' bucket.
 // Called from the database (pg_net). Authenticated with the key in public.upload_secrets (service role only).
 // { read: ["t/<id>.json"] } returns those lesson files (JSON only) so they can be edited.
+// { removeRecordings: [...] } deletes student recordings.
 // { put: { path: "t/<id>.json", json: {...} } } saves an edited lesson file (JSON only).
+// { say: true } lists word clips used in lessons (vocab, dialogue vocab, phonemic-chart tables) that are not in the
+//   public words.json or the pet_reactions table, as [path, source text, topic id], so clips can be made again.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const REPO = "https://raw.githubusercontent.com/onemoreword123/homework-hub/";
@@ -29,32 +32,42 @@ Deno.serve(async (req) => {
     }
     return reply(out);
   }
-  // { say: true, known: ["v/…mp3", …] } lists the spoken text of every word clip used in lessons (vocab, dialogue
-  // vocab, phonemic-chart tables) that is not in "known", as [path, source text], so clips can be made again.
   if (body.say) {
-    const known = new Set(Array.isArray(body.known) ? body.known : []);
-    const list: [string, string][] = [];
+    const known = new Set<string>();
+    try {
+      const w = await (await fetch(REPO + "main/docs/topics/words.json")).json();
+      for (const L of Object.values(w) as string[][][]) for (const r of L) { if (r[4]) known.add(r[4]); if (r[6]) known.add(r[6]); }
+    } catch (_) { /* none */ }
+    const { data: rx } = await db.from("pet_reactions").select("audio");
+    (rx || []).forEach((r: { audio: string }) => known.add(r.audio));
+    const list: [string, string, string][] = [];
     const seen = new Set<string>();
-    const add = (path: unknown, text: unknown) => {
+    const add = (path: unknown, text: unknown, id: string) => {
       if (typeof path !== "string" || typeof text !== "string" || !path.startsWith("audio/v/")) return;
-      const p = "v/" + path.slice(8);
-      if (known.has(p) || seen.has(p)) return;
-      seen.add(p); list.push([p, text]);
+      if (known.has(path) || seen.has(path)) return;
+      seen.add(path); list.push([path, text, id]);
     };
     const { data: objs } = await db.storage.from("media").list("t", { limit: 1000 });
     for (const o of objs || []) {
       if (!o.name.endsWith(".json")) continue;
+      const id = o.name.slice(0, -5);
       try {
         const { data } = await db.storage.from("media").download("t/" + o.name);
         const t = JSON.parse(await data!.text());
         for (const b of t.lesson || []) {
-          if (b.type === "table" && Array.isArray(b.say)) b.say.forEach((r: string[], ri: number) => (r || []).forEach((p, ci) => p && add(p, "TABLE:" + b.rows?.[ri]?.[ci])));
-          if (b.type === "vocab") (b.rows || []).forEach((v: string[]) => add(v[3], v[0]));
-          if (b.type === "dialogue") (b.vocab || []).forEach((v: string[]) => add(v[4], v[0]));
+          if (b.type === "table" && Array.isArray(b.say)) b.say.forEach((r: string[], ri: number) => (r || []).forEach((p, ci) => p && add(p, "TABLE:" + b.rows?.[ri]?.[ci], id)));
+          if (b.type === "vocab") (b.rows || []).forEach((v: string[]) => add(v[3], v[0], id));
+          if (b.type === "dialogue") (b.vocab || []).forEach((v: string[]) => add(v[4], v[0], id));
         }
       } catch (_) { /* skip a broken file */ }
     }
-    return reply({ count: list.length, list });
+    return reply({ known: known.size, count: list.length, list });
+  }
+  // { removeRecordings: ["<student>/<file>"] } deletes old student recordings (teacher asked; feedback stays)
+  if (Array.isArray(body.removeRecordings)) {
+    const paths = body.removeRecordings.filter((p: unknown) => typeof p === "string" && /^[\w-]+\/[\w.-]+$/.test(p as string));
+    const { data, error } = await db.storage.from("recordings").remove(paths);
+    return reply({ removed: (data || []).length, error: error?.message || null });
   }
   if (body.put) {
     const { path, json } = body.put;
@@ -85,3 +98,4 @@ Deno.serve(async (req) => {
   }
   return reply(out);
 });
+

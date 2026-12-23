@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612231143">
-<link rel="modulepreload" href="js/config.js?v=202612231143">
+<link rel="modulepreload" href="js/db.js?v=202612231153">
+<link rel="modulepreload" href="js/config.js?v=202612231153">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612231143">
+<link rel="stylesheet" href="css/app.css?v=202612231153">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -39,10 +39,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612231143";
-import { attachNotes } from "./js/notes.js?v=202612231143";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612231143";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612231143";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612231153";
+import { attachNotes } from "./js/notes.js?v=202612231153";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612231153";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612231153";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -200,7 +200,7 @@ async function review(st, topicId, sub) {
   const url = await signedUrl(sub.recording_path);
   dbody.innerHTML = `
     <section class="card"><h2>🎤 Speaking</h2>
-      ${sub.recording_path ? `<p class="small muted">Submitted ${fmtDate(sub.recording_submitted_at)}${opt ? ` · <b>${recSec.options.length > 1 ? `Option ${+sub.recording_option + 1}: ` : ""}${esc(opt.title)}</b>` : ""}</p>${url ? `<audio controls preload="metadata" src="${esc(url)}"></audio><button class="ghost sm" id="dl">⬇ Download recording</button>` : `<div class="notice warn">Couldn't load the audio file.</div>`}` : `<p class="muted">No recording yet.</p>`}
+      ${sub.recording_path ? `<p class="small muted">Submitted ${fmtDate(sub.recording_submitted_at)}${opt ? ` · <b>${recSec.options.length > 1 ? `Option ${+sub.recording_option + 1}: ` : ""}${esc(opt.title)}</b>` : ""}</p>${sub.recording_path.startsWith("deleted/") ? `<div class="notice small">The audio was deleted to save space (old class). Your feedback is kept.</div>` : url ? `<audio controls preload="metadata" src="${esc(url)}"></audio><button class="ghost sm" id="dl">⬇ Download recording</button>` : `<div class="notice warn">Couldn't load the audio file.</div>`}` : `<p class="muted">No recording yet.</p>`}
     </section>
     <div id="wrev"></div>
     <section class="card"><h2>💬 Feedback</h2>
