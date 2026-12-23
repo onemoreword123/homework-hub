@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612231237">
-<link rel="modulepreload" href="js/config.js?v=202612231237">
+<link rel="modulepreload" href="js/db.js?v=202612231425">
+<link rel="modulepreload" href="js/config.js?v=202612231425">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612231237">
+<link rel="stylesheet" href="css/app.css?v=202612231425">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -39,10 +39,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612231237";
-import { attachNotes } from "./js/notes.js?v=202612231237";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612231237";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612231237";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612231425";
+import { attachNotes } from "./js/notes.js?v=202612231425";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612231425";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612231425";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -465,6 +465,22 @@ async function preview(id) {
 }
 
 /* ---------- students ---------- */
+/* ---------- storage bar (Students tab) ---------- */
+async function storageCard() {
+  const { data, error } = await c.rpc("storage_usage");
+  if (error || !data) return "";
+  const B = data.buckets || {}, LIMIT = 1024 ** 3, MB = (b) => (b / 1024 ** 2).toFixed(b < 10 * 1024 ** 2 ? 1 : 0) + " MB";
+  const media = B.media?.bytes || 0, rec = B.recordings?.bytes || 0, other = Object.entries(B).filter(([k]) => k !== "media" && k !== "recordings").reduce((a, [, v]) => a + v.bytes, 0);
+  const used = media + rec + other, pct = (x) => Math.max(x / LIMIT * 100, x ? .6 : 0);
+  const tone = used / LIMIT > .85 ? "#D65C48" : used / LIMIT > .6 ? "#E8A93B" : "#3E9A5B";
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2>💾 Storage</h2><b style="color:${tone}">${MB(used)} of 1 GB used · ${MB(LIMIT - used)} free</b></div>
+    <div style="display:flex;height:16px;border-radius:999px;overflow:hidden;background:#E8ECE8;margin:8px 0 10px">
+      <span title="Lesson audio & files" style="width:${pct(media)}%;background:#7E64CF"></span><span title="Student recordings" style="width:${pct(rec)}%;background:#E9784A"></span><span style="width:${pct(other)}%;background:#9AA59C"></span></div>
+    <p class="small" style="margin:0 0 8px"><span style="color:#7E64CF">●</span> Lesson audio &amp; files <b>${MB(media)}</b> &nbsp; <span style="color:#E9784A">●</span> Student recordings <b>${MB(rec)}</b> (${B.recordings?.files || 0})</p>
+    ${(data.classes || []).length ? `<p class="small muted" style="margin:0">Recordings by class: ${data.classes.map((k) => `${esc(k.name)} ${MB(k.bytes)} (${k.files})`).join(" · ")}</p>` : ""}
+    <p class="small muted" style="margin:6px 0 0">The free plan has 1 GB. Recordings fill it fastest; ask Claude to delete an old class's recordings when it gets above 80% (your feedback stays).</p></div>`;
+}
+
 async function students() {
   const k = cls();
   const list = must(await c.from("profiles").select("*").eq("class_id", S.classId).eq("role", "student").order("full_name"));
@@ -512,6 +528,7 @@ async function students() {
     if (!confirm(`Remove ${s.full_name}? This permanently deletes their login, all their answers and recordings. This can't be undone.`)) return;
     try { await admin("delete_student", { user_id: s.id }); toast("Student removed"); students(); } catch (err) { alert(err.message); }
   }));
+  storageCard().then((h) => { if (h && S.tab === "students") pane.insertAdjacentHTML("beforeend", h); }).catch(() => {});
 }
 function showCred(name, username, password) {
   const box = pane.querySelector("#cred");
