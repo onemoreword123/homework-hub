@@ -1,6 +1,6 @@
 // Small visual effects + Word of the day. No libraries; respects "reduce motion".
-import { esc, signSay } from "./db.js?v=202612231607";
-import { md } from "./topic.js?v=202612231607";
+import { esc, signSay } from "./db.js?v=202612231614";
+import { md } from "./topic.js?v=202612231614";
 
 export const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -85,7 +85,6 @@ export function wordCard(pick, { popup = false } = {}) {
     <div class="wotd-ipa">${esc(ipa)}${pos ? ` <span class="pos">(${esc(pos)})</span>` : ""}</div>
     <div class="wotd-vi">${esc(vi)}</div>
     ${example ? `<div class="wotd-ex">“${md(example)}”</div>` : ""}
-    ${pick.topic ? `<div class="wotd-from">from <b>${esc(pick.topic.title)}</b></div>` : ""}
     ${popup ? `<button class="accent" data-close style="margin-top:14px;width:100%;justify-content:center">Got it!</button></div>` : ""}
   </div>`;
 }

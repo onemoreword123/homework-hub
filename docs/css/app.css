@@ -537,3 +537,11 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 .v-ex2 .say{margin-right:6px}
 td .v-ex2{margin-left:0}
 .hero-text h2.festive{font-size:40px}.hero-text h2.festive i{color:#B5475E;font-style:italic;font-size:.62em;margin-top:6px}@media (max-width:640px){.hero-text h2.festive{font-size:31px}}
+/* Word of the day on the home page: compact */
+#wotd .wotd{padding:12px 16px;border-radius:18px;margin-top:14px}
+#wotd .wotd-head{font-size:11px}
+#wotd .wotd-term{font-size:19px;margin:3px 0 0}
+#wotd .wotd-term .say{font-size:16px}
+#wotd .wotd-ipa{font-size:13px}
+#wotd .wotd-vi{font-size:14.5px;margin:4px 0 2px}
+#wotd .wotd-ex{font-size:13.5px;padding:6px 11px;margin-top:6px;border-radius:11px}
