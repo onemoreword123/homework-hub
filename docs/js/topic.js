@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay } from "./db.js?v=202612231153";
-import { guardAudio } from "./protect.js?v=202612231153";
+import { esc, signSay, mediaUrls } from "./db.js?v=202612231237";
+import { guardAudio } from "./protect.js?v=202612231237";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
@@ -18,11 +18,11 @@ export const md = (t) => esc(t).replace(/\*\*\*(.+?)\*\*\*/g, "<b><i>$1</i></b>"
 
 export function renderLesson(el, topic) {
   if (!topic.lesson?.length) { el.innerHTML = `<div class="card"><p class="muted">No lesson notes for this topic.</p></div>`; return; }
-  el.innerHTML = topic.lesson.map((b) => {
+  el.innerHTML = topic.lesson.map((b, bi) => {
     if (b.type === "banner") return `<img class="lesson-banner${b.fit === "contain" ? " contain" : ""}" src="${esc(b.src)}" alt="" loading="lazy"${b.bg ? ` style="background:${esc(b.bg)}"` : ""}>`;
     if (b.type === "heading") return `<h2 class="lesson-h">${md(b.text)}</h2>`;
     if (b.type === "questions") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : `<h2>${md(b.title)}</h2>`}${b.note ? `<p class="muted small">${md(b.note)}</p>` : ""}<ul>${b.items.map((q) => `<li>${md(q)}</li>`).join("")}</ul></section>`;
-    if (b.type === "vocab") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}<h2>${md(b.title)}</h2><table class="t"><tr><th>Word</th><th>Meaning</th></tr>${b.rows.map((r) => `<tr><td>${r[3] ? `<button type="button" class="say" data-say="${esc(r[3])}" aria-label="Listen">🔊</button>` : ""}<b>${md(r[0])}</b><br><span class="ipa">${esc(r[1])}</span></td><td>${md(r[2])}</td></tr>`).join("")}</table></section>`;
+    if (b.type === "vocab") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}<h2>${md(b.title)}</h2><table class="t"><tr><th>Word</th><th>Meaning</th></tr>${b.rows.map((r) => `<tr><td>${r[3] ? `<button type="button" class="say" data-say="${esc(r[3])}" aria-label="Listen">🔊</button>` : ""}<span class="v-term" data-ex2="${esc(exKey(r[0]))}"><b>${md(r[0])}</b></span><br><span class="ipa">${esc(r[1])}</span></td><td>${md(r[2])}</td></tr>`).join("")}</table></section>`;
     if (b.type === "grammar") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}${b.title ? `<h2>${md(b.title)}</h2>` : ""}<table class="t"><tr><th>Structure</th><th>Example</th><th>Lưu ý</th></tr>${b.rows.map((r) => `<tr><td><b>${md(r.structure)}</b></td><td>${r.examples.map(md).join("<br>")}</td><td>${md(r.note)}</td></tr>`).join("")}</table></section>`;
     const links = (b.links || []).filter((l) => /^https:\/\//.test(l.url)).map((l) => `<a class="btn ${/youtu/.test(l.url) ? "video-btn" : "ghost"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(" ");
     const linkRow = links ? `<p class="link-row">${links}</p>` : "";
@@ -33,16 +33,19 @@ export function renderLesson(el, topic) {
       return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}${b.title ? `<h2>${md(b.title)}</h2>` : ""}<div class="grid-wrap"><table class="t gen"><tr>${b.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${b.rows.map((r, ri) => `<tr>${r.map((c, ci) => `<td${structCols.has(ci) ? ' class="struct"' : ""}>${cell(c, b.say?.[ri]?.[ci])}</td>`).join("")}</tr>`).join("")}</table></div>${linkRow}</section>`;
     }
     if (b.type === "grammar2") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}${b.title ? `<h2>${md(b.title)}</h2>` : ""}<div class="grid-wrap"><table class="g2"><tr><th>Mục đích</th><th>Structure</th><th>Example</th></tr>${b.groups.map((g) => g.items.map((it, i) => `<tr>${i === 0 ? `<td class="purpose" rowspan="${g.items.length}" style="background:${esc(g.color || "#eef")}">${md(g.purpose)}</td>` : ""}<td class="struct">${md(it[0])}</td><td class="ex">${md(it[1] || "")}</td></tr>`).join("")).join("")}</table></div></section>`;
-    if (b.type === "dialogue") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}<h2 class="dlg-title">${md(b.title)}</h2><p class="context">${md(b.context)}</p><div class="dialogue">${b.lines.map(([w, t]) => `<p>${w ? `<b class="who">${esc(w)}:</b>` : ""}${md(t)}</p>`).join("")}</div>${b.vocab?.length ? `<div class="vocab-head"><h3>Từ vựng cần nhớ</h3>${b.vocab.some((v) => v[6] || v[5]) ? `<button type="button" class="ghost sm vtoggle" aria-pressed="false">👁 Hiện nghĩa</button>` : ""}</div><div class="vocab-list">${b.vocab.map(([w, ipa, pos, m, au, ex, vi]) => `<div>${au ? `<button type="button" class="say" data-say="${esc(au)}" aria-label="Listen">🔊</button>` : ""}${w.includes("**") ? md(w) : `<b>${esc(w)}</b>`} <span class="ipa">${esc(ipa)}</span> <span class="pos">(${esc(pos)})</span>${m ? `: ${md(m)}` : ""}${vi || ex ? `<div class="v-more">${vi ? `<span class="v-vi">${esc(vi)}</span>` : ""}${ex ? `<span class="v-ex">${md(ex)}</span>` : ""}</div>` : ""}</div>`).join("")}</div>` : ""}${b.image ? `<a href="${esc(b.image)}" target="_blank" rel="noopener"><img class="lesson-fig" src="${esc(b.image)}" alt="" loading="lazy"></a>` : ""}</section>`;
+    if (b.type === "dialogue") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}<h2 class="dlg-title">${md(b.title)}</h2><p class="context">${md(b.context)}</p><button type="button" class="dlg-play" hidden>▶ Play the whole dialogue</button><div class="dialogue" data-dlg="${bi}">${b.lines.map(([w, t], li) => `<p data-li="${li}">${w ? `<b class="who">${esc(w)}:</b>` : ""}${md(t)}</p>`).join("")}</div>${b.vocab?.length ? `<div class="vocab-head"><h3>Từ vựng cần nhớ</h3>${b.vocab.some((v) => v[6] || v[5]) ? `<button type="button" class="ghost sm vtoggle" aria-pressed="false">👁 Hiện nghĩa</button>` : ""}</div><div class="vocab-list">${b.vocab.map(([w, ipa, pos, m, au, ex, vi]) => `<div>${au ? `<button type="button" class="say" data-say="${esc(au)}" aria-label="Listen">🔊</button>` : ""}<span class="v-term" data-ex2="${esc(exKey(w))}">${w.includes("**") ? md(w) : `<b>${esc(w)}</b>`}</span> <span class="ipa">${esc(ipa)}</span> <span class="pos">(${esc(pos)})</span>${m ? `: ${md(m)}` : ""}${vi || ex ? `<div class="v-more">${vi ? `<span class="v-vi">${esc(vi)}</span>` : ""}${ex ? `<span class="v-ex">${md(ex)}</span>` : ""}</div>` : ""}</div>`).join("")}</div>` : ""}${b.image ? `<a href="${esc(b.image)}" target="_blank" rel="noopener"><img class="lesson-fig" src="${esc(b.image)}" alt="" loading="lazy"></a>` : ""}</section>`;
     return "";
   }).join("");
   signSay(el);
+  enhanceLesson(el, topic);
   // 🔊 pronunciation: one shared player, clips load only when tapped
   if (!el.dataset.sayBound) {
     el.dataset.sayBound = "1";
     el.addEventListener("click", (e) => {
       const tg = e.target.closest(".vtoggle");
       if (tg) { const card = tg.closest("section"); const on = card.classList.toggle("show-vocab"); tg.setAttribute("aria-pressed", on); tg.textContent = on ? "🙈 Ẩn nghĩa" : "👁 Hiện nghĩa"; return; }
+      const term = e.target.closest(".v-term.has-ex2");
+      if (term && !e.target.closest("[data-say]")) { const box = term.closest("div,td").querySelector(".v-ex2"); if (box) { const on = box.hidden; box.hidden = !on; term.classList.toggle("open", on); } return; }
       const btn = e.target.closest("[data-say]"); if (!btn) return;
       const a = sayPlayer || (sayPlayer = new Audio());
       el.querySelectorAll(".say.on").forEach((x) => x.classList.remove("on"));
@@ -53,6 +56,51 @@ export function renderLesson(el, topic) {
   }
 }
 let sayPlayer;
+
+/* ---------- extra example for each word + whole-dialogue player ---------- */
+const exKey = (w) => String(w || "").replace(/\*/g, "").replace(/[’‘]/g, "'").trim().toLowerCase();
+let ex2Promise;
+const loadEx2 = () => (ex2Promise ||= fetch("topics/examples2.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+// a dialogue line's clip is named from its text: audio/v/<first 10 of sha1("line:" + text)>.mp3
+const lineClip = async (t) => { const h = await crypto.subtle.digest("SHA-1", new TextEncoder().encode("line:" + t)); return "audio/v/" + [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 10) + ".mp3"; };
+
+async function enhanceLesson(el, topic) {
+  // 1) tap a word → one more natural example, with 🔊
+  const ex2 = await loadEx2();
+  el.querySelectorAll(".v-term[data-ex2]").forEach((t) => {
+    const hit = ex2[t.dataset.ex2]; if (!hit) return;
+    t.classList.add("has-ex2"); t.title = "Tap for another example";
+    const box = document.createElement("div"); box.className = "v-ex2"; box.hidden = true;
+    box.innerHTML = `<button type="button" class="say" data-say="${esc(hit[1])}" aria-label="Listen">🔊</button><span>${md(hit[0])}</span>`;
+    const host = t.closest("div,td"); host.appendChild(box);
+  });
+  signSay(el);
+  // 2) ▶ play the whole dialogue, line by line, highlighting each line
+  if (!crypto?.subtle) return;
+  for (const box of el.querySelectorAll(".dialogue[data-dlg]")) {
+    const b = topic.lesson[+box.dataset.dlg]; if (!b?.lines?.length) continue;
+    const paths = await Promise.all(b.lines.map(([, t]) => lineClip(t)));
+    const urls = await mediaUrls(paths);
+    const ps = [...box.querySelectorAll("p[data-li]")];
+    ps.forEach((p, i) => { p.dataset.src = urls[paths[i]]; p.classList.add("dlg-line"); p.title = "Tap to hear this line"; });
+    const btn = box.parentElement.querySelector(".dlg-play"); btn.hidden = false;
+    let i = -1, stop = true;
+    const a = new Audio();
+    const clear = () => ps.forEach((p) => p.classList.remove("speaking"));
+    const end = () => { stop = true; i = -1; clear(); btn.textContent = "▶ Play the whole dialogue"; btn.classList.remove("on"); };
+    const playAt = (n, one) => {
+      clear(); if (n >= ps.length) return end();
+      i = n; const p = ps[n]; p.classList.add("speaking");
+      if (!one) { const r = p.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 40) p.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      a.src = p.dataset.src; a.play().catch(() => (one ? end() : playAt(n + 1)));
+      a.onended = () => (stop ? (clear(), (i = -1)) : setTimeout(() => !stop && playAt(i + 1), 250));
+      a.onerror = () => (stop ? end() : playAt(n + 1));
+    };
+    btn.onclick = () => { if (!stop) { a.pause(); return end(); } stop = false; btn.textContent = "⏸ Stop"; btn.classList.add("on"); playAt(0); };
+    box.addEventListener("click", (e) => { const p = e.target.closest("p.dlg-line"); if (!p || window.getSelection()?.toString()) return; const n = ps.indexOf(p); if (!stop) return playAt(n); a.pause(); playAt(n, true); });
+    window.addEventListener("hashchange", () => { a.pause(); end(); }, { once: true });
+  }
+}
 
 /* ---------------- Homework ---------------- */
 // opts: { answers, locked, showScript, onSubmit(answers, score, max) }

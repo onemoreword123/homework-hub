@@ -4,3 +4,4 @@ docs/audio/
 docs/topics/*.json
 !docs/topics/index.json
 !docs/topics/words.json
+!docs/topics/examples2.json

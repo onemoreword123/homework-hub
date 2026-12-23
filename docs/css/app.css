@@ -523,3 +523,16 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 .back-btn:active{transform:translateY(1px) scale(.98)}
 .back-btn:focus-visible{outline:3px solid #A9CDB9;outline-offset:2px}
 .gap-why{display:block;margin:2px 0 12px;padding:8px 12px;border-radius:10px;background:#FFF7DB;font-size:15px;line-height:1.5;color:var(--ink)}
+
+/* whole-dialogue player + extra example */
+.dlg-play{display:inline-flex;align-items:center;gap:6px;margin:2px 0 12px;padding:9px 18px;border-radius:999px;border:2px solid #E98FAE;background:#FDE6EE;color:#8C2550;font-weight:800;cursor:pointer;font-size:15px}
+.dlg-play:hover{background:#F7C6D6}.dlg-play.on{background:#8C2550;color:#fff;border-color:#8C2550}
+.dialogue p.dlg-line{cursor:pointer;border-radius:10px;padding:4px 8px;margin-left:-8px;margin-right:-8px;transition:background .25s}
+.dialogue p.dlg-line:hover{background:rgba(233,143,174,.12)}
+.dialogue p.speaking{background:#FFF1B8!important;box-shadow:inset 4px 0 0 #E8A93B}
+.v-term.has-ex2{cursor:pointer;border-bottom:2px dotted #E98FAE}
+.v-term.has-ex2:hover,.v-term.open{background:#FDE6EE;border-radius:4px}
+.v-ex2{margin:6px 0 4px 34px;padding:8px 12px;border-radius:10px;background:#FFF6F9;border-left:3px solid #E98FAE;font-size:14.5px;line-height:1.5}
+.v-ex2[hidden],.dlg-play[hidden]{display:none}
+.v-ex2 .say{margin-right:6px}
+td .v-ex2{margin-left:0}
