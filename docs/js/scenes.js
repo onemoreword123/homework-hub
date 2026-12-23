@@ -48,21 +48,47 @@ export function sceneFor(id = "") {
   return `<div class="tile" style="background:${tile}"><svg class="scene" viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="${ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${draw()}</g></svg></div>`;
 }
 
-// Welcome banner art: snowy hills with six-armed snowflakes falling (Dec–6 Jan); calm sunny hills otherwise.
+// Welcome banner art. Dec–6 Jan: frozen lake at dusk (lilac sky, moon, a girl skating round the lake, small falling snow).
+// Otherwise: calm sunny hills.
 export function heroArt(date = new Date()) {
   const snowy = date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 6);
-  const flake = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">${[0, 60, 120].map((a) => `<g transform="rotate(${a})"><path d="M0-10V10M0-6l-3-3M0-6l3-3M0 6l-3 3M0 6l3 3"/></g>`).join("")}</g></svg>`;
-  const flakes = snowy ? Array.from({ length: 22 }, (_, i) => {
-    const left = (i * 61) % 100, size = 9 + ((i * 7) % 4) * 3, dur = 7 + ((i * 5) % 6), delay = -((i * 13) % 10);
-    return `<span class="hf" style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s"><i style="animation-delay:${delay / 2}s">${flake}</i></span>`;
-  }).join("") : "";
-  const sky = snowy ? "#D8E9EC" : "#E3F1E4";
-  return `<div class="hero-art hero-scene" style="background:${sky}">
+  if (!snowy) return `<div class="hero-art hero-scene" style="background:#E3F1E4">
     <svg class="hero-hills" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      ${snowy ? "" : `<circle cx="300" cy="60" r="26" fill="#F5D88A"/>`}
-      <path d="M0 150q90-40 190-10t210-20V200H0z" fill="${snowy ? "#F7FBFA" : "#CFE5D3"}"/>
-      <path d="M0 175q120-30 230-5t170-10V200H0z" fill="${snowy ? "#FFFFFF" : "#B9D7A8"}"/>
-      <g fill="${snowy ? "#9CC3AE" : "#7FAF8E"}"><path d="M300 150l14-34 14 34z"/><path d="M322 156l11-26 11 26z"/><path d="M96 158l12-28 12 28z"/></g>
-      ${snowy ? `<g fill="#FFFFFF"><path d="M305 138l9-22 9 22z" opacity=".85"/><path d="M326 146l7-16 7 16z" opacity=".85"/></g>` : ""}
+      <circle cx="300" cy="60" r="26" fill="#F5D88A"/>
+      <path d="M0 150q90-40 190-10t210-20V200H0z" fill="#CFE5D3"/>
+      <path d="M0 175q120-30 230-5t170-10V200H0z" fill="#B9D7A8"/>
+      <g fill="#7FAF8E"><path d="M300 150l14-34 14 34z"/><path d="M322 156l11-26 11 26z"/><path d="M96 158l12-28 12 28z"/></g>
+    </svg></div>`;
+  const flake = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none">${[0, 60, 120].map((a) => `<g transform="rotate(${a})"><path d="M0-10V10M0-6l-3-3M0-6l3-3M0 6l-3 3M0 6l3 3"/></g>`).join("")}</g></svg>`;
+  const flakes = Array.from({ length: 36 }, (_, i) => {
+    const left = (i * 61) % 100, size = 4 + ((i * 7) % 4) * 1.5, dur = 8 + ((i * 5) % 7), delay = -((i * 13) % 12);
+    return `<span class="hf" style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s"><i style="animation-delay:${delay / 2}s">${flake}</i></span>`;
+  }).join("");
+  const pines = [0, 1, 2, 3, 4, 5, 6].map((i) => `<path d="M${i * 16} ${140 - ((i * 7) % 3) * 6}l8-${26 + ((i * 5) % 3) * 6} 8 ${26 + ((i * 5) % 3) * 6}z"/>`).join("")
+    + [0, 1, 2, 3].map((i) => `<path d="M${340 + i * 16} ${140 - ((i * 5) % 3) * 6}l8-${28 + ((i * 3) % 3) * 5} 8 ${28 + ((i * 3) % 3) * 5}z"/>`).join("");
+  // the skater glides round an oval on the ice; she turns to face the way she's going and looks smaller at the back
+  const loop = "M250 166a62 9 0 1 0 0.1 0";
+  return `<div class="hero-art hero-scene" style="background:#E9DDEB">
+    <svg class="hero-hills" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="hhSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9C3E6"/><stop offset=".55" stop-color="#F2D3DC"/><stop offset="1" stop-color="#FCE8DA"/></linearGradient>
+      <linearGradient id="hhLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3DDF2"/><stop offset="1" stop-color="#F6EEF3"/></linearGradient></defs>
+      <rect width="400" height="220" fill="url(#hhSky)"/>
+      <circle cx="300" cy="58" r="20" fill="#FFF7E6"/><circle cx="300" cy="58" r="30" fill="#FFF7E6" opacity=".25"><animate attributeName="r" values="28;34;28" dur="5s" repeatCount="indefinite"/></circle>
+      <path d="M90 140L160 80l30 26 40-40 60 50 40-22 40 46z" fill="#A9A3CF"/><path d="M160 80l-12 10 8 1 4-3 6 4 6-2zM230 66l-14 13 8 0 6-5 7 5 6-1z" fill="#fff"/>
+      <path d="M0 140h400v44H0z" fill="url(#hhLake)"/>
+      <path d="M90 140L160 176l30-22 40 34 60-42 40 18 40-24z" fill="#B7B0D8" opacity=".35"/>
+      <path d="M150 152h60M240 160h80M60 166h50M180 172h70" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+      <g fill="#6E7FA8">${pines}</g>
+      <ellipse cx="250" cy="166" rx="62" ry="9" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>
+      <g><animateMotion dur="14s" repeatCount="indefinite" path="${loop}" calcMode="linear"/>
+        <g><animateTransform attributeName="transform" type="scale" values="1 1;.78 .78;1 1" keyTimes="0;.5;1" dur="14s" repeatCount="indefinite" additive="sum"/>
+        <g><animateTransform attributeName="transform" type="scale" values="1 1;-1 1" keyTimes="0;.5" calcMode="discrete" dur="14s" repeatCount="indefinite"/>
+          <g transform="translate(0 -12)">
+            <path d="M-3 0l-4 10M3 0l5 9" stroke="#5B4A6E" stroke-width="2.4" stroke-linecap="round"/><path d="M-10 11h7M4 10h7" stroke="#8E8AA8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M0-18L-9 2h18z" fill="#E2687D"/><path d="M-3-14l-10 6M3-14l10-4" stroke="#E2687D" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cy="-22" r="5" fill="#FFE1C6"/><path d="M-5-23q5-8 10 0z" fill="#5F8FD6"/><path d="M-4-17h8" stroke="#F0B84C" stroke-width="3" stroke-linecap="round"/>
+          </g></g></g></g>
+      <path d="M0 182q120-18 230-4t170-6v48H0z" fill="#FFFFFF"/>
+      <g transform="translate(120 172) scale(.8)"><circle r="13" fill="#fff"/><circle cy="-19" r="9" fill="#fff"/><path d="M-9-12q9 4 18 0v4q-9 4-18 0z" fill="#5F8FD6"/><circle cx="-3" cy="-21" r="1.2" fill="#38443F"/><circle cx="3" cy="-21" r="1.2" fill="#38443F"/><path d="M0-18l7 1-7 2z" fill="#F0924C"/></g>
     </svg>${flakes}</div>`;
 }

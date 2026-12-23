@@ -536,3 +536,4 @@ table.t.gen td.struct b,table.t.gen td.struct strong{color:#a40000}
 .v-ex2[hidden],.dlg-play[hidden]{display:none}
 .v-ex2 .say{margin-right:6px}
 td .v-ex2{margin-left:0}
+.hero-text h2.festive{font-size:40px}.hero-text h2.festive i{color:#B5475E;font-style:italic;font-size:.62em;margin-top:6px}@media (max-width:640px){.hero-text h2.festive{font-size:31px}}
