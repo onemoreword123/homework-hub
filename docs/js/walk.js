@@ -41,7 +41,7 @@ const OB = {
   pumpkin: `<svg viewBox="0 0 64 52"><ellipse cx="32" cy="32" rx="26" ry="18" fill="#F08A3C" stroke="#C9661F" stroke-width="2"/><path d="M32 14v36M20 16q-6 16 0 34M44 16q6 16 0 34" stroke="#C9661F" stroke-width="2" fill="none"/><path d="M32 14q0-8 6-10" stroke="#5E8A3A" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
   banhchung: `<svg viewBox="0 0 56 56"><rect x="6" y="10" width="44" height="44" rx="4" fill="#3F8F55"/><rect x="11" y="15" width="34" height="34" rx="3" fill="#5DAA6A"/><path d="M20 10v44M36 10v44M6 26h44M6 40h44" stroke="#E9DDB0" stroke-width="3"/></svg>`,
 };
-const TR = {
+export const TR = {
   cookie: `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#E9B46A" stroke="#B9813F" stroke-width="2"/><circle cx="11" cy="12" r="1.8" fill="#6E4A2F"/><circle cx="18" cy="17" r="1.8" fill="#6E4A2F"/></svg>`,
   strawberry: `<svg viewBox="0 0 30 30"><path d="M15 27q-11-8-9-16q4-4 9-2q5-2 9 2q2 8-9 16z" fill="#E5484D"/><path d="M9 8q6-6 12 0q-6-2-12 0z" fill="#4FA36A"/></svg>`,
   icecream: `<svg viewBox="0 0 30 30"><path d="M9 14l6 14 6-14z" fill="#E9B46A"/><circle cx="15" cy="11" r="7" fill="#F6A5BE"/></svg>`,
@@ -127,7 +127,7 @@ const CSS = `#pg .wk2 .themes{display:flex;gap:6px;flex-wrap:wrap;margin:0}#pg .
 `;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const isL = (c) => /[a-z]/i.test(c);
-const ICON = { winter: "❄️", spring: "🌸", summer: "☀️", autumn: "🍂", tet: "🧧" };
+export const ICON = { winter: "❄️", spring: "🌸", summer: "☀️", autumn: "🍂", tet: "🧧" };
 
 /**
  * opts: { items, goal, secs, title, pet (PETS entry), petSvg(pet, outfit), outfit, petName, play(item, rate), isBag(text),
