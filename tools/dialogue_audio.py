@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pronounce import speak
 
 FEMALE = {"Linh", "Emma", "Anna", "Sophie", "Hannah", "Hà", "Lucy", "Mia", "Chloe", "Ella", "Mai", "Laura", "Emily", "Vy",
-          "Hoa", "Lan", "Rachel", "Ji-woo", "Ngọc", "Sarah", "Claire", "Phương", "Jess", "Thu", "Trang", "Huong", "Hương"}
+          "Hoa", "Lan", "Rachel", "Ji-woo", "Ngọc", "Sarah", "Claire", "Phương", "Jess", "Thu", "Trang", "Huong", "Hương", "Lily", "Linda", "Chloe", "Mia", "Sophia", "Olivia", "Grace", "Amy", "Kate", "Jenny", "Lisa", "Anna", "Julia", "Nhi", "Hạnh", "Hanh", "Mây", "My", "Ngân", "Linh"}
 VF, VM = ["bf_lily", "bf_emma", "bf_isabella"], ["bm_lewis", "bm_george", "bm_daniel"]
 
 
