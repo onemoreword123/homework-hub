@@ -1,6 +1,6 @@
 // Level 4 · Reactions as "Smooth talker": a neighbour says a line, three little doors on a seasonal hill carry three replies.
 // The right door opens and the pet hops through; ◀ Back looks at earlier rooms; after GOAL rooms the pet walks home, full, and sleeps.
-import { THEMES, TR, ICON } from "./walk.js?v=202612242208";
+import { THEMES, TR, ICON } from "./walk.js?v=202612242209";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -33,7 +33,7 @@ const CSS = `#pg .dr2 .themes{display:flex;gap:6px;flex-wrap:wrap;margin:0}#pg .
 #pg .dr2 #npc{flex:none;width:72px}#pg .dr2 #npc svg{width:100%;display:block}#pg .dr2 #npc .nb{transform-origin:50% 100%;animation:dr-nb 3s ease-in-out infinite}@keyframes dr-nb{50%{transform:translateY(-2px)}}
 #pg .dr2 #npc .mouth{transform-box:fill-box;transform-origin:center}#pg .dr2 #npc.talk .mouth{animation:dr-mo .22s ease-in-out infinite alternate}@keyframes dr-mo{to{transform:scaleY(1.9)}}
 #pg .dr2 .bubble2{position:relative;background:#fff;border-radius:18px;padding:9px 13px;box-shadow:0 8px 20px -12px rgba(0,0,0,.35);margin-top:6px}#pg .dr2 .bubble2:before{content:"";position:absolute;left:-9px;top:18px;border:9px solid transparent;border-left:0;border-right-color:#fff}
-#pg .dr2 #sit{display:block;font-size:12.5px;font-weight:700;color:#8A7F6C;margin-bottom:2px}#pg .dr2 #said{font-weight:800;font-size:16px;line-height:1.35;color:#1F2D25}#pg .dr2 #said.hide{filter:blur(6px);user-select:none}
+#pg .dr2 #sit{display:block;font-size:14.5px;font-weight:700;line-height:1.35;color:#6B4A00;background:#FFF3D1;border-radius:10px;padding:5px 10px 5px 9px;border-left:4px solid #EDBE4F;margin:0 0 7px}#pg .dr2 #sit:before{content:"Situation";display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B07A00;margin-bottom:1px}#pg .dr2 #said{font-weight:800;font-size:16px;line-height:1.35;color:#1F2D25}#pg .dr2 #said.hide{filter:blur(6px);user-select:none}
 #pg .dr2 #reveal{display:inline-block;margin-top:4px;min-height:auto;padding:0;background:none;border:0;color:#3C83C4;font-size:12.5px;font-weight:800;box-shadow:none;transform:none}
 #pg .dr2 #doors{position:absolute;left:0;right:0;bottom:7%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));z-index:2;pointer-events:none;transition:opacity .4s,transform .4s}
 #pg .dr2 .door{position:relative;justify-self:center;width:96px;min-height:auto;padding:0;background:none;border:0;border-radius:0;pointer-events:auto;cursor:pointer;box-shadow:none!important;transition:transform .15s}#pg .dr2 .door:disabled{opacity:1}#pg .dr2 .door:hover:not(:disabled){transform:translateY(-3px)}
@@ -57,7 +57,7 @@ const CSS = `#pg .dr2 .themes{display:flex;gap:6px;flex-wrap:wrap;margin:0}#pg .
 #pg .dr2 #doneBox{position:absolute;left:0;right:0;bottom:0;top:326px;z-index:9;display:grid;place-items:center;background:rgba(255,255,255,.88);animation:dr-in .3s}
 #pg .dr2 .fc{background:#fff;border-radius:24px;padding:18px 22px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;border:3px solid #F7C6D6;max-width:92%;box-shadow:0 14px 30px -18px rgba(0,0,0,.4)}#pg .dr2 .fc h3{font:800 24px Fraunces,serif;color:#8C2550;margin:0}#pg .dr2 .fc p{margin:0}
 #pg .dr2 #doneList{display:flex;flex-direction:column;gap:6px}#pg .dr2 #doneList button{min-height:38px;font-size:13.5px}
-@media(max-width:600px){#pg .dr2 .tn{display:none}#pg .dr2 .themes button{min-width:38px;padding:6px 7px}#pg .dr2 .back2{padding:6px 10px}#pg .dr2 #scene{height:236px}#pg .dr2 #doneBox{top:290px}#pg .dr2 .talkbox{right:10px}#pg .dr2 #npc{width:52px}#pg .dr2 #said{font-size:14px}#pg .dr2 .door{width:68px}#pg .dr2 .petw,#pg .dr2 .petw .pet{width:58px}#pg .dr2 .petw .pet{height:62px}#pg .dr2 .petw{margin-left:-29px}#pg .dr2 #home{width:90px}#pg .dr2 #opts{grid-template-columns:1fr}#pg .dr2 .opt{flex-direction:row;align-items:center;min-height:50px;font-size:14px}#pg .dr2 #treats span{width:14px;height:14px}#pg .dr2 .head h2{font-size:16px}#pg .dr2 .tb{font-size:12px}}
+@media(max-width:600px){#pg .dr2 .tn{display:none}#pg .dr2 .themes button{min-width:38px;padding:6px 7px}#pg .dr2 .back2{padding:6px 10px}#pg .dr2 #scene{height:236px}#pg .dr2 #doneBox{top:290px}#pg .dr2 .talkbox{right:10px}#pg .dr2 #npc{width:52px}#pg .dr2 #said{font-size:14px}#pg .dr2 #sit{font-size:13.5px}#pg .dr2 .door{width:68px}#pg .dr2 .petw,#pg .dr2 .petw .pet{width:58px}#pg .dr2 .petw .pet{height:62px}#pg .dr2 .petw{margin-left:-29px}#pg .dr2 #home{width:90px}#pg .dr2 #opts{grid-template-columns:1fr}#pg .dr2 .opt{flex-direction:row;align-items:center;min-height:50px;font-size:14px}#pg .dr2 #treats span{width:14px;height:14px}#pg .dr2 .head h2{font-size:16px}#pg .dr2 .tb{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#pg .dr2 *{animation:none!important;transition:none!important}}`;
 
 export function playDoors(host, opts) {
