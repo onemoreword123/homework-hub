@@ -44,15 +44,15 @@ const CSS = `#pg .wk .bar1{display:flex;align-items:center;gap:8px;flex-wrap:wra
 #pg .wk .moon{position:absolute;right:14%;top:22px;width:36px;height:36px;border-radius:50%;background:#FFF7E6;box-shadow:0 0 0 8px rgba(255,247,230,.35)}
 #pg .wk .bud{position:absolute;left:14%;bottom:24px;width:110px;z-index:3;transition:left 1.6s ease-in-out,opacity .5s}
 #pg .wk .bud .pet{width:110px;height:114px}
-#pg .wk .bud.jump{animation:b-jump .75s cubic-bezier(.3,.7,.4,1)}@keyframes b-jump{0%{transform:translateY(0)}45%{transform:translateY(-92px) rotate(-6deg)}100%{transform:translateY(0)}}
+#pg .wk .bud.jump{animation:b-jump .5s cubic-bezier(.3,.7,.4,1)}@keyframes b-jump{0%{transform:translateY(0)}45%{transform:translateY(-92px) rotate(-6deg)}100%{transform:translateY(0)}}
 #pg .wk .bud.bump{animation:b-bump .5s}@keyframes b-bump{30%{transform:translateX(16px) rotate(8deg)}60%{transform:translateX(-8px) rotate(-6deg)}}
 #pg .wk .bud.walkin{left:73%;opacity:0;transition:left 1.6s ease-in-out,opacity .4s 1.5s}
 #pg .wk .bub2{position:absolute;left:calc(14% + 96px);bottom:120px;z-index:4;background:#fff;border-radius:14px;padding:5px 11px;font-weight:800;font-size:13px;box-shadow:0 6px 14px -10px rgba(31,61,46,.5)}
 #pg .wk .bub2.pop{animation:pg-pop .3s}
 #pg .wk .obst{position:absolute;bottom:30px;left:110%;width:62px;z-index:2;transition:none}
 #pg .wk .obst svg{width:100%;display:block}
-#pg .wk .obst.in{left:44%;transition:left .9s ease-out}
-#pg .wk .obst.in.out{left:-20%;transition:left 1s ease-in}
+#pg .wk .obst.in{left:44%;transition:left .45s ease-out}
+#pg .wk .obst.in.out{left:-20%;transition:left .5s ease-in}
 #pg .wk .treat{width:26px;margin:0 auto -4px;animation:t-bob 1.6s ease-in-out infinite}@keyframes t-bob{50%{transform:translateY(-5px)}}
 #pg .wk .treat.eaten{animation:t-eat .35s forwards}@keyframes t-eat{to{transform:translate(-40px,-30px) scale(0);opacity:0}}
 #pg .wk .home{position:absolute;bottom:28px;left:110%;width:130px;z-index:1;transition:left 1.3s ease-out}
@@ -76,7 +76,7 @@ const CSS = `#pg .wk .bar1{display:flex;align-items:center;gap:8px;flex-wrap:wra
 #pg .wk .tile.cursor{border-color:#5BA8D6;box-shadow:inset 0 -4px 0 #EEF4F8,0 0 0 4px rgba(91,168,214,.22)}
 #pg .wk .tile.cursor:after{content:"";width:3px;height:22px;background:#5BA8D6;border-radius:2px;animation:t-blink 1s steps(1) infinite}@keyframes t-blink{50%{opacity:0}}
 #pg .wk .tile.hint{background:#FFF3C4;border-color:#EDCB57}
-#pg .wk .tile.ok{background:#E3F5E8;border-color:#5FB37C;color:#256B40;animation:t-flip .45s var(--d) both}
+#pg .wk .tile.ok{background:#E3F5E8;border-color:#5FB37C;color:#256B40;animation:t-flip .3s calc(var(--d) * .5) both}
 #pg .wk .tile.bad{background:#FDECE8;border-color:#D65C48;color:#A33A28;animation:t-flip .45s var(--d) both}
 @keyframes t-flip{50%{transform:rotateX(90deg)}}
 @media(max-width:560px){#pg .wk .tile{width:27px;height:36px;font-size:17px;border-radius:9px;border-width:2px}#pg .wk .tw{gap:3px}#pg .wk .gap{width:8px}#pg .wk #scene{height:200px}#pg .wk .bud,#pg .wk .bud .pet{width:90px}#pg .wk .bud .pet{height:94px}#pg .wk .bub2{left:calc(14% + 78px);bottom:100px}#pg .wk .home{width:105px}#pg .wk .bar1 h1{font-size:24px}}
@@ -145,7 +145,7 @@ const TREAT = `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#E9
 export function playWalk(host, opts) {
   if (!document.getElementById("wk-css")) { const s = document.createElement("style"); s.id = "wk-css"; s.textContent = CSS; document.head.appendChild(s); }
   const GOAL = opts.goal || 15, SECS = opts.secs || 20, pet = opts.petName || "Bud";
-  host.innerHTML = `<div class="wk"><div class="bar1"><h1>${esc(opts.title || "Listen and type")}</h1><span class="chip">🔥 <b id="streak">0</b></span><button type="button" class="albumbtn" id="album">🌍 Fun facts <b id="albumN"></b></button><button type="button" class="ghost" id="wkPause">⏸ Pause</button><button type="button" class="ghost" id="wkExit">← Levels</button></div>
+  host.innerHTML = `<div class="wk"><div class="bar1"><h1>${esc(opts.title || "Listen and type")}</h1><span class="chip">🔥 <b id="streak">0</b></span><button type="button" class="albumbtn" id="album">🌍 Fun facts <b id="albumN"></b></button><button type="button" class="ghost" id="wkFx" aria-pressed="true">🔔 Sounds</button><button type="button" class="ghost" id="wkPause">⏸ Pause</button><button type="button" class="ghost" id="wkExit">← Levels</button></div>
     <div id="steps" aria-label="Steps to home"></div>
     <div style="position:relative">${SCENE}${BOARD}
       <div id="factBox" hidden><div class="fc"><div class="fc-head" id="fcHead"></div><div class="fc-pic" id="fcPic"></div><span class="fc-tag" id="fcTag"></span><p class="fc-en" id="fcEn"></p><p class="fc-vi" id="fcVi"></p><div class="row" style="justify-content:center"><button class="soft" id="fcSay" type="button">🔊 Listen</button><button class="primary" id="fcClose" type="button">Cool! Keep going</button></div></div></div>
@@ -158,14 +158,18 @@ export function playWalk(host, opts) {
   bud.insertAdjacentHTML("beforeend", opts.petSvg);
   $("bub").textContent = "Let's walk home!";
 
-  let ac; const tone = (f1, f2, d, type = "sine", v = .2, at = 0) => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); } catch (e) {} };
-  const SFX = { key: () => tone(900 + Math.random() * 300, 1000, .04, "triangle", .06), back: () => tone(500, 400, .05, "triangle", .05), jump: () => tone(300, 900, .25, "sine", .18), land: () => tone(200, 120, .1, "triangle", .15), yum: () => [659, 784, 1047].forEach((f, i) => tone(f, f, .14, "triangle", .15, i * .07)), oops: () => tone(320, 170, .3, "sine", .22), bump: () => tone(150, 70, .25, "sine", .3), hint: () => tone(1200, 1600, .12, "sine", .1), home: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, .22, "triangle", .18, i * .12)) };
+  let fxOn = true; try { fxOn = localStorage.getItem("hh.wk.fx") !== "0"; } catch (e) {}
+  let ac; const tone = (f1, f2, d, type = "sine", v = .2, at = 0) => { if (!fxOn) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); } catch (e) {} };
+  const SFX = { key: () => tone(900 + Math.random() * 300, 1000, .03, "triangle", .018), back: () => tone(500, 400, .04, "triangle", .015), jump: () => tone(300, 900, .25, "sine", .18), land: () => tone(200, 120, .1, "triangle", .15), yum: () => [659, 784, 1047].forEach((f, i) => tone(f, f, .14, "triangle", .15, i * .07)), oops: () => tone(320, 170, .3, "sine", .22), bump: () => tone(150, 70, .25, "sine", .3), hint: () => tone(1200, 1600, .12, "sine", .1), home: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, .22, "triangle", .18, i * .12)) };
   let moodT;
   const setMood = (m, ms = 1100) => { clearTimeout(moodT); scene.classList.remove("happy", "hurt", "calm", "sleep"); scene.classList.add(m); if (ms) moodT = setTimeout(() => { scene.classList.remove(m); scene.classList.add("calm"); }, ms); };
   const say = (t) => { const b = $("bub"); b.textContent = t; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); };
 
   // fun facts
   let unlocked = (opts.facts || []).filter((i) => FACTS[i]), rights = opts.rights || 0;
+  const drawFx = () => { $("wkFx").textContent = fxOn ? "🔔 Sounds" : "🔕 Sounds off"; $("wkFx").setAttribute("aria-pressed", fxOn); $("wkFx").title = "Game sounds (the word is still read aloud)"; };
+  $("wkFx").onclick = () => { fxOn = !fxOn; try { localStorage.setItem("hh.wk.fx", fxOn ? "1" : "0"); } catch (e) {} drawFx(); };
+  drawFx();
   const drawAlbum = () => { $("albumN").textContent = `${unlocked.length} / ${FACTS.length}`; };
   const drawNextFact = () => { const n = 5 - (rights % 5); $("nextFact").textContent = unlocked.length >= FACTS.length ? "You've unlocked every fun fact!" : `${n} more right answer${n === 1 ? "" : "s"} to unlock a fun fact from around the world`; };
   let afterFact = null;
@@ -223,11 +227,11 @@ export function playWalk(host, opts) {
     opts.onRight?.(cur);
     $("msg").innerHTML = `<b>${esc(cur[0])}</b>${cur[1] ? ` · ${esc(cur[1])}` : ""}`; $("msg").className = "msg good";
     SFX.jump(); bud.classList.remove("jump"); void bud.offsetWidth; bud.classList.add("jump");
-    setTimeout(() => { $("obst").querySelector(".treat")?.classList.add("eaten"); SFX.yum(); say(["Yum!", "Nom!", "Wheee!", "Got it!"][step % 4]); }, 350);
-    setTimeout(() => { SFX.land(); setMood("happy", 900); $("obst").classList.add("out"); $("world").style.setProperty("--x", -step * 60 + "px"); }, 700);
+    setTimeout(() => { $("obst").querySelector(".treat")?.classList.add("eaten"); SFX.yum(); say(["Yum!", "Nom!", "Wheee!", "Got it!"][step % 4]); }, 200);
+    setTimeout(() => { SFX.land(); setMood("happy", 700); $("obst").classList.add("out"); $("world").style.setProperty("--x", -step * 60 + "px"); }, 420);
     const fact = rights % 5 === 0 && unlocked.length < FACTS.length;
     drawNextFact(); opts.onFact?.(unlocked.slice(), rights);
-    setTimeout(() => { if (over) return; if (fact && unlockFact()) afterFact = next; else next(); }, 1700);
+    setTimeout(() => { if (over) return; if (fact && unlockFact()) afterFact = next; else next(); }, 850);
   }
   function fail(why, state) {
     locked = true; clearInterval(tick); streak = 0; SFX.bump(); setMood("hurt", 1400); bud.classList.remove("bump"); void bud.offsetWidth; bud.classList.add("bump");
