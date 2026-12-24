@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay, mediaUrls } from "./db.js?v=202612241000";
-import { guardAudio } from "./protect.js?v=202612241000";
+import { esc, signSay, mediaUrls } from "./db.js?v=202612241109";
+import { guardAudio } from "./protect.js?v=202612241109";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
@@ -30,18 +30,32 @@ export function renderLesson(el, topic) {
       // structure / phrase columns are shown in red, like the grammar tables in the Word files
       const structCols = new Set(b.head.map((h, i) => (/^(useful expressions?|structures?|phrases?|you say!?)$/i.test(String(h).trim()) ? i : -1)).filter((i) => i >= 0));
       const cell = (t, au) => (au ? `<button type="button" class="say" data-say="${esc(au)}" aria-label="Listen">🔊</button>` : "") + md(t).replace(/\n/g, "<br>").replace(/(^|[\s(>])(\/[^\/\s<][^\/<]*\/)/g, '$1<span class="ipa">$2</span>');
-      return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}${b.title ? `<h2>${md(b.title)}</h2>` : ""}<div class="grid-wrap"><table class="t gen"><tr>${b.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${b.rows.map((r, ri) => `<tr>${r.map((c, ci) => `<td${structCols.has(ci) ? ' class="struct"' : ""}>${cell(c, b.say?.[ri]?.[ci])}</td>`).join("")}</tr>`).join("")}</table></div>${linkRow}</section>`;
+      return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}${b.title ? `<h2>${md(b.title)}</h2>` : ""}${b.note ? `<p class="muted small">${md(b.note)}</p>` : ""}<div class="grid-wrap"><table class="t gen"><tr>${b.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${b.rows.map((r, ri) => `<tr>${r.map((c, ci) => `<td${structCols.has(ci) ? ' class="struct"' : ""}>${cell(c, b.say?.[ri]?.[ci])}</td>`).join("")}</tr>`).join("")}</table></div>${linkRow}</section>`;
     }
     if (b.type === "grammar2") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}${b.title ? `<h2>${md(b.title)}</h2>` : ""}<div class="grid-wrap"><table class="g2"><tr><th>Mục đích</th><th>Structure</th><th>Example</th></tr>${b.groups.map((g) => g.items.map((it, i) => `<tr>${i === 0 ? `<td class="purpose" rowspan="${g.items.length}" style="background:${esc(g.color || "#eef")}">${md(g.purpose)}</td>` : ""}<td class="struct">${md(it[0])}</td><td class="ex">${md(it[1] || "")}</td></tr>`).join("")).join("")}</table></div></section>`;
     if (b.type === "dialogue") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}<h2 class="dlg-title">${md(b.title)}</h2><p class="context">${md(b.context)}</p><button type="button" class="dlg-play" hidden>▶ Play the whole dialogue</button><div class="dialogue" data-dlg="${bi}">${b.lines.map(([w, t], li) => `<p data-li="${li}">${w ? `<b class="who">${esc(w)}:</b>` : ""}${md(t)}</p>`).join("")}</div>${b.vocab?.length ? `<div class="vocab-head"><h3>Từ vựng cần nhớ</h3>${b.vocab.some((v) => v[6] || v[5]) ? `<button type="button" class="ghost sm vtoggle" aria-pressed="false">👁 Hiện nghĩa</button>` : ""}</div><div class="vocab-list">${b.vocab.map(([w, ipa, pos, m, au, ex, vi]) => `<div>${au ? `<button type="button" class="say" data-say="${esc(au)}" aria-label="Listen">🔊</button>` : ""}<span class="v-term" data-ex2="${esc(exKey(w))}">${w.includes("**") ? md(w) : `<b>${esc(w)}</b>`}</span> <span class="ipa">${esc(ipa)}</span> <span class="pos">(${esc(pos)})</span>${m ? `: ${md(m)}` : ""}${vi || ex ? `<div class="v-more">${vi ? `<span class="v-vi">${esc(vi)}</span>` : ""}${ex ? `<span class="v-ex">${md(ex)}</span>` : ""}</div>` : ""}</div>`).join("")}</div>` : ""}${b.image ? `<a href="${esc(b.image)}" target="_blank" rel="noopener"><img class="lesson-fig" src="${esc(b.image)}" alt="" loading="lazy"></a>` : ""}</section>`;
+    // 🌏 fun facts: tap a line to see it in Vietnamese
+    if (b.type === "facts") return `<section class="card facts">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}<h2>${md(b.title)}</h2><ul class="fact-list">${b.items.map(([en, vi]) => `<li class="fact" tabindex="0" role="button" aria-expanded="false"><span class="fact-en">${md(en)}</span>${vi ? `<span class="fact-vi">${esc(vi)}</span>` : ""}</li>`).join("")}</ul><p class="small muted fact-tip">👆 Chạm vào một dòng để xem nghĩa tiếng Việt.</p></section>`;
+    // 🎯 quick vote: agree / disagree on each statement (remembered on this device)
+    if (b.type === "vote") return `<section class="card vote" data-vote="${esc(topic.id + ":" + bi)}"><h2>${md(b.title)}</h2>${b.note ? `<p class="muted small">${md(b.note)}</p>` : ""}${b.items.map((q, i) => `<div class="vote-item" data-i="${i}"><p class="vote-q"><b>${i + 1}.</b> ${md(q)}</p><div class="vote-btns"><button type="button" class="vote-b agree" data-c="agree">👍 Agree</button><button type="button" class="vote-b disagree" data-c="disagree">👎 Disagree</button></div></div>`).join("")}</section>`;
     return "";
   }).join("");
+  el.querySelectorAll(".vote[data-vote]").forEach((v) => { let saved = {}; try { saved = JSON.parse(localStorage.getItem("vote:" + v.dataset.vote) || "{}"); } catch (e) {} v.querySelectorAll(".vote-item").forEach((it) => { const c = saved[it.dataset.i]; if (c) it.querySelector(`.vote-b[data-c="${c}"]`)?.classList.add("on"); }); });
   signSay(el);
   enhanceLesson(el, topic);
   // 🔊 pronunciation: one shared player, clips load only when tapped
   if (!el.dataset.sayBound) {
     el.dataset.sayBound = "1";
     el.addEventListener("click", (e) => {
+      const fact = e.target.closest(".fact");
+      if (fact) { const on = fact.classList.toggle("open"); fact.setAttribute("aria-expanded", on); return; }
+      const vb = e.target.closest(".vote-b");
+      if (vb) {
+        const it = vb.closest(".vote-item"), box = vb.closest(".vote"), was = vb.classList.contains("on");
+        it.querySelectorAll(".vote-b").forEach((x) => x.classList.remove("on")); if (!was) vb.classList.add("on");
+        try { const k = "vote:" + box.dataset.vote, saved = JSON.parse(localStorage.getItem(k) || "{}"); if (was) delete saved[it.dataset.i]; else saved[it.dataset.i] = vb.dataset.c; localStorage.setItem(k, JSON.stringify(saved)); } catch (e) {}
+        return;
+      }
       const tg = e.target.closest(".vtoggle");
       if (tg) { const card = tg.closest("section"); const on = card.classList.toggle("show-vocab"); tg.setAttribute("aria-pressed", on); tg.textContent = on ? "🙈 Ẩn nghĩa" : "👁 Hiện nghĩa"; return; }
       const term = e.target.closest(".v-term.has-ex2");
