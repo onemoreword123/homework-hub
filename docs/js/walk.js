@@ -211,7 +211,7 @@ export function playWalk(host, opts) {
     if (over) return; if (step >= GOAL) return goHome();
     if (!queue.length) queue = items.slice().sort(() => Math.random() - .5);
     if (!queue.length) return;
-    cur = queue.shift(); typed = []; tries = 0; locked = false; left = SECS;
+    cur = queue.shift(); opts.onShow?.(cur); typed = []; tries = 0; locked = false; left = SECS;
     $("vi").textContent = cur[1] || ""; $("nextBtn").hidden = true;
     $("msg").innerHTML = opts.isBag?.(cur[0]) ? `<span class="fromBag">🎒 From your mistake bag</span>` : ""; $("msg").className = "msg";
     newObstacle(); drawTiles(); drawTime(); setTimeout(() => opts.play(cur), 250); focusCap(); startTimer();

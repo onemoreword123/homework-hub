@@ -1,6 +1,6 @@
 // Level 4 · Reactions as "Smooth talker": a neighbour says a line, three little doors on a seasonal hill carry three replies.
 // The right door opens and the pet hops through; ◀ Back looks at earlier rooms; after GOAL rooms the pet walks home, full, and sleeps.
-import { THEMES, TR, ICON } from "./walk.js?v=202612242049";
+import { THEMES, TR, ICON } from "./walk.js?v=202612242202";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -115,7 +115,7 @@ export function playDoors(host, opts) {
   }
   function show() {
     if (!queue.length) { $("said").textContent = "No reactions yet for these lessons."; return; }
-    cur = queue[qi++ % queue.length]; locked = false; tries = []; view = -1;
+    cur = queue[qi++ % queue.length]; opts.onShow?.(cur.it); locked = false; tries = []; view = -1;
     $("said").classList.add("hide"); $("reveal").hidden = false; $("msg").textContent = ""; $("msg").className = "msg";
     const p = $("petw"); p.className = "petw calm"; p.style.left = "";
     paint(null); drawTop();
