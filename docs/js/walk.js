@@ -70,8 +70,8 @@ const CSS = `#pg .wk2 .themes{display:flex;gap:6px;flex-wrap:wrap;margin:0}#pg .
 #pg .wk2 #progN{font-size:13px;font-weight:800;color:#6B7A71;min-width:44px}
 #pg .wk2 #scene{position:relative;height:170px;overflow:hidden;transition:background .4s}
 #pg .wk2 #hills{position:absolute;left:0;bottom:0;width:100%;height:100%}
-#pg .wk2 .swing{animation:sw 3s ease-in-out infinite}@keyframes sw{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-#pg .wk2 .fall i{position:absolute;top:-10px;animation:fl linear infinite}@keyframes fl{to{transform:translate(30px,200px) rotate(200deg)}}
+#pg .wk2 .swing{animation:wk-sw 3s ease-in-out infinite}@keyframes wk-sw{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+#pg .wk2 .fall i{position:absolute;top:-10px;animation:wk-fl linear infinite}@keyframes wk-fl{to{transform:translate(30px,200px) rotate(200deg)}}
 #pg .wk2 .fall.snow i{width:5px;height:5px;border-radius:50%;background:#fff}
 #pg .wk2 .fall.petal i{width:7px;height:5px;border-radius:5px 0 5px 0;background:#F7A6BD}
 #pg .wk2 .fall.leaf i{width:9px;height:6px;border-radius:0 8px 0 8px;background:#E8853C}
@@ -87,7 +87,7 @@ const CSS = `#pg .wk2 .themes{display:flex;gap:6px;flex-wrap:wrap;margin:0}#pg .
 #pg .wk2 .tile{width:38px;height:46px;border-radius:10px;background:#F7F8F6;border:2px solid #E1E6E0;display:grid;place-items:center;font:800 22px Mulish,sans-serif;color:#1F3D2E}
 #pg .wk2 .tile.p{width:12px;border:0;background:none;color:#9AA59C}
 #pg .wk2 .tile.f{background:#fff;border-color:#B9D7C2}
-#pg .wk2 .tile.cur{background:#fff;border-color:#5FB37C}#pg .wk2 .tile.cur:after{content:"";width:2px;height:22px;background:#5FB37C;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+#pg .wk2 .tile.cur{background:#fff;border-color:#5FB37C}#pg .wk2 .tile.cur:after{content:"";width:2px;height:22px;background:#5FB37C;animation:wk-bl 1s steps(1) infinite}@keyframes wk-bl{50%{opacity:0}}
 #pg .wk2 .tile.ok{background:#E6F5EA;border-color:#5FB37C;color:#256B40}#pg .wk2 .tile.bad{background:#FDEDE9;border-color:#D65C48;color:#A33A28}
 @media(max-width:520px){#pg .wk2 #scene{height:118px}#pg .wk2 #bud,#pg .wk2 #bud .pet{width:66px}#pg .wk2 #bud .pet{height:70px}#pg .wk2 .obst{width:38px}#pg .wk2 #home{width:58px}#pg .wk2 .head{padding:8px 10px;gap:6px}#pg .wk2 .head h2{font-size:15px;white-space:nowrap}#pg .wk2 .pbar{flex:1 1 auto}#pg .wk2 .ic{width:32px;min-height:32px;font-size:14px}#pg .wk2 .board{padding:10px 10px 12px;gap:8px}#pg .wk2 .tb{min-height:42px;font-size:12px}#pg .wk2 .tile{width:27px;height:36px;font-size:17px;border-radius:8px}#pg .wk2 .tw{gap:3px}#pg .wk2 .gap{width:8px}#pg .wk2 .pbar{flex-basis:70px}}
 #pg .wk2 #cap{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;font-size:16px;border:0}
