@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay, mediaUrls } from "./db.js?v=202612241109";
-import { guardAudio } from "./protect.js?v=202612241109";
+import { esc, signSay, mediaUrls } from "./db.js?v=202612241130";
+import { guardAudio } from "./protect.js?v=202612241130";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
@@ -16,6 +16,15 @@ const BLANK = /\{([^}]+)\}/g;
 // **bold**, *italic* inside lesson text
 export const md = (t) => esc(t).replace(/\*\*\*(.+?)\*\*\*/g, "<b><i>$1</i></b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>");
 
+// a fun-fact line: drop flag emoji (Windows shows them as letters), use a cute icon instead, and bold the "Country:" part
+const factSplit = (en, icon) => {
+  let t = String(en).replace(/^(?:[\u{1F1E6}-\u{1F1FF}]{2}|\u{1F3F4}[\u{E0060}-\u{E007F}]+)\s*(?:&\s*(?:[\u{1F1E6}-\u{1F1FF}]{2})\s*)?/u, (f) => f.includes("&") ? "& " : "").trim();
+  const lead = t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);
+  if (lead) { icon = icon || lead[1]; t = t.slice(lead[0].length); }
+  t = t.replace(/\s*&\s*(?:[\u{1F1E6}-\u{1F1FF}]{2})\s*/gu, " & ");
+  const c = t.match(/^([^:]{2,40}):\s+/);
+  return { icon: icon || "✨", tag: c ? c[1] + ":" : "", text: c ? t.slice(c[0].length) : t };
+};
 export function renderLesson(el, topic) {
   if (!topic.lesson?.length) { el.innerHTML = `<div class="card"><p class="muted">No lesson notes for this topic.</p></div>`; return; }
   el.innerHTML = topic.lesson.map((b, bi) => {
@@ -35,7 +44,7 @@ export function renderLesson(el, topic) {
     if (b.type === "grammar2") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}${b.title ? `<h2>${md(b.title)}</h2>` : ""}<div class="grid-wrap"><table class="g2"><tr><th>Mục đích</th><th>Structure</th><th>Example</th></tr>${b.groups.map((g) => g.items.map((it, i) => `<tr>${i === 0 ? `<td class="purpose" rowspan="${g.items.length}" style="background:${esc(g.color || "#eef")}">${md(g.purpose)}</td>` : ""}<td class="struct">${md(it[0])}</td><td class="ex">${md(it[1] || "")}</td></tr>`).join("")).join("")}</table></div></section>`;
     if (b.type === "dialogue") return `<section class="card">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}<h2 class="dlg-title">${md(b.title)}</h2><p class="context">${md(b.context)}</p><button type="button" class="dlg-play" hidden>▶ Play the whole dialogue</button><div class="dialogue" data-dlg="${bi}">${b.lines.map(([w, t], li) => `<p data-li="${li}">${w ? `<b class="who">${esc(w)}:</b>` : ""}${md(t)}</p>`).join("")}</div>${b.vocab?.length ? `<div class="vocab-head"><h3>Từ vựng cần nhớ</h3>${b.vocab.some((v) => v[6] || v[5]) ? `<button type="button" class="ghost sm vtoggle" aria-pressed="false">👁 Hiện nghĩa</button>` : ""}</div><div class="vocab-list">${b.vocab.map(([w, ipa, pos, m, au, ex, vi]) => `<div>${au ? `<button type="button" class="say" data-say="${esc(au)}" aria-label="Listen">🔊</button>` : ""}<span class="v-term" data-ex2="${esc(exKey(w))}">${w.includes("**") ? md(w) : `<b>${esc(w)}</b>`}</span> <span class="ipa">${esc(ipa)}</span> <span class="pos">(${esc(pos)})</span>${m ? `: ${md(m)}` : ""}${vi || ex ? `<div class="v-more">${vi ? `<span class="v-vi">${esc(vi)}</span>` : ""}${ex ? `<span class="v-ex">${md(ex)}</span>` : ""}</div>` : ""}</div>`).join("")}</div>` : ""}${b.image ? `<a href="${esc(b.image)}" target="_blank" rel="noopener"><img class="lesson-fig" src="${esc(b.image)}" alt="" loading="lazy"></a>` : ""}</section>`;
     // 🌏 fun facts: tap a line to see it in Vietnamese
-    if (b.type === "facts") return `<section class="card facts">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}<h2>${md(b.title)}</h2><ul class="fact-list">${b.items.map(([en, vi]) => `<li class="fact" tabindex="0" role="button" aria-expanded="false"><span class="fact-en">${md(en)}</span>${vi ? `<span class="fact-vi">${esc(vi)}</span>` : ""}</li>`).join("")}</ul><p class="small muted fact-tip">👆 Chạm vào một dòng để xem nghĩa tiếng Việt.</p></section>`;
+    if (b.type === "facts") return `<section class="card facts">${b.label ? `<div class="hl-label">${md(b.label)}</div>` : ""}<h2>${md(b.title)}</h2><ul class="fact-list">${b.items.map(([en, vi, icon]) => { const m = factSplit(en, icon); return `<li class="fact" tabindex="0" role="button" aria-expanded="false"><span class="fact-ic" aria-hidden="true">${esc(m.icon)}</span><div class="fact-body"><span class="fact-en">${m.tag ? `<b class="fact-tag">${md(m.tag)}</b> ` : ""}${md(m.text)}</span>${vi ? `<span class="fact-vi">${esc(vi)}</span>` : ""}</div></li>`; }).join("")}</ul><p class="small muted fact-tip">👆 Chạm vào một dòng để xem nghĩa tiếng Việt.</p></section>`;
     // 🎯 quick vote: agree / disagree on each statement (remembered on this device)
     if (b.type === "vote") return `<section class="card vote" data-vote="${esc(topic.id + ":" + bi)}"><h2>${md(b.title)}</h2>${b.note ? `<p class="muted small">${md(b.note)}</p>` : ""}${b.items.map((q, i) => `<div class="vote-item" data-i="${i}"><p class="vote-q"><b>${i + 1}.</b> ${md(q)}</p><div class="vote-btns"><button type="button" class="vote-b agree" data-c="agree">👍 Agree</button><button type="button" class="vote-b disagree" data-c="disagree">👎 Disagree</button></div></div>`).join("")}</section>`;
     return "";

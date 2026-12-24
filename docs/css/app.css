@@ -547,12 +547,17 @@ td .v-ex2{margin-left:0}
 #wotd .wotd-ex{font-size:13.5px;padding:6px 11px;margin-top:6px;border-radius:11px}
 
 /* 🌏 fun facts (tap for Vietnamese) */
-.fact-list{list-style:none;padding:0;margin:8px 0 4px}
-.fact{padding:10px 12px;margin:0 0 8px;border-radius:12px;background:#FFF8E6;border:1.5px solid #F3DFA6;cursor:pointer;line-height:1.5;transition:background .15s}
-.fact:hover,.fact:focus-visible{background:#FFF1CC;outline:none}
-.fact-vi{display:none;margin-top:6px;padding-top:6px;border-top:1px dashed #E9CF86;color:#7A5A12;font-size:14.5px}
+.fact-list{list-style:none;padding:12px;margin:8px 0 4px;background:var(--navy-soft);border-radius:16px;display:grid;gap:8px}
+.fact{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);cursor:pointer;font-size:15px;line-height:1.5;transition:border-color .15s,transform .15s}
+.fact:hover,.fact:focus-visible{border-color:var(--line2);outline:none;transform:translateY(-1px)}
+.fact-ic{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;font-size:16px;margin-top:1px}
+.fact:nth-child(4n+2) .fact-ic{background:#E3EEF8}.fact:nth-child(4n+3) .fact-ic{background:#F6E3EC}.fact:nth-child(4n+4) .fact-ic{background:var(--warn-soft)}
+.fact-body{min-width:0}
+.fact-tag{color:var(--navy)}
+.fact-vi{display:none;margin-top:4px;padding-top:4px;border-top:1px dashed var(--line2);color:var(--muted);font-size:14px}
 .fact.open .fact-vi{display:block;animation:rise .25s ease-out both}
-.fact-tip{margin:2px 0 0}
+.fact.open{border-color:var(--line2)}
+.fact-tip{margin:4px 0 0;font-size:13px}
 /* 🎯 quick vote */
 .vote-item{padding:10px 0;border-bottom:1px solid #EEF0EC}
 .vote-item:last-child{border-bottom:0}
