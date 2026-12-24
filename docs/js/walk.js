@@ -95,7 +95,7 @@ const CSS = `#pg .wk2 .themes{display:flex;gap:6px;flex-wrap:wrap;margin:0}#pg .
 #pg .wk2 .msg{min-height:1.3em;font-size:14.5px;font-weight:800;color:#6B7A71;text-align:center}#pg .wk2 .msg.good{color:#2E8A4F}#pg .wk2 .msg.bad{color:#C2412F}
 #pg .wk2 .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:460px}
 #pg .wk2 .tb{min-height:44px;padding:4px 2px;font-size:13px;background:#F2F5F1;color:#2E5A44;border:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.1}#pg .wk2 .tb span{font-size:17px}#pg .wk2 .timer{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.5);z-index:4}#pg .wk2 .timer i{display:block;height:100%;width:100%;background:#5FB37C;transition:width 1s linear,background .3s}
-#pg .wk2 .tb[aria-pressed=true]{background:#DCEFE1}
+#pg .wk2 .tb[aria-pressed=true]{background:#DCEFE1}#pg .wk2 #viBtn{background:#FDE4EC;color:#8C2550}#pg .wk2 #viBtn[aria-pressed=true]{background:#F7C6D6;box-shadow:inset 0 0 0 2px #E98FAE}#pg .wk2 .vil{font-weight:inherit}
 #pg .wk2 #nextBtn{min-height:46px;padding:8px 34px}
 
 #pg .wk2 .wcard{position:relative}
@@ -147,7 +147,7 @@ export function playWalk(host, opts) {
       <div class="board">
         <div id="tiles" aria-label="Your answer"></div><input id="cap" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Type what you hear">
         <div id="vi" hidden></div><div class="msg" id="msg"></div>
-        <div class="tools"><button class="tb" id="say" type="button"><span>🔊</span>Listen</button><button class="tb" id="slow" type="button"><span>🐢</span>Slowly</button><button class="tb" id="viBtn" type="button" aria-pressed="false"><span>💬</span>Meaning</button><button class="tb" id="showme" type="button"><span>👀</span>Show me</button></div>
+        <div class="tools"><button class="tb" id="say" type="button"><span>🔊</span>Listen</button><button class="tb" id="slow" type="button"><span>🐢</span>Slowly</button><button class="tb" id="viBtn" type="button" aria-pressed="false"><span>💬</span><b class="vil">Hiện nghĩa</b></button><button class="tb" id="showme" type="button"><span>👀</span>Show me</button></div>
         <button class="primary" id="nextBtn" type="button" hidden>Next ▶</button>
         <div class="nf" id="nf"></div>
       </div>
@@ -269,7 +269,7 @@ export function playWalk(host, opts) {
   cap.addEventListener("beforeinput", (e) => { if (e.inputType === "deleteContentBackward") { e.preventDefault(); del(); } });
   $("tiles").onclick = focusCap;
   $("say").onclick = () => { if (cur) opts.play(cur); focusCap(); }; $("slow").onclick = () => { if (cur) opts.play(cur, .7); focusCap(); };
-  $("viBtn").onclick = () => { $("vi").hidden = !$("vi").hidden; $("viBtn").setAttribute("aria-pressed", !$("vi").hidden); focusCap(); };
+  $("viBtn").onclick = () => { $("vi").hidden = !$("vi").hidden; $("viBtn").setAttribute("aria-pressed", !$("vi").hidden); $("viBtn").querySelector(".vil").textContent = $("vi").hidden ? "Hiện nghĩa" : "Ẩn nghĩa"; focusCap(); };
   $("showme").onclick = () => { if (!locked && !paused && cur) { tries = 1; fail("wrong"); } };
   $("nextBtn").onclick = next;
   $("doneList").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) opts.play(missed[+b.dataset.m]); };
