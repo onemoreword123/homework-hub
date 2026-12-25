@@ -1,6 +1,6 @@
 // Small visual effects + Word of the day. No libraries; respects "reduce motion".
-import { esc, signSay } from "./db.js?v=202612242209";
-import { md } from "./topic.js?v=202612242209";
+import { esc, signSay } from "./db.js?v=202612251002";
+import { md } from "./topic.js?v=202612251002";
 
 export const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 

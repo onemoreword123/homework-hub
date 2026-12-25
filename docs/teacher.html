@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612242209">
-<link rel="modulepreload" href="js/config.js?v=202612242209">
+<link rel="modulepreload" href="js/db.js?v=202612251002">
+<link rel="modulepreload" href="js/config.js?v=202612251002">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612242209">
+<link rel="stylesheet" href="css/app.css?v=202612251002">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -39,10 +39,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612242209";
-import { attachNotes } from "./js/notes.js?v=202612242209";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612242209";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612242209";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612251002";
+import { attachNotes } from "./js/notes.js?v=202612251002";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612251002";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612251002";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -122,7 +122,8 @@ async function games() {
   const rounds = {}; for (const g of must(gs)) (rounds[g.student_id] ||= []).push(g);
   const weekAgo = Date.now() - 7 * 864e5, DAY = 864e5;
   const last = (id) => Math.max(...[pets[id]?.updated_at, rounds[id]?.[0]?.created_at].filter(Boolean).map((d) => +new Date(d)), 0);
-  const ago = (t) => { if (!t) return "never"; const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+  // calendar days on this device's clock (not 24-hour blocks), plus the time for today/yesterday
+  const ago = (t) => { if (!t) return "never"; const a = new Date(t), b = new Date(), day = (x) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()), d = Math.round((day(b) - day(a)) / DAY), hm = a.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); return d <= 0 ? `today, ${hm}` : d === 1 ? `yesterday, ${hm}` : `${d} days ago`; };
   const ST = (n) => `<span style="color:#E8A93B;letter-spacing:1px">${"★".repeat(n)}</span><span style="color:#C9CFC9;letter-spacing:1px">${"★".repeat(3 - n)}</span>`;
   const played = students.filter((s) => last(s.id)), week = students.filter((s) => last(s.id) > weekAgo);
   const rows = [...students].sort((a, b) => last(b.id) - last(a.id) || a.full_name.localeCompare(b.full_name)).map((s) => {
