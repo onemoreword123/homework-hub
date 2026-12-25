@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612252330">
-<link rel="modulepreload" href="js/config.js?v=202612252330">
+<link rel="modulepreload" href="js/db.js?v=202612252331">
+<link rel="modulepreload" href="js/config.js?v=202612252331">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612252330">
+<link rel="stylesheet" href="css/app.css?v=202612252331">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -39,10 +39,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612252330";
-import { attachNotes } from "./js/notes.js?v=202612252330";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612252330";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612252330";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612252331";
+import { attachNotes } from "./js/notes.js?v=202612252331";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612252331";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612252331";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -374,6 +374,9 @@ async function toWav(blob) {
 }
 
 /* ---------- topics ---------- */
+// which level groups / lesson-order cards are unfolded (this class's level starts open)
+const TOPIC_OPEN = new Set(), TOPIC_SEEN = new Set();
+const lvOpen = (L, mine) => { const key = S.classId + ":" + L; if (!TOPIC_SEEN.has(key)) { TOPIC_SEEN.add(key); if (L === mine) TOPIC_OPEN.add(key); } return TOPIC_OPEN.has(key); };
 async function topics() {
   const k = cls();
   const opened = must(await c.from("class_topics").select("*").eq("class_id", S.classId));
@@ -390,13 +393,14 @@ async function topics() {
     <label class="switch" title="Open for ${esc(k.name)}"><input type="checkbox" data-id="${esc(t.id)}" ${isOpen(t.id) ? "checked" : ""}><span></span></label></div>`;
   const ordered = courseOrder(index, opened).filter((o) => index.some((t) => t.id === o.topic_id));
   const tt = (id) => index.find((t) => t.id === id);
-  const orderCard = ordered.length > 1 ? `<div class="card"><h2>📋 Lesson order for ${esc(k.name)}</h2>
+  const orderCard = ordered.length > 1 ? `<details class="card ordfold" ${TOPIC_OPEN.has("order:" + S.classId) ? "open" : ""}><summary><h2 style="margin:0">📋 Lesson order for ${esc(k.name)} <span class="pill">${ordered.length} lessons</span></h2></summary>
     <p class="small muted">This is the order students in ${esc(k.name)} see (the last one is shown first as "latest"). Drag a lesson up or down to change the order. Each class can have its own order.</p>
     <ol class="order-list">${ordered.map((o, i) => `<li data-id="${esc(o.topic_id)}"><span class="ord-h" title="Drag to move" aria-hidden="true">⠿</span><span class="ord-n">${i + 1}</span><span class="ord-t">${tt(o.topic_id).emoji || "📘"} ${esc(tt(o.topic_id).title)} <span class="pill">${esc(tt(o.topic_id).level || "")}</span></span></li>`).join("")}</ol>
-    <div class="submitbar"><button class="ghost sm" id="ordReset">↺ Reset to default order</button></div></div>` : "";
+    <div class="submitbar"><button class="ghost sm" id="ordReset">↺ Reset to default order</button></div></details>` : "";
   pane.innerHTML = orderCard + `<div class="card"><h2>${esc(k.name)} · Topics</h2><p class="small muted">Switch a topic on to make it appear for students in ${esc(k.name)}. Turning it off hides it but keeps their answers.</p>
     ${!index.length ? `<p class="muted">No topics uploaded yet. Send your topic files to Claude to add them here.</p>` : ""}
-    ${levels.map((L) => `<div class="lvl-group${L === mineLv ? " mine" : ""}"><h3 class="lvl-head"><span class="lvl-tag">${L === "OTHER" ? "Other" : esc(L)}</span>${L === mineLv ? `<span class="small muted">this class's level</span>` : ""}<span class="small muted" style="margin-left:auto">${group(L).filter((t) => isOpen(t.id)).length} of ${group(L).length} open</span></h3>${group(L).map(row).join("")}</div>`).join("")}</div>
+    <p class="small muted" style="margin:6px 0 0">Click a level to show or hide its lessons.</p>
+    ${levels.map((L) => `<details class="lvl-group${L === mineLv ? " mine" : ""}" data-lv="${esc(L)}" ${lvOpen(L, mineLv) ? "open" : ""}><summary class="lvl-head"><span class="lvl-arrow">▸</span><span class="lvl-tag">${L === "OTHER" ? "Other" : esc(L)}</span>${L === mineLv ? `<span class="small muted">this class's level</span>` : ""}<span class="small muted" style="margin-left:auto">${group(L).filter((t) => isOpen(t.id)).length} of ${group(L).length} open</span></summary>${group(L).map(row).join("")}</details>`).join("")}</div>
     <div class="card"><h2>⬆ Upload lesson files</h2><p class="small muted">Lesson files and audio are kept in private storage, so only students whose class has the lesson open can see or hear them. Choose the files Claude sent you (lesson <b>.json</b> and audio <b>.mp3</b>); you can select many at once.</p>
     <label class="btn ghost sm btnlink upl">Choose files…<input type="file" multiple accept=".json,.mp3,application/json,audio/mpeg" id="mediaUp" hidden></label> <span class="small" id="mediaState"></span></div>`;
   pane.querySelectorAll("input[data-id]").forEach((cb) => (cb.onchange = async () => {
@@ -407,6 +411,8 @@ async function topics() {
     } catch (e) { cb.checked = !cb.checked; alert(e.message); }
   }));
   pane.querySelectorAll("[data-preview]").forEach((b) => (b.onclick = () => preview(b.dataset.preview)));
+  pane.querySelectorAll("details[data-lv]").forEach((d) => (d.ontoggle = () => TOPIC_OPEN[d.open ? "add" : "delete"](S.classId + ":" + d.dataset.lv)));
+  pane.querySelector(".ordfold")?.addEventListener("toggle", (e) => TOPIC_OPEN[e.target.open ? "add" : "delete"]("order:" + S.classId));
   // lesson order for this class
   const saveOrder = async (ids) => {
     try {
