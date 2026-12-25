@@ -6,14 +6,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612252343">
-<link rel="modulepreload" href="js/config.js?v=202612252343">
+<link rel="modulepreload" href="js/db.js?v=202612252347">
+<link rel="modulepreload" href="js/config.js?v=202612252347">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612252343">
-<link rel="stylesheet" href="css/teacher.css?v=202612252343">
+<link rel="stylesheet" href="css/app.css?v=202612252347">
+<link rel="stylesheet" href="css/teacher.css?v=202612252347">
 </head>
 <body class="cute">
 <header class="topbar"><div class="wrap wide">
@@ -31,6 +31,7 @@
     <button data-tab="games"><svg class="tic" viewBox="0 0 32 32"><path d="M9 10h14a6 6 0 0 1 5.6 8.2l-1.4 4.2a3 3 0 0 1-5 1.1L19 21h-6l-3.2 2.5a3 3 0 0 1-5-1.1l-1.4-4.2A6 6 0 0 1 9 10z" fill="#D7C3F2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 14v5M7.5 16.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="15" r="1.6" fill="#E8609A" class="dot1"/><circle cx="24" cy="18" r="1.6" fill="#F7D774" class="dot2"/></svg>Games</button>
     <button data-tab="paper"><svg class="tic" viewBox="0 0 32 32"><g class="pp"><rect x="6" y="6" width="17" height="21" rx="3" fill="#fff" stroke="currentColor" stroke-width="2"/><rect x="9" y="9.5" width="11" height="4" rx="1.2" fill="#F29BB0"/><path d="M9 17h6M9 21h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="16.5" y="16" width="4" height="3.4" rx="1" fill="#FFD66B"/><path d="M23 12h3v12a3 3 0 0 1-3 3" fill="#DCEBF7" stroke="currentColor" stroke-width="2"/></g></svg>Paper</button>
     <button data-tab="students"><svg class="tic" viewBox="0 0 32 32"><g class="p1"><circle cx="12" cy="12" r="4.5" fill="#FFD9B3" stroke="currentColor" stroke-width="2"/><path d="M4.5 26a7.5 7.5 0 0 1 15 0z" fill="#9ED89A" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g><g class="p2"><circle cx="22" cy="13" r="3.8" fill="#FFD9B3" stroke="currentColor" stroke-width="2"/><path d="M17.5 26a6.5 6.5 0 0 1 11 0" fill="#9CC3E6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g></svg>Students</button>
+    <button data-tab="settings"><svg class="tic" viewBox="0 0 32 32"><g class="gear"><path d="M16 4.5l2.2 2.6 3.3-.7 1 3.2 3.2 1-.7 3.3 2.6 2.1-2.6 2.2.7 3.3-3.2 1-1 3.2-3.3-.7L16 27.5l-2.2-2.6-3.3.7-1-3.2-3.2-1 .7-3.3L4.4 16l2.6-2.1-.7-3.3 3.2-1 1-3.2 3.3.7z" fill="#FFE3A3" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="16" r="4" fill="#fff" stroke="currentColor" stroke-width="2"/></g></svg>Class settings</button>
   </div>
   <div id="pane"><p class="muted">Loading…</p></div>
 </main>
@@ -41,12 +42,12 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612252343";
-import { heroArt } from "./js/scenes.js?v=202612252343";
-import { watchEmoji } from "./js/emoji.js?v=202612252343";
-import { attachNotes } from "./js/notes.js?v=202612252343";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612252343";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612252343";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612252347";
+import { heroArt } from "./js/scenes.js?v=202612252347";
+import { watchEmoji } from "./js/emoji.js?v=202612252347";
+import { attachNotes } from "./js/notes.js?v=202612252347";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612252347";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612252347";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -131,6 +132,7 @@ async function render() {
     if (S.tab === "students") await students();
     if (S.tab === "games") await games();
     if (S.tab === "paper") await paper();
+    if (S.tab === "settings") await settings();
   } catch (e) { pane.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
 }
 
@@ -587,15 +589,42 @@ function openUntil(k, s) {
   return `${longDate(last)} ${extra ? `<span class="pill">extra time</span> <button class="ghost sm" data-noextra="${s.id}">Remove</button>` : ""} <button class="sm" data-extra="${s.id}">+ 1 month</button>`;
 }
 function classDatesCard() {
-  return `<div class="card"><h2>🗓️ Class dates</h2>
-    <p class="small muted">Enter the date a class finishes: student accounts stay open for <b>3 more months</b>, then close automatically. You can also type the closing date yourself. Leave it empty and the class stays open. Nothing is deleted: homework, recordings, keys and notes are kept, and a student moved to another class follows that class's dates. Students see a reminder in the last 14 days.</p>
-    <div class="grid-wrap"><table class="t"><tr><th>Class</th><th>Class ends</th><th>Accounts close on</th><th>Status</th></tr>
-    ${S.classes.map((k) => `<tr><td><b>${esc(k.name)}</b> <span class="small muted">${esc(k.level || "")}</span></td>
+  return `<div class="card"><h2>⚙️ Class settings</h2>
+    <p class="small muted">Rename a class, change its level, or set its dates. Enter the date a class finishes: student accounts stay open for <b>3 more months</b>, then close automatically (or type the closing date yourself). Leave it empty and the class stays open. Nothing is deleted when accounts close: homework, recordings, keys and notes are kept. Students see a reminder in the last 14 days.</p>
+    <div class="grid-wrap"><table class="t"><tr><th>Class</th><th>Level</th><th>Students</th><th>Class ends</th><th>Accounts close on</th><th>Status</th><th></th></tr>
+    ${S.classes.map((k) => `<tr><td><input type="text" value="${esc(k.name)}" data-name="${k.id}" style="width:130px;font-weight:800"></td>
+      <td><input type="text" value="${esc(k.level || "")}" data-level="${k.id}" style="width:80px" placeholder="B1"></td>
+      <td>${S.counts?.[k.id] || 0}</td>
       <td><input type="date" value="${k.end_date || ""}" data-end="${k.id}" style="min-height:34px"></td>
-      <td><input type="date" value="${k.close_date || ""}" data-close="${k.id}" style="min-height:34px"></td><td>${closeStatus(k.close_date)}</td></tr>`).join("")}</table></div></div>`;
+      <td><input type="date" value="${k.close_date || ""}" data-close="${k.id}" style="min-height:34px"></td><td>${closeStatus(k.close_date)}</td>
+      <td style="text-align:right">${S.counts?.[k.id] ? "" : `<button class="danger sm" data-delclass="${k.id}">Delete</button>`}</td></tr>`).join("")}</table></div>
+    <p class="small muted">A class can be deleted only when it has no students (move or remove them first in the Students tab).</p>
+    <h3>Add a class</h3>
+    <div class="formrow"><div><label class="field">Class name</label><input type="text" id="cname" placeholder="Oi11"></div><div><label class="field">Level</label><input type="text" id="clevel" placeholder="A2"></div>
+    <div><label class="field">Class ends (optional)</label><input type="date" id="cend" style="min-height:44px"></div><div style="flex:0"><button id="cadd">Add class</button></div></div></div>`;
+}
+async function settings() {
+  const all = must(await c.from("profiles").select("class_id").eq("role", "student"));
+  S.counts = {}; all.forEach((p) => (S.counts[p.class_id] = (S.counts[p.class_id] || 0) + 1));
+  pane.innerHTML = classDatesCard();
+  wireClassDates([]);
+  const reload = async () => { await loadClasses(); settings(); };
+  const upd = async (id, patch) => { try { must(await c.from("classes").update(patch).eq("id", id)); toast("Saved"); reload(); } catch (err) { alert(err.message); } };
+  pane.querySelectorAll("[data-name]").forEach((i) => (i.onchange = () => i.value.trim() ? upd(i.dataset.name, { name: i.value.trim() }) : (i.value = S.classes.find((k) => k.id === i.dataset.name).name)));
+  pane.querySelectorAll("[data-level]").forEach((i) => (i.onchange = () => upd(i.dataset.level, { level: i.value.trim() || null })));
+  pane.querySelectorAll("[data-delclass]").forEach((b) => (b.onclick = async () => {
+    const k = S.classes.find((x) => x.id === b.dataset.delclass);
+    if (!confirm(`Delete the class ${k.name}? It has no students. Its topic settings will be removed.`)) return;
+    try { must(await c.from("class_topics").delete().eq("class_id", k.id)); must(await c.from("classes").delete().eq("id", k.id)); toast("Class deleted"); reload(); } catch (err) { alert(err.message); }
+  }));
+  pane.querySelector("#cadd").onclick = async () => {
+    const name = pane.querySelector("#cname").value.trim(), level = pane.querySelector("#clevel").value.trim() || null, end = pane.querySelector("#cend").value || null;
+    if (!name) return alert("Type a class name.");
+    try { must(await c.from("classes").insert({ name, level, end_date: end, close_date: end ? plus3m(end) : null })); toast("Class added"); reload(); } catch (err) { alert(err.message); }
+  };
 }
 function wireClassDates(list) {
-  const save = async (id, patch) => { try { must(await c.from("classes").update(patch).eq("id", id)); Object.assign(S.classes.find((x) => x.id === id), patch); toast("Saved"); students(); } catch (err) { alert(err.message); } };
+  const save = async (id, patch) => { try { must(await c.from("classes").update(patch).eq("id", id)); Object.assign(S.classes.find((x) => x.id === id), patch); toast("Saved"); S.tab === "settings" ? settings() : students(); } catch (err) { alert(err.message); } };
   pane.querySelectorAll("[data-end]").forEach((i) => (i.onchange = () => save(i.dataset.end, { end_date: i.value || null, close_date: i.value ? plus3m(i.value) : null })));
   pane.querySelectorAll("[data-close]").forEach((i) => (i.onchange = () => save(i.dataset.close, { close_date: i.value || null })));
   const setExtra = async (id, v) => { try { must(await c.from("profiles").update({ access_until: v }).eq("id", id)); toast(v ? "Extra time added" : "Extra time removed"); students(); } catch (err) { alert(err.message); } };
@@ -605,7 +634,7 @@ function wireClassDates(list) {
 async function students() {
   const k = cls();
   const list = must(await c.from("profiles").select("*").eq("class_id", S.classId).eq("role", "student").order("full_name"));
-  pane.innerHTML = `${classDatesCard()}<div class="card"><h2>${esc(k.name)} · Students</h2>
+  pane.innerHTML = `<div class="card"><h2>${esc(k.name)} · Students</h2>
     ${list.length ? `<table class="t"><tr><th>Name</th><th>Username</th><th>Account open until</th><th></th></tr>${list.map((s) => `<tr><td><b>${esc(s.full_name)}</b></td><td><code>${esc(s.username)}</code></td><td>${openUntil(k, s)}</td><td style="text-align:right;white-space:nowrap">
       <button class="ghost sm" data-reset="${s.id}">Reset password</button>
       <select class="sm" data-move="${s.id}" style="font-size:13px;padding:3px 6px"><option value="">Move to…</option>${S.classes.filter((x) => x.id !== S.classId).map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>
