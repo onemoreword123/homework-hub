@@ -351,12 +351,15 @@ main>.card,main>.hero,.topic-card,.lesson-banner{animation:rise .35s ease-out bo
 .hero-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#FBFDF9 0%,rgba(251,253,249,0) 40%)}
 @media (max-width:640px){.hero-art{min-height:160px;flex-basis:100%}.hero-art:after{background:linear-gradient(180deg,#FBFDF9 0%,rgba(251,253,249,0) 45%)}.hero-text{padding:26px 22px}.hero-text h2{font-size:34px}}
 .topics{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px;margin:22px 0}
-.topic-card{padding:0;overflow:hidden;border-radius:24px;border:2px solid #2E5A44;display:flex;flex-direction:column;transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
-.topic-card:hover{transform:translateY(-6px);box-shadow:0 22px 44px -20px rgba(46,90,68,.45);border-color:#2E5A44}
-.topic-card .tile{height:140px;position:relative;overflow:hidden;background:#fff radial-gradient(#C9E2CF .9px,transparent 1.2px) 0 0/11px 11px;border-bottom:2px solid #2E5A44}
-.topic-card .tc-body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
-.topic-card h3{font-size:20px;margin:0 0 12px}
-.topic-card .status{margin-top:auto}
+.topic-card{padding:0;overflow:hidden;border-radius:20px;border:1px solid #D3E3D7;background:#fff;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s}
+.topic-card:hover{transform:translateY(-4px);box-shadow:0 16px 30px -20px rgba(46,90,68,.45);border-color:#9DC2A8}
+.topic-card .tile{height:118px;position:relative;overflow:hidden;background:#fff radial-gradient(#D3E6D8 .8px,transparent 1.1px) 0 0/11px 11px;border-bottom:1px solid #E3EEE5}
+.topic-card .tc-body{padding:13px 17px 15px;display:flex;flex-direction:column;gap:7px;flex:1}
+.topic-card h3{font-size:17.5px;line-height:1.25;margin:0}
+.topic-card .status{margin-top:auto;display:flex;gap:4px 12px;flex-wrap:wrap}
+.topic-card .st{font-size:13px;font-weight:700;color:#97A39B}.topic-card .st.ok{color:#2E8A4F}.topic-card .st.fb{color:#C2477E}
+.tc-new{align-self:flex-start;background:#E8609A;color:#fff;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px}
+.topic-card.done{background:#FBFDFB}.topic-card.done .tile{opacity:.85;filter:saturate(.7)}.topic-card.done h3{color:#3F5A4A}
 /* scenes */
 .scene{position:absolute;inset:0;width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .topic-card:hover .scene{transform:scale(1.06)}
