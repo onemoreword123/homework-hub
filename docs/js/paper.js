@@ -1,7 +1,7 @@
 // 📰 The Morning Word: short stories unlocked with keys. Loaded only when a student opens it.
 // Stories: mw_stories (cards) + mw_bodies (text, visible after unlocking). Keys: key_events via mw_keys / mw_unlock.
-import { mediaUrls } from "./db.js?v=202612251140";
-import { checkKeys } from "./keys.js?v=202612251140";
+import { mediaUrls } from "./db.js?v=202612251151";
+import { checkKeys } from "./keys.js?v=202612251151";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const LV = ["A2", "B1", "B2", "IELTS"]; // order = difficulty; the server gives the student's place in it
@@ -43,7 +43,7 @@ const CSS = `
 #mw .how{font-size:13.5px;color:#5E4A1A;line-height:1.45}
 #mw .front{display:grid;grid-template-columns:1fr 1fr}
 #mw .story{all:unset;box-sizing:border-box;cursor:pointer;padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;transition:background .2s}
-#mw .story:nth-child(even){border-left:1px solid var(--line)}#mw .story:hover{background:#FFF8E6}#mw .story:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
+#mw .story:nth-child(even){border-left:1px solid var(--line)}#mw .story:not(.lead):last-child:nth-child(even){grid-column:span 2;border-left:0}#mw .story:hover{background:#FFF8E6}#mw .story:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
 #mw .story.lead{grid-column:span 2;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:18px;border-left:0}
 #mw .story.lead .art{grid-row:1/5;grid-column:1;height:190px}#mw .story.lead>*:not(.art){grid-column:2}
 #mw .story .art{height:86px;border-radius:12px;display:grid;place-items:center}#mw .story .art svg{height:76%}
