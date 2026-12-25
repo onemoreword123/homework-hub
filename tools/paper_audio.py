@@ -4,6 +4,8 @@ import json, os, re, subprocess, sys, unicodedata
 import numpy as np, soundfile as sf
 
 def say_text(t):
+    for a, b in (("Dunning–Kruger", "Dunning Kruger"), ("NEWater", "new water"), ("the US", "the U S"), ("1.2 metres", "one point two metres"), ("1.05 billion", "one point zero five billion"), ("12th", "twelfth"), ("62nd", "sixty-second"), ("6-tonne", "six-tonne"), ("shinrin-yoku", "shin-rin yoku"), ("hara hachi bu", "hara hachi boo")):
+        t = t.replace(a, b)
     t = t.replace("°C", " degrees Celsius").replace("%", " percent").replace("2.5", "two point five").replace("p.m.", "p m")
     t = "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
     return re.sub(r"\s+", " ", t.replace("’", "'").replace("“", '"').replace("”", '"').replace("…", "...").replace("–", " to ")).strip()
