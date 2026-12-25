@@ -1,7 +1,7 @@
 // 📰 The Morning Word: short stories unlocked with keys. Loaded only when a student opens it.
 // Stories: mw_stories (cards) + mw_bodies (text, visible after unlocking). Keys: key_events via mw_keys / mw_unlock.
-import { mediaUrls } from "./db.js?v=202612252308";
-import { checkKeys } from "./keys.js?v=202612252308";
+import { mediaUrls } from "./db.js?v=202612252328";
+import { checkKeys } from "./keys.js?v=202612252328";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const LV = ["A2", "B1", "B2", "IELTS"]; // order = difficulty; the server gives the student's place in it

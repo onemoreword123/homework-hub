@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612252308">
-<link rel="modulepreload" href="js/config.js?v=202612252308">
+<link rel="modulepreload" href="js/db.js?v=202612252328">
+<link rel="modulepreload" href="js/config.js?v=202612252328">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612252308">
+<link rel="stylesheet" href="css/app.css?v=202612252328">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -40,10 +40,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612252308";
-import { attachNotes } from "./js/notes.js?v=202612252308";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612252308";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612252308";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612252328";
+import { attachNotes } from "./js/notes.js?v=202612252328";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612252328";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612252328";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -538,11 +538,43 @@ async function storageCard() {
     <p class="small muted" style="margin:6px 0 0">The free plan has 1 GB. Recordings fill it fastest; ask Claude to delete an old class's recordings when it gets above 80% (your feedback stays).</p></div>`;
 }
 
+/* ---------- class dates: accounts close automatically (data is kept) ---------- */
+const isoDay = (d) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+const plus3m = (v) => { const d = new Date(v + "T00:00"), day = d.getDate(); d.setMonth(d.getMonth() + 3); if (d.getDate() < day) d.setDate(0); return d.toLocaleDateString("en-CA"); };
+const longDate = (v) => new Date(v + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const daysTo = (v) => Math.round((new Date(v + "T00:00") - new Date(isoDay(new Date()) + "T00:00")) / 864e5);
+function closeStatus(v) {
+  if (!v) return `<span class="pill">Open · no end date</span>`;
+  const d = daysTo(v);
+  return d <= 0 ? `<span class="pill" style="background:#FBE3E6;color:#A3233A">Closed</span>` : d <= 14 ? `<span class="pill warn">Closes in ${d} day${d === 1 ? "" : "s"}</span>` : `<span class="pill ok">Open · ${d} days left</span>`;
+}
+function openUntil(k, s) {
+  if (!k.close_date) return `<span class="muted">Open</span>`;
+  const extra = s.access_until && s.access_until > k.close_date, d = extra ? s.access_until : k.close_date;
+  const last = new Date(new Date(d + "T00:00") - 864e5).toLocaleDateString("en-CA");
+  return `${longDate(last)} ${extra ? `<span class="pill">extra time</span> <button class="ghost sm" data-noextra="${s.id}">Remove</button>` : ""} <button class="sm" data-extra="${s.id}">+ 1 month</button>`;
+}
+function classDatesCard() {
+  return `<div class="card"><h2>🗓️ Class dates</h2>
+    <p class="small muted">Enter the date a class finishes: student accounts stay open for <b>3 more months</b>, then close automatically. You can also type the closing date yourself. Leave it empty and the class stays open. Nothing is deleted: homework, recordings, keys and notes are kept, and a student moved to another class follows that class's dates. Students see a reminder in the last 14 days.</p>
+    <div class="grid-wrap"><table class="t"><tr><th>Class</th><th>Class ends</th><th>Accounts close on</th><th>Status</th></tr>
+    ${S.classes.map((k) => `<tr><td><b>${esc(k.name)}</b> <span class="small muted">${esc(k.level || "")}</span></td>
+      <td><input type="date" value="${k.end_date || ""}" data-end="${k.id}" style="min-height:34px"></td>
+      <td><input type="date" value="${k.close_date || ""}" data-close="${k.id}" style="min-height:34px"></td><td>${closeStatus(k.close_date)}</td></tr>`).join("")}</table></div></div>`;
+}
+function wireClassDates(list) {
+  const save = async (id, patch) => { try { must(await c.from("classes").update(patch).eq("id", id)); Object.assign(S.classes.find((x) => x.id === id), patch); toast("Saved"); students(); } catch (err) { alert(err.message); } };
+  pane.querySelectorAll("[data-end]").forEach((i) => (i.onchange = () => save(i.dataset.end, { end_date: i.value || null, close_date: i.value ? plus3m(i.value) : null })));
+  pane.querySelectorAll("[data-close]").forEach((i) => (i.onchange = () => save(i.dataset.close, { close_date: i.value || null })));
+  const setExtra = async (id, v) => { try { must(await c.from("profiles").update({ access_until: v }).eq("id", id)); toast(v ? "Extra time added" : "Extra time removed"); students(); } catch (err) { alert(err.message); } };
+  pane.querySelectorAll("[data-extra]").forEach((b) => (b.onclick = () => { const s = list.find((x) => x.id === b.dataset.extra), k = cls(); const base = s.access_until && s.access_until > k.close_date ? s.access_until : k.close_date; const d = new Date(base + "T00:00"); d.setMonth(d.getMonth() + 1); setExtra(s.id, d.toLocaleDateString("en-CA")); }));
+  pane.querySelectorAll("[data-noextra]").forEach((b) => (b.onclick = () => setExtra(b.dataset.noextra, null)));
+}
 async function students() {
   const k = cls();
   const list = must(await c.from("profiles").select("*").eq("class_id", S.classId).eq("role", "student").order("full_name"));
-  pane.innerHTML = `<div class="card"><h2>${esc(k.name)} · Students</h2>
-    ${list.length ? `<table class="t"><tr><th>Name</th><th>Username</th><th></th></tr>${list.map((s) => `<tr><td><b>${esc(s.full_name)}</b></td><td><code>${esc(s.username)}</code></td><td style="text-align:right;white-space:nowrap">
+  pane.innerHTML = `${classDatesCard()}<div class="card"><h2>${esc(k.name)} · Students</h2>
+    ${list.length ? `<table class="t"><tr><th>Name</th><th>Username</th><th>Account open until</th><th></th></tr>${list.map((s) => `<tr><td><b>${esc(s.full_name)}</b></td><td><code>${esc(s.username)}</code></td><td>${openUntil(k, s)}</td><td style="text-align:right;white-space:nowrap">
       <button class="ghost sm" data-reset="${s.id}">Reset password</button>
       <select class="sm" data-move="${s.id}" style="font-size:13px;padding:3px 6px"><option value="">Move to…</option>${S.classes.filter((x) => x.id !== S.classId).map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>
       <button class="danger sm" data-del="${s.id}">Remove</button></td></tr>`).join("")}</table>` : `<p class="muted">No students in this class yet.</p>`}
@@ -569,6 +601,7 @@ async function students() {
       showCred(full_name, username, password);
     } catch (err) { alert(err.message); e.target.disabled = false; }
   };
+  wireClassDates(list);
   pane.querySelectorAll("[data-reset]").forEach((b) => (b.onclick = async () => {
     const s = list.find((x) => x.id === b.dataset.reset);
     const password = prompt(`New password for ${s.full_name} (min 6 characters):`, genPass()); if (!password) return;

@@ -603,3 +603,6 @@ td .v-ex2{margin-left:0}
 @media(max-width:560px){.ttx span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
 
 .mwfold{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#FBFDFB}.mwfold summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center}.mwfold summary::-webkit-details-marker{display:none}.mwfold summary:before{content:"▸";color:#2E5A44;transition:transform .2s}.mwfold[open] summary:before{transform:rotate(90deg)}.mwfold .grid-wrap{margin-top:10px}
+.closenote{display:flex;gap:10px;align-items:flex-start;background:#FFF6DD;border:1.5px solid #F2D27A;border-radius:16px;padding:11px 14px;margin:14px 0;font-size:14.5px}.closenote>span{font-size:20px}.closenote b{color:#7A5600}
+.endpage{max-width:520px;margin:30px auto;background:#fff;border-radius:26px;padding:34px 26px;text-align:center;border:1px solid #D9E7DC}.endpage h2{font-size:32px;margin:12px 0 8px}.endpage p{color:#4E5E55}
+.endbox{background:#F4F8F2;border-radius:16px;padding:12px 14px;margin:16px 0;font-size:15px}.endmsg{font-size:15.5px;line-height:1.65;color:#2E5A44!important}.endmsg span{font-family:Fraunces,serif;font-weight:700}

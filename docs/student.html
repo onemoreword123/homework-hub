@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612252308">
-<link rel="modulepreload" href="js/config.js?v=202612252308">
+<link rel="modulepreload" href="js/db.js?v=202612252328">
+<link rel="modulepreload" href="js/config.js?v=202612252328">
 <title>OneMoreWord Homework Hub</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612252308">
+<link rel="stylesheet" href="css/app.css?v=202612252328">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -23,15 +23,15 @@
 <main class="wrap" id="main"><p class="muted" style="padding:30px 0">Loading…</p></main>
 
 <script type="module">
-import { PET_ON } from "./js/config.js?v=202612252308";
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612252308";
-import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612252308";
-import { renderRecording } from "./js/recorder.js?v=202612252308";
-import { feedbackView } from "./js/feedback.js?v=202612252308";
-import { celebrate } from "./js/fx.js?v=202612252308";
-import { checkKeys } from "./js/keys.js?v=202612252308";
-import { protectPage } from "./js/protect.js?v=202612252308";
-import { sceneFor, heroArt } from "./js/scenes.js?v=202612252308";
+import { PET_ON } from "./js/config.js?v=202612252328";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612252328";
+import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612252328";
+import { renderRecording } from "./js/recorder.js?v=202612252328";
+import { feedbackView } from "./js/feedback.js?v=202612252328";
+import { celebrate } from "./js/fx.js?v=202612252328";
+import { checkKeys } from "./js/keys.js?v=202612252328";
+import { protectPage } from "./js/protect.js?v=202612252328";
+import { sceneFor, heroArt } from "./js/scenes.js?v=202612252328";
 protectPage();
 
 const main = document.getElementById("main");
@@ -45,6 +45,24 @@ const clsReady = Promise.resolve(c.from("classes").select("*").eq("id", profile.
   document.getElementById("who").textContent = `${profile.full_name}${cls ? " · " + cls.name : ""}`;
 });
 document.getElementById("who").textContent = `${profile.full_name}${cls ? " · " + cls.name : ""}`;
+// account closes some time after the class ends (set by the teacher)
+const accessReady = Promise.resolve(c.rpc("my_access")).then(({ data }) => data).catch(() => null);
+const niceDate = (d) => new Date(d + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+function closeNote(a) {
+  if (!a?.close || !a.active || a.days > 14) return "";
+  const last = new Date(new Date(a.close + "T00:00") - 864e5).toISOString().slice(0, 10);
+  return `<div class="closenote"><span>⏳</span><div><b>Your account is open until ${niceDate(last)}.</b><br>Thank you for learning with us. It has been a real joy to see you grow. 💛</div></div>`;
+}
+function endPage(a) {
+  const first = esc(profile.full_name.split(" ")[0]);
+  main.innerHTML = `<div class="endpage"><svg width="120" height="90" viewBox="0 0 120 90"><rect x="30" y="14" width="60" height="64" rx="10" fill="#fff" stroke="#2E5A44" stroke-width="3"/><path d="M42 34h36M42 44h36M42 54h24" stroke="#9ED89A" stroke-width="4" stroke-linecap="round"/><circle cx="86" cy="66" r="14" fill="#E3F0D2" stroke="#2E5A44" stroke-width="3"/><path d="M80 66l4 4 8-8" stroke="#2E5A44" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <h2>Thank you, ${first}!</h2>
+    <p>Your ${esc(cls?.name || "")} course has finished, and your account closed on <b>${new Date(a.close + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</b>.</p>
+    <div class="endbox">📚 You finished <b>${a.lessons} lesson${a.lessons === 1 ? "" : "s"}</b> and read <b>${a.stories} stor${a.stories === 1 ? "y" : "ies"}</b>.</div>
+    <p class="endmsg">Thank you for every lesson, every recording and every answer in class. It has been a real pleasure to teach you and watch your English grow. Keep speaking, keep reading, and keep being curious. We will always be happy to see you again. 💛<br><span>With love, OneMoreWord</span></p>
+    <button id="out2">Log out</button></div>`;
+  main.querySelector("#out2").onclick = signOut;
+}
 
 async function mySubs() {
   const { data } = await c.from("submissions").select("*").eq("student_id", user.id);
@@ -57,7 +75,7 @@ async function list() {
   const topics = courseOrder(index, open).map((o) => index.find((t) => t.id === o.topic_id)).filter(Boolean).reverse(); // this class's course order, latest lesson first
   const openedAt = Object.fromEntries((open || []).map((o) => [o.topic_id, new Date(o.opened_at)]));
   const isNew = (id) => Date.now() - (openedAt[id] || 0) < 3 * 24 * 3600 * 1000;
-  main.innerHTML = `<section class="hero"><div class="hero-text"><div class="tag" style="align-self:flex-start">${esc(cls?.name || "")} ${cls?.level ? "· " + esc(cls.level) : ""}</div><h2>Hi ${esc(profile.full_name.split(" ")[0])}!</h2></div>${heroArt()}</section>${todayCard(topics, subs)}${paperButton()}
+  main.innerHTML = `<section class="hero"><div class="hero-text"><div class="tag" style="align-self:flex-start">${esc(cls?.name || "")} ${cls?.level ? "· " + esc(cls.level) : ""}</div><h2>Hi ${esc(profile.full_name.split(" ")[0])}!</h2></div>${heroArt()}</section>${closeNote(await accessReady)}${todayCard(topics, subs)}${paperButton()}
     ${topics.length ? `<div class="topics">${topics.map((t) => {
       const s = subs[t.id] || {};
       const hasHw = t.homework !== false;
@@ -131,7 +149,7 @@ async function fillToday() {
   box.querySelector(".tdone").hidden = !!box.querySelector(".tdi");
 }
 async function paperPage() {
-  const P = await import("./js/paper.js?v=202612252308");
+  const P = await import("./js/paper.js?v=202612252328");
   await P.playPaper(main, { c, user, petName: petInfo().name || "your pet" });
 }
 
@@ -161,7 +179,7 @@ function petBanner() {
   return `<a class="pet-cta" href="#/pet"><span class="pet-ic">${miniPet(p?.id || "bud")}</span><span class="pet-txt"><b>${p?.name ? `Feed ${esc(p.name)}!` : "Feed your pet!"}</b><small>Listen and type your lesson words</small></span><span class="pet-go">Play <span aria-hidden="true">▸</span></span></a>`;
 }
 async function petPage() {
-  const P = await import("./js/pet.js?v=202612252308");
+  const P = await import("./js/pet.js?v=202612252328");
   await P.playPet(main, gameCtx);
 }
 
@@ -171,7 +189,7 @@ const gameCtx = {
   c, user,
   get level() { return cls?.level || ""; }, // class level picks the Reactions set (A2 or B1)
   words: () => (wordsP ||= (async () => {
-    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/words.js?v=202612252308")]);
+    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/words.js?v=202612252328")]);
     const ids = courseOrder(index, open).map((o) => o.topic_id).reverse();
     return G.loadWords(ids, index);
   })()),
@@ -272,6 +290,8 @@ async function topicPage(id, tab) {
 }
 
 async function route() {
+  const a = await accessReady;
+  if (a && a.active === false) { await clsReady; endPage(a); window.scrollTo(0, 0); return; }
   const m = location.hash.match(/^#\/t\/([\w-]+)/);
   const pet = PET_ON && location.hash.startsWith("#/pet"), paper = location.hash.startsWith("#/paper");
   try { m ? await topicPage(m[1]) : pet ? await petPage() : paper ? await paperPage() : await list(); sessionStorage.removeItem("hh.reloaded"); }
