@@ -609,3 +609,5 @@ td .v-ex2{margin-left:0}
 .lvl-group>summary{cursor:pointer;list-style:none;padding:6px 0}.lvl-group>summary::-webkit-details-marker,.ordfold>summary::-webkit-details-marker{display:none}
 .lvl-arrow{color:#2E5A44;transition:transform .2s;display:inline-block}.lvl-group[open] .lvl-arrow{transform:rotate(90deg)}.lvl-group:not([open]){padding-bottom:4px}.lvl-group[open]>summary{border-bottom:1px solid #EEF3EF;margin-bottom:4px}
 .ordfold>summary{cursor:pointer;list-style:none}.ordfold>summary h2:before{content:"▸ ";color:#2E5A44}.ordfold[open]>summary h2:before{content:"▾ "}.ordfold[open]>summary{margin-bottom:8px}
+img.emo{width:1.2em;height:1.2em;vertical-align:-.22em;margin:0 .06em;display:inline-block;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+:is(button,.pill,h2,h3,.toggle-row,a):hover>img.emo{transform:scale(1.18) rotate(-8deg)}

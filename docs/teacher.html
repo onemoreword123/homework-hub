@@ -6,15 +6,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612252331">
-<link rel="modulepreload" href="js/config.js?v=202612252331">
+<link rel="modulepreload" href="js/db.js?v=202612252343">
+<link rel="modulepreload" href="js/config.js?v=202612252343">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612252331">
+<link rel="stylesheet" href="css/app.css?v=202612252343">
+<link rel="stylesheet" href="css/teacher.css?v=202612252343">
 </head>
-<body>
+<body class="cute">
 <header class="topbar"><div class="wrap wide">
   <span class="brand">OneMoreWord <span>Homework Hub</span> · Teacher</span>
   <span class="who" id="who"></span>
@@ -23,12 +24,13 @@
 
 <main class="wrap wide">
   <div class="classbar" id="classbar"></div>
+  <section class="hero t-hero" id="thero" hidden></section>
   <div class="tabs" id="tabs">
-    <button data-tab="progress" class="on">📊 Progress</button>
-    <button data-tab="topics">📚 Topics</button>
-    <button data-tab="games">🎮 Games</button>
-    <button data-tab="paper">📰 Paper</button>
-    <button data-tab="students">👥 Students</button>
+    <button data-tab="progress" class="on"><svg class="tic" viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2" fill="#F7C6D6" class="b1"/><rect x="13.5" y="11" width="5" height="16" rx="2" fill="#9ED89A" class="b2"/><rect x="22" y="6" width="5" height="21" rx="2" fill="#9CC3E6" class="b3"/><path d="M4 28h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Progress</button>
+    <button data-tab="topics"><svg class="tic" viewBox="0 0 32 32"><g class="bk"><rect x="6" y="6" width="9" height="21" rx="2.5" fill="#FFD66B" stroke="currentColor" stroke-width="2"/><rect x="17" y="9" width="9" height="18" rx="2.5" fill="#9ED89A" stroke="currentColor" stroke-width="2" class="bk2"/></g><path d="M9 11h3M20 14h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Topics</button>
+    <button data-tab="games"><svg class="tic" viewBox="0 0 32 32"><path d="M9 10h14a6 6 0 0 1 5.6 8.2l-1.4 4.2a3 3 0 0 1-5 1.1L19 21h-6l-3.2 2.5a3 3 0 0 1-5-1.1l-1.4-4.2A6 6 0 0 1 9 10z" fill="#D7C3F2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 14v5M7.5 16.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="15" r="1.6" fill="#E8609A" class="dot1"/><circle cx="24" cy="18" r="1.6" fill="#F7D774" class="dot2"/></svg>Games</button>
+    <button data-tab="paper"><svg class="tic" viewBox="0 0 32 32"><g class="pp"><rect x="6" y="6" width="17" height="21" rx="3" fill="#fff" stroke="currentColor" stroke-width="2"/><rect x="9" y="9.5" width="11" height="4" rx="1.2" fill="#F29BB0"/><path d="M9 17h6M9 21h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="16.5" y="16" width="4" height="3.4" rx="1" fill="#FFD66B"/><path d="M23 12h3v12a3 3 0 0 1-3 3" fill="#DCEBF7" stroke="currentColor" stroke-width="2"/></g></svg>Paper</button>
+    <button data-tab="students"><svg class="tic" viewBox="0 0 32 32"><g class="p1"><circle cx="12" cy="12" r="4.5" fill="#FFD9B3" stroke="currentColor" stroke-width="2"/><path d="M4.5 26a7.5 7.5 0 0 1 15 0z" fill="#9ED89A" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g><g class="p2"><circle cx="22" cy="13" r="3.8" fill="#FFD9B3" stroke="currentColor" stroke-width="2"/><path d="M17.5 26a6.5 6.5 0 0 1 11 0" fill="#9CC3E6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g></svg>Students</button>
   </div>
   <div id="pane"><p class="muted">Loading…</p></div>
 </main>
@@ -39,10 +41,12 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612252331";
-import { attachNotes } from "./js/notes.js?v=202612252331";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612252331";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612252331";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612252343";
+import { heroArt } from "./js/scenes.js?v=202612252343";
+import { watchEmoji } from "./js/emoji.js?v=202612252343";
+import { attachNotes } from "./js/notes.js?v=202612252343";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612252343";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612252343";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -51,6 +55,29 @@ const c = await sb();
 const pane = document.getElementById("pane");
 const index = await loadTopicIndex();
 const S = { classes: [], classId: localStorage.getItem("hh.class") || null, tab: "progress" };
+watchEmoji(document.body);
+
+/* ---------- welcome banner: greeting, season picture and what needs marking ---------- */
+async function heroBanner() {
+  const el = document.getElementById("thero"), k = cls();
+  if (!k) { el.hidden = true; return; }
+  const now = new Date(), h = now.getHours(), m = now.getMonth(), d = now.getDate();
+  const hi = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  const who = !profile.full_name || /^teacher$/i.test(profile.full_name) ? "OneMoreWord" : profile.full_name.split(" ")[0];
+  const fest = m === 11 && d >= 24 && d <= 26 ? "Merry Christmas 🎄 " : (m === 11 && d === 31) || (m === 0 && d === 1) ? "Happy New Year 🎆 " : "";
+  const chips = (r, w, st) => `<a href="#" data-go="progress"><span class="${r ? "" : "zero"}"><b>${r || "✓"}</b> ${r ? `recording${r === 1 ? "" : "s"} to mark` : "no recordings to mark"}</span></a>
+    <a href="#" data-go="progress"><span class="${w ? "" : "zero"}"><b>${w || "✓"}</b> ${w ? "writing to mark" : "no writing to mark"}</span></a>
+    <a href="#" data-go="paper"><span class="${st ? "" : "zero"}"><b>${st || "✓"}</b> ${st ? `stor${st === 1 ? "y" : "ies"} waiting` : "no stories waiting"}</span></a>`;
+  const draw = (inner) => { el.innerHTML = `<div class="hero-text"><div class="tag" style="align-self:flex-start">Teacher · ${esc(k.name)}${k.level ? " " + esc(k.level) : ""}</div><h2 class="festive">${hi}, ${esc(who)}!<i>${fest}Here's your class today.</i></h2><div class="t-today">${inner}</div></div>${heroArt()}`; el.hidden = false;
+    el.querySelectorAll("[data-go]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); document.querySelector(`#tabs [data-tab="${a.dataset.go}"]`)?.click(); })); };
+  if (el.dataset.cls !== S.classId) draw(""); el.dataset.cls = S.classId;
+  try {
+    const ids = must(await c.from("profiles").select("id").eq("class_id", S.classId).eq("role", "student")).map((x) => x.id);
+    const [sb2, st] = await Promise.all([ids.length ? c.from("submissions").select("recording_path,reviewed_at,writing_submitted_at,writing_reviewed_at").in("student_id", ids) : { data: [] }, c.from("mw_stories").select("id", { count: "exact", head: true }).eq("approved", false)]);
+    const subs = must(sb2);
+    draw(chips(subs.filter((x) => x.recording_path && !x.reviewed_at).length, subs.filter((x) => x.writing_submitted_at && !x.writing_reviewed_at).length, st.count || 0));
+  } catch (e) { draw(""); }
+}
 
 /* ---------- helpers ---------- */
 async function admin(action, payload) {
@@ -95,6 +122,7 @@ async function classData() {
 }
 
 async function render() {
+  heroBanner();
   if (!S.classId) { pane.innerHTML = `<div class="card"><p>No classes yet. Click “+ New class”.</p></div>`; return; }
   pane.innerHTML = `<p class="muted">Loading…</p>`;
   try {
