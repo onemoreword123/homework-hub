@@ -46,8 +46,8 @@ const S = {
 
 export function sceneFor(id = "") {
   const base = String(id).replace(/^(a2|b1m|b1p|b1|b2|ielts)-/, "").replace(/\d+$/, "");
-  const [tile, ink, draw] = S[{ "b1p-habits": "daily", "b1p-character": "personality" }[id]] || S[base] || S.default;
-  return `<div class="tile" style="background:${tile}"><svg class="scene" viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="${ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${draw()}</g></svg></div>`;
+  const [, , draw] = S[{ "b1p-habits": "daily", "b1p-character": "personality" }[id]] || S[base] || S.default;
+  return `<div class="tile"><svg class="scene" viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#2E5A44" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${draw()}</g></svg></div>`;
 }
 
 // Welcome banner art. Dec–6 Jan: frozen lake at dusk (lilac sky, moon, a girl skating round the lake, small falling snow).
