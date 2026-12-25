@@ -1,10 +1,10 @@
 // 📰 The Morning Word: short stories unlocked with keys. Loaded only when a student opens it.
 // Stories: mw_stories (cards) + mw_bodies (text, visible after unlocking). Keys: key_events via mw_keys / mw_unlock.
-import { mediaUrls } from "./db.js?v=202612251119";
-import { checkKeys } from "./keys.js?v=202612251119";
+import { mediaUrls } from "./db.js?v=202612251140";
+import { checkKeys } from "./keys.js?v=202612251140";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const LV = ["A2", "B1", "IELTS"];
+const LV = ["A2", "B1", "B2", "IELTS"]; // order = difficulty; the server gives the student's place in it
 const TZ = "Asia/Bangkok";
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: TZ }); // YYYY-MM-DD
 const fmt = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
@@ -22,6 +22,7 @@ export const ART = {
   tree: `<svg viewBox="0 0 120 90"><rect x="56" y="50" width="8" height="30" rx="3" fill="#8B5E3C"/><circle cx="60" cy="38" r="22" fill="#7FC37A" stroke="#2E5A44" stroke-width="3"/><circle cx="40" cy="50" r="13" fill="#A6D89B" stroke="#2E5A44" stroke-width="3"/><circle cx="82" cy="50" r="13" fill="#A6D89B" stroke="#2E5A44" stroke-width="3"/><circle cx="98" cy="18" r="8" fill="#F7D774"/></svg>`,
   phone: `<svg viewBox="0 0 120 90"><rect x="42" y="8" width="36" height="72" rx="8" fill="#fff" stroke="#5B4A8A" stroke-width="3"/><circle cx="54" cy="38" r="3" fill="#5B4A8A"/><circle cx="66" cy="38" r="3" fill="#5B4A8A"/><path d="M52 50h16" stroke="#5B4A8A" stroke-width="3" stroke-linecap="round"/><path d="M86 26q8 8 0 16M92 20q14 14 0 28" fill="none" stroke="#E8A93B" stroke-width="3" stroke-linecap="round"/></svg>`,
   bottle: `<svg viewBox="0 0 120 90"><rect x="52" y="8" width="16" height="10" rx="3" fill="#3C83C4"/><path d="M50 22h20l6 12v44a6 6 0 0 1-6 6H50a6 6 0 0 1-6-6V34z" fill="#D9EEF7" stroke="#2F5D8C" stroke-width="3"/><path d="M46 50h28" stroke="#2F5D8C" stroke-width="3"/><path d="M84 40l10-6 2 12" fill="none" stroke="#5FB37C" stroke-width="3" stroke-linecap="round"/></svg>`,
+  clock: `<svg viewBox="0 0 120 90"><circle cx="60" cy="46" r="30" fill="#fff" stroke="#1F3550" stroke-width="3"/><path d="M60 46V28M60 46l13 8" stroke="#1F3550" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="46" r="3.5" fill="#E8609A"/><path d="M36 18l-8-6M84 18l8-6" stroke="#1F3550" stroke-width="4" stroke-linecap="round"/><path d="M92 70q8-2 10 6" stroke="#F29BB0" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
   paper: `<svg viewBox="0 0 120 90"><rect x="30" y="14" width="52" height="62" rx="6" fill="#fff" stroke="#1F3550" stroke-width="3"/><rect x="38" y="22" width="36" height="9" rx="2" fill="#F29BB0"/><path d="M38 40h16M38 48h16M38 56h12" stroke="#1F3550" stroke-width="3" stroke-linecap="round"/><rect x="60" y="40" width="14" height="14" rx="2" fill="#FFD66B"/><path d="M82 26h8v42a8 8 0 0 1-8 8" fill="#DCEBF7" stroke="#1F3550" stroke-width="3"/></svg>`,
 };
 

@@ -1,6 +1,6 @@
 // Level 4 · Reactions as "Smooth talker": a neighbour says a line, three little doors on a seasonal hill carry three replies.
 // The right door opens and the pet hops through; ◀ Back looks at earlier rooms; after GOAL rooms the pet walks home, full, and sleeps.
-import { THEMES, TR, ICON } from "./walk.js?v=202612251119";
+import { THEMES, TR, ICON } from "./walk.js?v=202612251140";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

@@ -162,3 +162,27 @@ grant select on public.key_events, public.mw_stories, public.mw_bodies, public.m
 grant insert, update on public.mw_reads to authenticated;
 grant insert, update, delete on public.mw_stories, public.mw_bodies to authenticated;
 grant execute on function public.mw_today() to authenticated;
+
+-- B2 edition: A2 < B1 (B1, B1+) < B2 < IELTS
+alter table public.mw_stories drop constraint if exists mw_stories_level_check;
+alter table public.mw_stories add constraint mw_stories_level_check check (level in ('A2', 'B1', 'B2', 'IELTS'));
+create or replace function public.mw_level(uid uuid) returns int language sql stable security definer set search_path = public as $$
+  select case when c.level ilike 'A%' then 0 when c.level ilike 'B2%' then 2 when c.level ilike 'B%' then 1 else 3 end
+  from profiles p left join classes c on c.id = p.class_id where p.id = uid
+$$;
+create or replace function public.mw_unlock(p_story text) returns json language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); s mw_stories; cost int; bal int;
+begin
+  select * into s from mw_stories where id = p_story and approved and pub_date <= mw_today();
+  if s.id is null then raise exception 'Story not found'; end if;
+  if exists (select 1 from key_events where student_id = uid and kind = 'unlock' and ref = p_story) then
+    return json_build_object('ok', true, 'keys', (select coalesce(sum(delta), 0) from key_events where student_id = uid));
+  end if;
+  cost := case when (case s.level when 'A2' then 0 when 'B1' then 1 when 'B2' then 2 else 3 end) > mw_level(uid) then 3 else 1 end;
+  perform pg_advisory_xact_lock(hashtext(uid::text));
+  select coalesce(sum(delta), 0) into bal from key_events where student_id = uid;
+  if bal < cost then return json_build_object('ok', false, 'keys', bal, 'cost', cost); end if;
+  insert into key_events (student_id, kind, ref, delta, seen) values (uid, 'unlock', p_story, -cost, true);
+  return json_build_object('ok', true, 'keys', bal - cost, 'cost', cost);
+end $$;
+revoke all on function public.mw_level(uuid) from public, anon;
