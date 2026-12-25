@@ -1,7 +1,7 @@
 // 📰 The Morning Word: short stories unlocked with keys. Loaded only when a student opens it.
 // Stories: mw_stories (cards) + mw_bodies (text, visible after unlocking). Keys: key_events via mw_keys / mw_unlock.
-import { mediaUrls } from "./db.js?v=202612251151";
-import { checkKeys } from "./keys.js?v=202612251151";
+import { mediaUrls } from "./db.js?v=202612251312";
+import { checkKeys } from "./keys.js?v=202612251312";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const LV = ["A2", "B1", "B2", "IELTS"]; // order = difficulty; the server gives the student's place in it
@@ -62,7 +62,15 @@ const CSS = `
 .mw-modal .mbox{background:#fff;border-radius:22px;padding:18px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:8px;border:3px solid #F7C6D6}
 .mw-modal .art{height:110px;border-radius:14px;display:grid;place-items:center}.mw-modal .art svg{height:90px}.mw-modal h3{font:700 21px Fraunces,serif;margin:0}.mw-modal p{margin:0;color:#55665B}
 .mw-modal .row2{display:flex;gap:8px;justify-content:center}
-#mw .top{display:flex;align-items:center;gap:10px;margin:14px 0 10px}#mw .top .ghost{white-space:nowrap;flex:none}#mw .top h2{font:700 22px Fraunces,serif;color:var(--blue);margin:0}
+#mw .top{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
+#mw .clip{background:#FFFDF7;border:1px solid #E8DFC9;border-radius:6px;padding:22px 28px;box-shadow:0 14px 30px -22px rgba(0,0,0,.5);background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(0,0,0,.018) 31px 32px)}
+#mw .cmh{display:flex;justify-content:space-between;align-items:end;border-bottom:3px double #2E3A33;padding-bottom:6px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#7A6E5A}#mw .cmh b{font:700 26px Fraunces,serif;text-transform:none;letter-spacing:0;color:#22302A}
+#mw .chd{text-align:center;padding:16px 0 10px}#mw .ckick{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#B0587E}#mw .chd h2{font:700 40px/1.1 Fraunces,serif;margin:6px 0;color:#1C2620}#mw .chd p{margin:0 auto;max-width:620px;font-style:italic;color:#5E5A50}
+#mw .cfig{margin:8px 0 14px;border-radius:10px;padding:12px;display:grid;place-items:center;border:1px solid rgba(0,0,0,.06)}#mw .cfig svg{height:170px;max-width:100%;animation:mw-bob 3.2s ease-in-out infinite}@keyframes mw-bob{50%{transform:translateY(-5px)}}
+#mw .cfig figcaption{font-size:12.5px;color:#5E5A50;font-style:italic;background:rgba(255,255,255,.7);border-radius:999px;padding:3px 12px;margin-top:4px}
+#mw .clip .panel{background:none;box-shadow:none;padding:6px 0 0;border-radius:0}
+#mw .clip .text{columns:2;column-gap:34px;column-rule:1px solid #E8DFC9;font-size:17px}
+#mw .clip .text p:first-child:first-letter{float:left;font:700 64px/.85 Fraunces,serif;color:#8C2550;margin:6px 10px 0 0}#mw .top .ghost{white-space:nowrap;flex:none}#mw .top h2{font:700 22px Fraunces,serif;color:var(--blue);margin:0}
 #mw .steps{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}#mw .steps button{flex:1;min-width:max-content;min-height:42px;font-size:13.5px;background:#fff;color:#6B7A71;border:2px solid #E3EAE2;box-shadow:none}
 #mw .steps button[aria-current=true]{background:#2E5A44;color:#fff;border-color:#2E5A44}#mw .steps button.ok{color:#2E8A4F;border-color:#BFE3C9}#mw .steps button.ok:before{content:"✓ "}
 #mw .panel{background:#fff;border-radius:22px;box-shadow:0 10px 30px -22px rgba(0,0,0,.45);padding:18px}
@@ -88,7 +96,7 @@ const CSS = `
 #mw .saved{font-size:13px;min-height:1em;color:#2E8A4F}
 #mw .mwfact{background:linear-gradient(135deg,#FFF3D1,#FDE4EC);border-radius:22px;padding:20px;text-align:center}#mw .mwfact h3{color:var(--pinkd);font:700 24px Fraunces,serif;margin:6px 0}#mw .mwfact .big{font-size:18px;font-weight:700;margin:10px auto;max-width:520px;line-height:1.5}
 #mw .nav{display:flex;justify-content:space-between;margin-top:14px;gap:8px}
-@media(max-width:700px){#mw .story.lead{display:flex}#mw .story.lead .art{height:140px}#mw .mast{grid-template-columns:1fr}#mw .mast h1{font-size:28px}#mw .mast .ed{display:none}#mw .mast .dt{text-align:center}#mw .wallet{flex-direction:column;align-items:flex-start;gap:4px}#mw .story h3{font-size:16.5px}#mw .story.lead h3{font-size:22px}#mw .text{font-size:16.5px}#mw .w{flex-wrap:wrap}#mw .w .t{min-width:0}#mw .steps button{font-size:12.5px;padding:4px 10px}#mw .top .ghost{white-space:nowrap;flex:none}#mw .top h2{font-size:18px}}
+@media(max-width:700px){#mw .story.lead{display:flex}#mw .story.lead .art{height:140px}#mw .mast{grid-template-columns:1fr}#mw .mast h1{font-size:28px}#mw .mast .ed{display:none}#mw .mast .dt{text-align:center}#mw .wallet{flex-direction:column;align-items:flex-start;gap:4px}#mw .story h3{font-size:16.5px}#mw .story.lead h3{font-size:22px}#mw .text{font-size:16.5px}#mw .w{flex-wrap:wrap}#mw .clip{padding:16px}#mw .chd h2{font-size:28px}#mw .clip .text{columns:1}#mw .cmh span{display:none}#mw .cmh{justify-content:center}#mw .cfig svg{height:130px}#mw .w .t{min-width:0}#mw .steps button{font-size:12.5px;padding:4px 10px}#mw .top .ghost{white-space:nowrap;flex:none}#mw .top h2{font-size:18px}}
 @media(max-width:480px){#mw .front{grid-template-columns:1fr}#mw .story.lead{grid-column:auto}#mw .story:nth-child(even){border-left:0}}`;
 
 export async function playPaper(main, { c, user, petName = "your pet" }) {
@@ -176,7 +184,12 @@ export async function playPaper(main, { c, user, petName = "your pet" }) {
     const kwRe = new RegExp(`\\b(${Object.keys(B.kw).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length).join("|")})\\b`, "gi");
     const kwKey = (m) => Object.keys(B.kw).find((k) => k.toLowerCase() === m.toLowerCase());
 
-    root.innerHTML = `<div class="top"><button type="button" class="ghost" data-back>← Front page</button><h2>${esc(s.title)}</h2></div><div class="steps"></div><div class="panel"></div><div class="nav"><button type="button" class="ghost" data-prev>◀ Back</button><button type="button" class="primary" data-next>Next ▶</button></div>`;
+    root.innerHTML = `<div class="top"><button type="button" class="ghost" data-back>← Front page</button></div>
+      <article class="clip"><div class="cmh"><span>${new Date(s.pub_date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span><b>The Morning Word</b><span>${esc(s.level)} edition</span></div>
+        <header class="chd"><span class="ckick">${esc(s.kicker)}</span><h2>${esc(s.title)}</h2><p>${esc(s.teaser)}</p></header>
+        <figure class="cfig" style="background:${esc(s.bg)}">${ART[s.art] || ART.paper}${B.caption ? `<figcaption>${esc(B.caption)}</figcaption>` : ""}</figure>
+        <div class="steps"></div><div class="panel"></div>
+        <div class="nav"><button type="button" class="ghost" data-prev>◀ Back</button><button type="button" class="primary" data-next>Next ▶</button></div></article>`;
     const pnl = root.querySelector(".panel"), stepsEl = root.querySelector(".steps");
     root.querySelector("[data-back]").onclick = () => { stop(); front(); scrollTo(0, 0); };
     root.querySelector("[data-prev]").onclick = () => { stop(); step = Math.max(0, step - 1); render(); };
