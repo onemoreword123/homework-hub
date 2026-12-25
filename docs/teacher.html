@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612251002">
-<link rel="modulepreload" href="js/config.js?v=202612251002">
+<link rel="modulepreload" href="js/db.js?v=202612251119">
+<link rel="modulepreload" href="js/config.js?v=202612251119">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612251002">
+<link rel="stylesheet" href="css/app.css?v=202612251119">
 </head>
 <body>
 <header class="topbar"><div class="wrap wide">
@@ -27,6 +27,7 @@
     <button data-tab="progress" class="on">📊 Progress</button>
     <button data-tab="topics">📚 Topics</button>
     <button data-tab="games">🎮 Games</button>
+    <button data-tab="paper">📰 Paper</button>
     <button data-tab="students">👥 Students</button>
     <button data-tab="slides">🎞 Slides</button>
   </div>
@@ -39,10 +40,10 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612251002";
-import { attachNotes } from "./js/notes.js?v=202612251002";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612251002";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612251002";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612251119";
+import { attachNotes } from "./js/notes.js?v=202612251119";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612251119";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612251119";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -103,7 +104,52 @@ async function render() {
     if (S.tab === "topics") await topics();
     if (S.tab === "students") await students();
     if (S.tab === "games") await games();
+    if (S.tab === "paper") await paper();
   } catch (e) { pane.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
+}
+
+/* ---------- 📰 The Morning Word: approve stories, see keys and students' notes ---------- */
+async function paper() {
+  const [st, rd, ev, pr] = await Promise.all([
+    c.from("mw_stories").select("*").order("level").order("pub_date"),
+    c.from("mw_reads").select("student_id,story_id,notes,done_at,updated_at").order("updated_at", { ascending: false }).limit(500),
+    c.from("key_events").select("student_id,kind,ref,delta,created_at").limit(20000),
+    c.from("profiles").select("id,full_name").eq("class_id", S.classId).eq("role", "student").order("full_name"),
+  ]);
+  const stories = must(st), reads = must(rd), events = must(ev), students = must(pr);
+  const mine = new Set(students.map((s) => s.id)), name = Object.fromEntries(students.map((s) => [s.id, s.full_name]));
+  const byId = Object.fromEntries(stories.map((s) => [s.id, s]));
+  const unlocks = {}; events.filter((e) => e.kind === "unlock").forEach((e) => (unlocks[e.ref] = (unlocks[e.ref] || 0) + 1));
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+  const status = (s) => !s.approved ? `<span class="pill warn">Hidden · not approved</span>` : s.pub_date > today ? `<span class="pill">Approved · comes out ${fmtDate(s.pub_date)}</span>` : `<span class="pill ok">Live</span>`;
+  const rows = stories.map((s) => `<tr><td><b>${esc(s.level)}</b></td><td><input type="date" value="${s.pub_date}" data-date="${esc(s.id)}" style="min-height:34px"></td>
+    <td><a href="#" data-prev="${esc(s.id)}">${esc(s.title)}</a></td><td>${status(s)}</td><td>${unlocks[s.id] || 0}</td>
+    <td><label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" data-ok="${esc(s.id)}" ${s.approved ? "checked" : ""}> Approve</label></td></tr>`).join("");
+  // keys in this class
+  const kk = {}; events.filter((e) => mine.has(e.student_id)).forEach((e) => { const k = (kk[e.student_id] ||= { earn: 0, spent: 0, open: 0 }); if (e.delta > 0) k.earn += e.delta; else { k.spent -= e.delta; k.open++; } });
+  const keyRows = students.map((s) => { const k = kk[s.id] || { earn: 0, spent: 0, open: 0 }; return `<tr><td>${esc(s.full_name)}</td><td><b>${k.earn - k.spent}</b> 🔑</td><td>${k.earn}</td><td>${k.open}</td><td>${reads.filter((r) => r.student_id === s.id && r.done_at).length}</td></tr>`; }).join("");
+  // notes from this class
+  const notes = reads.filter((r) => mine.has(r.student_id) && (r.notes || []).some((x) => x && x.trim()));
+  const noteCards = notes.map((r) => { const s = byId[r.story_id], b = (r.notes || []); return `<div class="card" style="margin:8px 0;padding:12px 14px"><div class="small muted">${esc(name[r.student_id] || "")} · ${esc(s?.title || r.story_id)} · ${fmtDate(r.updated_at)}</div>
+    ${[0, 1].map((i) => b[i]?.trim() ? `<p style="margin:6px 0"><b>${i ? "Wants to share:" : "Answer:"}</b> ${esc(b[i])}</p>` : "").join("")}</div>`; }).join("");
+  pane.innerHTML = `<div class="card"><h2>📰 The Morning Word · stories</h2>
+    <p class="small muted">Students only see a story once it is <b>approved</b> and its date has come. Click a title to read it. Change the date to move it (2 a week per level: Monday and Thursday).</p>
+    <div class="grid-wrap"><table class="t"><tr><th>Level</th><th>Comes out</th><th>Story</th><th>Status</th><th>Unlocked by</th><th></th></tr>${rows}</table></div></div>
+    <div class="card"><h2>🔑 Keys · ${esc(cls().name)}</h2><p class="small muted">1 key each: first visit, homework exercises, recording, writing, a full pet game round (max 2 a day). Stories cost 1 key, or 3 for a higher level.</p>
+    ${students.length ? `<div class="grid-wrap"><table class="t"><tr><th>Student</th><th>Keys now</th><th>Earned</th><th>Stories unlocked</th><th>Stories finished</th></tr>${keyRows}</table></div>` : `<p class="muted">No students yet.</p>`}</div>
+    <div class="card"><h2>📝 Notes · ${esc(cls().name)}</h2>${noteCards || `<p class="muted">No notes yet. They appear here when students write in “My notes”.</p>`}</div>`;
+  pane.querySelectorAll("[data-ok]").forEach((b) => (b.onchange = async () => { const { error } = await c.from("mw_stories").update({ approved: b.checked }).eq("id", b.dataset.ok); if (error) { alert(error.message); b.checked = !b.checked; } else { toast(b.checked ? "Approved ✓" : "Hidden from students"); paper(); } }));
+  pane.querySelectorAll("[data-date]").forEach((d) => (d.onchange = async () => { const { error } = await c.from("mw_stories").update({ pub_date: d.value }).eq("id", d.dataset.date); if (error) alert(error.message); else { toast("Date saved"); paper(); } }));
+  pane.querySelectorAll("[data-prev]").forEach((a) => (a.onclick = async (e) => {
+    e.preventDefault(); const s = byId[a.dataset.prev]; openDrawer(s.title);
+    const { data } = await c.from("mw_bodies").select("body").eq("story_id", s.id).maybeSingle(); const B = data?.body;
+    if (!B) { dbody.innerHTML = `<p class="muted">No text yet.</p>`; return; }
+    dbody.innerHTML = `<p class="small muted">${esc(s.level)} · ${esc(s.kicker)} · ${s.minutes} min · ${fmtDate(s.pub_date)}</p><p><i>${esc(s.teaser)}</i></p>
+      ${B.paras.map((p) => `<p>${p.map((x) => esc(x[0])).join(" ")}</p>`).join("")}
+      <h3>Key words</h3><table class="t">${Object.entries(B.kw).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(v[0])}<br><i class="small">${esc(v[2])}</i></td><td>${esc(v[1])}</td></tr>`).join("")}</table>
+      <h3>Check</h3><ol>${B.quiz.map(([q, o, ans, why]) => `<li><b>${esc(q)}</b><br>${o.map((x, i) => i === ans ? `<b style="color:#1F7A45">✓ ${esc(x)}</b>` : esc(x)).join(" · ")}<br><span class="small muted">${esc(why)}</span></li>`).join("")}</ol>
+      <h3>My notes question</h3><p>${esc(B.notesQ)}</p><h3>New fact</h3><p>${esc(B.fact)}</p>`;
+  }));
 }
 
 /* ---------- games: who plays Feed your pet ---------- */
