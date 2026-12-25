@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612251322">
-<link rel="modulepreload" href="js/config.js?v=202612251322">
+<link rel="modulepreload" href="js/db.js?v=202612251323">
+<link rel="modulepreload" href="js/config.js?v=202612251323">
 <title>OneMoreWord Homework Hub</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612251322">
+<link rel="stylesheet" href="css/app.css?v=202612251323">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -23,15 +23,15 @@
 <main class="wrap" id="main"><p class="muted" style="padding:30px 0">Loading…</p></main>
 
 <script type="module">
-import { PET_ON } from "./js/config.js?v=202612251322";
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612251322";
-import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612251322";
-import { renderRecording } from "./js/recorder.js?v=202612251322";
-import { feedbackView } from "./js/feedback.js?v=202612251322";
-import { celebrate } from "./js/fx.js?v=202612251322";
-import { checkKeys } from "./js/keys.js?v=202612251322";
-import { protectPage } from "./js/protect.js?v=202612251322";
-import { sceneFor, heroArt } from "./js/scenes.js?v=202612251322";
+import { PET_ON } from "./js/config.js?v=202612251323";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612251323";
+import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202612251323";
+import { renderRecording } from "./js/recorder.js?v=202612251323";
+import { feedbackView } from "./js/feedback.js?v=202612251323";
+import { celebrate } from "./js/fx.js?v=202612251323";
+import { checkKeys } from "./js/keys.js?v=202612251323";
+import { protectPage } from "./js/protect.js?v=202612251323";
+import { sceneFor, heroArt } from "./js/scenes.js?v=202612251323";
 protectPage();
 
 const main = document.getElementById("main");
@@ -57,7 +57,7 @@ async function list() {
   const topics = courseOrder(index, open).map((o) => index.find((t) => t.id === o.topic_id)).filter(Boolean).reverse(); // this class's course order, latest lesson first
   const openedAt = Object.fromEntries((open || []).map((o) => [o.topic_id, new Date(o.opened_at)]));
   const isNew = (id) => Date.now() - (openedAt[id] || 0) < 3 * 24 * 3600 * 1000;
-  main.innerHTML = `<section class="hero"><div class="hero-text"><div class="tag" style="align-self:flex-start">${esc(cls?.name || "")} ${cls?.level ? "· " + esc(cls.level) : ""}</div><h2>Hi ${esc(profile.full_name.split(" ")[0])}!</h2>${petBanner()}</div>${heroArt()}</section>${todayCard(topics, subs)}${paperButton()}
+  main.innerHTML = `<section class="hero"><div class="hero-text"><div class="tag" style="align-self:flex-start">${esc(cls?.name || "")} ${cls?.level ? "· " + esc(cls.level) : ""}</div><h2>Hi ${esc(profile.full_name.split(" ")[0])}!</h2></div>${heroArt()}</section>${todayCard(topics, subs)}${paperButton()}
     ${topics.length ? `<div class="topics">${topics.map((t) => {
       const s = subs[t.id] || {};
       const hasHw = t.homework !== false;
@@ -123,11 +123,12 @@ async function fillToday() {
   if (s && eye) { const fresh = (Date.now() - new Date(s.pub_date)) / 864e5 < 3; eye.innerHTML = `${fresh ? `<b class="newb">New</b> ` : ""}${new Date(s.pub_date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}`; }
   if (s && !(un || []).some((u) => u.ref === s.id) && (Date.now() - new Date(s.pub_date)) / 864e5 < 7)
     box.querySelector(".trows").insertAdjacentHTML("afterbegin", todayRow("story", "paper", "#EEF5FB", "A new story is out!", `"${esc(s.title)}" · ${s.minutes} min read`, "Read", "blue", "#/paper"));
-  if (w.gameToday >= 2) box.querySelector('[data-row="game"]')?.remove();
+  const g = box.querySelector('[data-row="game"] .ttx span');
+  if (g && w.gameToday >= 2) g.textContent = "Today's 2 game keys collected · play for fun";
   box.querySelector(".tdone").hidden = !!box.querySelector(".tdi");
 }
 async function paperPage() {
-  const P = await import("./js/paper.js?v=202612251322");
+  const P = await import("./js/paper.js?v=202612251323");
   await P.playPaper(main, { c, user, petName: petInfo().name || "your pet" });
 }
 
@@ -157,7 +158,7 @@ function petBanner() {
   return `<a class="pet-cta" href="#/pet"><span class="pet-ic">${miniPet(p?.id || "bud")}</span><span class="pet-txt"><b>${p?.name ? `Feed ${esc(p.name)}!` : "Feed your pet!"}</b><small>Listen and type your lesson words</small></span><span class="pet-go">Play <span aria-hidden="true">▸</span></span></a>`;
 }
 async function petPage() {
-  const P = await import("./js/pet.js?v=202612251322");
+  const P = await import("./js/pet.js?v=202612251323");
   await P.playPet(main, gameCtx);
 }
 
@@ -167,7 +168,7 @@ const gameCtx = {
   c, user,
   get level() { return cls?.level || ""; }, // class level picks the Reactions set (A2 or B1)
   words: () => (wordsP ||= (async () => {
-    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/words.js?v=202612251322")]);
+    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/words.js?v=202612251323")]);
     const ids = courseOrder(index, open).map((o) => o.topic_id).reverse();
     return G.loadWords(ids, index);
   })()),
