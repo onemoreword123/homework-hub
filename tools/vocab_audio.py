@@ -12,6 +12,7 @@ def spoken(term):
     t = re.sub(r"\s*\(=[^)]*\)", "", t)                 # glosses like (= learn a skill) are for reading, not saying
     t = re.sub(r"\s*/\s*(V-ing|N|adj)\b", "", t)        # "+ N / V-ing": grammar labels
     t = t.replace("→", ",")
+    t = re.sub(r"\+\s*(food/drink|place|social media|person|amount|time/place)\b", "", t)  # placeholder words
     t = re.sub(r"\bsth\b", "something", t); t = re.sub(r"\bsb's\b", "somebody's", t); t = re.sub(r"\bsb\b", "somebody", t)
     t = re.sub(r"\+\s*(V-ing|V \(past\)|V|N|clause|number|adj|time)\b", "", t)
     t = t.replace("(", "").replace(")", "").replace("…", "").replace("...", "").replace(" / ", ". ")
