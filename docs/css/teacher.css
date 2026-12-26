@@ -101,3 +101,8 @@ body.cute .tabs button.on{background:linear-gradient(135deg,#4C8A68,#2E5A44);col
 .classbar [data-id]:hover .ctip{opacity:1;transform:translateX(-50%)}
 @media (hover:none){.ctip{display:none}}
 .classbar{position:relative;z-index:30}
+
+.cbadges{pointer-events:auto}.cbadge[data-red]{cursor:pointer}.cbadge[data-red]:hover{transform:scale(1.15)}
+.redpop{position:fixed;inset:0;background:rgba(31,61,46,.35);z-index:100;display:grid;place-items:center;padding:16px;animation:cu-up .25s ease both}
+.redcard{background:#fff;border-radius:26px;padding:22px 24px;width:min(520px,100%);max-height:80vh;overflow:auto;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+.redcard h3{margin:0 0 4px}.reditem{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:16px;background:#F8FBF7;margin:6px 0}

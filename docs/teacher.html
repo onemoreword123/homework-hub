@@ -6,14 +6,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612261143">
-<link rel="modulepreload" href="js/config.js?v=202612261143">
+<link rel="modulepreload" href="js/db.js?v=202612261147">
+<link rel="modulepreload" href="js/config.js?v=202612261147">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612261143">
-<link rel="stylesheet" href="css/teacher.css?v=202612261143">
+<link rel="stylesheet" href="css/app.css?v=202612261147">
+<link rel="stylesheet" href="css/teacher.css?v=202612261147">
 </head>
 <body class="cute">
 <header class="topbar"><div class="wrap wide">
@@ -42,12 +42,12 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612261143";
-import { heroArt } from "./js/scenes.js?v=202612261143";
-import { watchEmoji } from "./js/emoji.js?v=202612261143";
-import { attachNotes } from "./js/notes.js?v=202612261143";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612261143";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612261143";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612261147";
+import { heroArt } from "./js/scenes.js?v=202612261147";
+import { watchEmoji } from "./js/emoji.js?v=202612261147";
+import { attachNotes } from "./js/notes.js?v=202612261147";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612261147";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612261147";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -74,9 +74,10 @@ async function heroBanner() {
   if (el.dataset.cls !== S.classId) draw(""); el.dataset.cls = S.classId;
   try {
     const ids = must(await c.from("profiles").select("id").eq("class_id", S.classId).eq("role", "student")).map((x) => x.id);
-    const [sb2, st] = await Promise.all([ids.length ? c.from("submissions").select("recording_path,recording_submitted_at,reviewed_at,writing_submitted_at,writing_reviewed_at").in("student_id", ids) : { data: [] }, c.from("mw_stories").select("id", { count: "exact", head: true }).eq("approved", false)]);
+    const [sb2, st] = await Promise.all([ids.length ? c.from("submissions").select("id,recording_path,recording_submitted_at,reviewed_at,writing_submitted_at,writing_reviewed_at").in("student_id", ids) : { data: [] }, c.from("mw_stories").select("id", { count: "exact", head: true }).eq("approved", false)]);
     const subs = must(sb2);
-    draw(chips(subs.filter(toMarkRec).length, subs.filter(toMarkWr).length, st.count || 0));
+    const g = dismissed();
+    draw(chips(subs.filter((x) => toMarkRec(x) && !g.has(recKey(x))).length, subs.filter((x) => toMarkWr(x) && !g.has(wrKey(x))).length, st.count || 0));
   } catch (e) { draw(""); }
 }
 
@@ -98,20 +99,28 @@ const toMarkRec = (x) => x.recording_path && (!x.reviewed_at || (x.recording_sub
 const toMarkWr = (x) => x.writing_submitted_at && (!x.writing_reviewed_at || x.writing_reviewed_at < x.writing_submitted_at);
 const seenMap = () => { try { return JSON.parse(localStorage.getItem("hh.seen") || "{}"); } catch { return {}; } };
 function markSeen(id) { const m = seenMap(); m[id] = new Date().toISOString(); try { localStorage.setItem("hh.seen", JSON.stringify(m)); } catch {} }
+const dismissed = () => { try { return new Set(JSON.parse(localStorage.getItem("hh.dismiss") || "[]")); } catch { return new Set(); } };
+const saveDismiss = (set) => { try { localStorage.setItem("hh.dismiss", JSON.stringify([...set].slice(-2000))); } catch {} };
+const recKey = (x) => `${x.id}:rec:${x.recording_submitted_at || ""}`, wrKey = (x) => `${x.id}:wr:${x.writing_submitted_at || ""}`;
+let BADGE_ITEMS = {};
 async function classBadges() {
   try {
     markSeen(S.classId);
-    const seen = seenMap(), week = new Date(Date.now() - 7 * 864e5).toISOString();
+    const seen = seenMap(), week = new Date(Date.now() - 7 * 864e5).toISOString(), gone = dismissed();
     const since = (k) => seen[k] || week;
     const oldest = S.classes.map((k) => since(k.id)).sort()[0] || week;
     const [pr, sb, gs, rd] = await Promise.all([
-      c.from("profiles").select("id,class_id").eq("role", "student"),
-      c.from("submissions").select("student_id,recording_path,recording_submitted_at,reviewed_at,writing_submitted_at,writing_reviewed_at").or("recording_path.not.is.null,writing_submitted_at.not.is.null"),
+      c.from("profiles").select("id,class_id,full_name").eq("role", "student"),
+      c.from("submissions").select("id,student_id,topic_id,recording_path,recording_submitted_at,reviewed_at,writing_submitted_at,writing_reviewed_at").or("recording_path.not.is.null,writing_submitted_at.not.is.null"),
       c.from("game_scores").select("student_id,created_at,complete").gt("created_at", oldest),
       c.from("mw_reads").select("student_id,done_at").gt("done_at", oldest)]);
-    const home = {}; must(pr).forEach((x) => (home[x.id] = x.class_id));
+    const home = {}, names = {}; must(pr).forEach((x) => { home[x.id] = x.class_id; names[x.id] = x.full_name; });
     const B = {}; const b = (k) => (B[k] ||= { rec: 0, wr: 0, game: 0, read: 0 });
-    must(sb).forEach((x) => { const k = home[x.student_id]; if (!k) return; if (toMarkRec(x)) b(k).rec++; if (toMarkWr(x)) b(k).wr++; });
+    BADGE_ITEMS = {};
+    const add = (k, item) => (BADGE_ITEMS[k] ||= []).push(item);
+    must(sb).forEach((x) => { const k = home[x.student_id]; if (!k) return;
+      if (toMarkRec(x) && !gone.has(recKey(x))) { b(k).rec++; add(k, { key: recKey(x), who: names[x.student_id], topic: x.topic_id, kind: "🎤 Recording", at: x.recording_submitted_at }); }
+      if (toMarkWr(x) && !gone.has(wrKey(x))) { b(k).wr++; add(k, { key: wrKey(x), who: names[x.student_id], topic: x.topic_id, kind: "✍️ Writing", at: x.writing_submitted_at }); } });
     must(gs).forEach((x) => { const k = home[x.student_id]; if (k && x.complete !== false && x.created_at > since(k)) b(k).game++; });
     must(rd).forEach((x) => { const k = home[x.student_id]; if (k && x.done_at > since(k)) b(k).read++; });
     const pl = (n, w, ws) => `${n} ${n === 1 ? w : ws}`;
@@ -119,10 +128,26 @@ async function classBadges() {
       const v = B[btn.dataset.id] || { rec: 0, wr: 0, game: 0, read: 0 }, red = v.rec + v.wr, blue = v.game + v.read;
       const tip = [v.rec && `🎤 ${pl(v.rec, "recording", "recordings")} to mark`, v.wr && `✍️ ${v.wr} writing to mark`, v.game && `🎮 ${pl(v.game, "game round", "game rounds")} played`, v.read && `📰 ${pl(v.read, "story", "stories")} read`].filter(Boolean);
       btn.querySelector(".cbadges")?.remove(); btn.querySelector(".ctip")?.remove();
-      if (red || blue) btn.insertAdjacentHTML("beforeend", `<span class="cbadges">${red ? `<b class="cbadge${red >= 3 ? " ping" : ""}">${red}</b>` : ""}${blue ? `<b class="cbadge blue">${blue}</b>` : ""}</span>`);
-      btn.insertAdjacentHTML("beforeend", `<i class="ctip">${tip.join("<br>") || "✓ Nothing new"}</i>`);
+      if (red || blue) btn.insertAdjacentHTML("beforeend", `<span class="cbadges">${red ? `<b class="cbadge${red >= 3 ? " ping" : ""}" data-red="${btn.dataset.id}" title="Click to see or dismiss">${red}</b>` : ""}${blue ? `<b class="cbadge blue">${blue}</b>` : ""}</span>`);
+      btn.insertAdjacentHTML("beforeend", `<i class="ctip">${tip.join("<br>") || "✓ Nothing new"}${red ? `<br><span style="opacity:.7">Click the red number to dismiss</span>` : ""}</i>`);
     });
+    document.querySelectorAll("#classbar [data-red]").forEach((r) => (r.onclick = (e) => { e.stopPropagation(); redList(r.dataset.red); }));
   } catch (e) { console.warn("badges", e); }
+}
+function redList(classId) {
+  const k = S.classes.find((x) => x.id === classId), items = BADGE_ITEMS[classId] || [];
+  document.querySelector(".redpop")?.remove();
+  const box = document.createElement("div"); box.className = "redpop";
+  box.innerHTML = `<div class="redcard"><h3>${esc(k?.name || "")} · to mark</h3>
+    <p class="small muted">Dismiss anything you've already marked or don't need to. It comes back only if the student sends something new.</p>
+    ${items.map((it, i) => `<div class="reditem"><div><b>${esc(it.who || "Student")}</b> · ${esc(topicMeta(it.topic).title)}<br><span class="small muted">${it.kind} · sent ${it.at ? fmtDate(it.at) : ""}</span></div><button class="ghost sm" data-dis="${i}">Dismiss</button></div>`).join("")}
+    <div class="submitbar"><button class="ghost sm" id="redclose">Close</button><button class="sm" id="redall">Dismiss all</button></div></div>`;
+  document.body.append(box);
+  const done = (keys) => { const g = dismissed(); keys.forEach((x) => g.add(x)); saveDismiss(g); box.remove(); classBadges(); if (S.classId === classId) heroBanner(); };
+  box.querySelectorAll("[data-dis]").forEach((b) => (b.onclick = () => done([items[+b.dataset.dis].key])));
+  box.querySelector("#redall").onclick = () => done(items.map((x) => x.key));
+  box.querySelector("#redclose").onclick = () => box.remove();
+  box.onclick = (e) => { if (e.target === box) box.remove(); };
 }
 
 /* ---------- classes ---------- */
