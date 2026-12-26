@@ -6,14 +6,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612252347">
-<link rel="modulepreload" href="js/config.js?v=202612252347">
+<link rel="modulepreload" href="js/db.js?v=202612261143">
+<link rel="modulepreload" href="js/config.js?v=202612261143">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612252347">
-<link rel="stylesheet" href="css/teacher.css?v=202612252347">
+<link rel="stylesheet" href="css/app.css?v=202612261143">
+<link rel="stylesheet" href="css/teacher.css?v=202612261143">
 </head>
 <body class="cute">
 <header class="topbar"><div class="wrap wide">
@@ -42,12 +42,12 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612252347";
-import { heroArt } from "./js/scenes.js?v=202612252347";
-import { watchEmoji } from "./js/emoji.js?v=202612252347";
-import { attachNotes } from "./js/notes.js?v=202612252347";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612252347";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202612252347";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202612261143";
+import { heroArt } from "./js/scenes.js?v=202612261143";
+import { watchEmoji } from "./js/emoji.js?v=202612261143";
+import { attachNotes } from "./js/notes.js?v=202612261143";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202612261143";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202612261143";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -74,9 +74,9 @@ async function heroBanner() {
   if (el.dataset.cls !== S.classId) draw(""); el.dataset.cls = S.classId;
   try {
     const ids = must(await c.from("profiles").select("id").eq("class_id", S.classId).eq("role", "student")).map((x) => x.id);
-    const [sb2, st] = await Promise.all([ids.length ? c.from("submissions").select("recording_path,reviewed_at,writing_submitted_at,writing_reviewed_at").in("student_id", ids) : { data: [] }, c.from("mw_stories").select("id", { count: "exact", head: true }).eq("approved", false)]);
+    const [sb2, st] = await Promise.all([ids.length ? c.from("submissions").select("recording_path,recording_submitted_at,reviewed_at,writing_submitted_at,writing_reviewed_at").in("student_id", ids) : { data: [] }, c.from("mw_stories").select("id", { count: "exact", head: true }).eq("approved", false)]);
     const subs = must(sb2);
-    draw(chips(subs.filter((x) => x.recording_path && !x.reviewed_at).length, subs.filter((x) => x.writing_submitted_at && !x.writing_reviewed_at).length, st.count || 0));
+    draw(chips(subs.filter(toMarkRec).length, subs.filter(toMarkWr).length, st.count || 0));
   } catch (e) { draw(""); }
 }
 
@@ -93,6 +93,38 @@ const topicMeta = (id) => index.find((t) => t.id === id) || { id, title: id, emo
 const slug = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "");
 const genPass = () => { const w = ["sun", "tea", "cat", "sky", "map", "pen", "owl", "fig", "jam", "kite", "leaf", "moon", "star", "wave"]; return w[Math.floor(Math.random() * w.length)] + (1000 + Math.floor(Math.random() * 9000)); };
 
+/* ---------- class badges: red = to mark, blue = new games/stories since you last opened the class ---------- */
+const toMarkRec = (x) => x.recording_path && (!x.reviewed_at || (x.recording_submitted_at && x.reviewed_at < x.recording_submitted_at));
+const toMarkWr = (x) => x.writing_submitted_at && (!x.writing_reviewed_at || x.writing_reviewed_at < x.writing_submitted_at);
+const seenMap = () => { try { return JSON.parse(localStorage.getItem("hh.seen") || "{}"); } catch { return {}; } };
+function markSeen(id) { const m = seenMap(); m[id] = new Date().toISOString(); try { localStorage.setItem("hh.seen", JSON.stringify(m)); } catch {} }
+async function classBadges() {
+  try {
+    markSeen(S.classId);
+    const seen = seenMap(), week = new Date(Date.now() - 7 * 864e5).toISOString();
+    const since = (k) => seen[k] || week;
+    const oldest = S.classes.map((k) => since(k.id)).sort()[0] || week;
+    const [pr, sb, gs, rd] = await Promise.all([
+      c.from("profiles").select("id,class_id").eq("role", "student"),
+      c.from("submissions").select("student_id,recording_path,recording_submitted_at,reviewed_at,writing_submitted_at,writing_reviewed_at").or("recording_path.not.is.null,writing_submitted_at.not.is.null"),
+      c.from("game_scores").select("student_id,created_at,complete").gt("created_at", oldest),
+      c.from("mw_reads").select("student_id,done_at").gt("done_at", oldest)]);
+    const home = {}; must(pr).forEach((x) => (home[x.id] = x.class_id));
+    const B = {}; const b = (k) => (B[k] ||= { rec: 0, wr: 0, game: 0, read: 0 });
+    must(sb).forEach((x) => { const k = home[x.student_id]; if (!k) return; if (toMarkRec(x)) b(k).rec++; if (toMarkWr(x)) b(k).wr++; });
+    must(gs).forEach((x) => { const k = home[x.student_id]; if (k && x.complete !== false && x.created_at > since(k)) b(k).game++; });
+    must(rd).forEach((x) => { const k = home[x.student_id]; if (k && x.done_at > since(k)) b(k).read++; });
+    const pl = (n, w, ws) => `${n} ${n === 1 ? w : ws}`;
+    document.querySelectorAll("#classbar [data-id]").forEach((btn) => {
+      const v = B[btn.dataset.id] || { rec: 0, wr: 0, game: 0, read: 0 }, red = v.rec + v.wr, blue = v.game + v.read;
+      const tip = [v.rec && `🎤 ${pl(v.rec, "recording", "recordings")} to mark`, v.wr && `✍️ ${v.wr} writing to mark`, v.game && `🎮 ${pl(v.game, "game round", "game rounds")} played`, v.read && `📰 ${pl(v.read, "story", "stories")} read`].filter(Boolean);
+      btn.querySelector(".cbadges")?.remove(); btn.querySelector(".ctip")?.remove();
+      if (red || blue) btn.insertAdjacentHTML("beforeend", `<span class="cbadges">${red ? `<b class="cbadge${red >= 3 ? " ping" : ""}">${red}</b>` : ""}${blue ? `<b class="cbadge blue">${blue}</b>` : ""}</span>`);
+      btn.insertAdjacentHTML("beforeend", `<i class="ctip">${tip.join("<br>") || "✓ Nothing new"}</i>`);
+    });
+  } catch (e) { console.warn("badges", e); }
+}
+
 /* ---------- classes ---------- */
 async function loadClasses() {
   S.classes = must(await c.from("classes").select("*").order("name"));
@@ -101,6 +133,7 @@ async function loadClasses() {
   bar.innerHTML = S.classes.map((k) => `<button data-id="${k.id}" class="${k.id === S.classId ? "on" : ""}">${esc(k.name)} ${k.level ? `<span class="small" style="opacity:.7">${esc(k.level)}</span>` : ""}</button>`).join("") +
     `<button class="ghost sm" id="newclass">+ New class</button><button class="ghost sm" id="export" style="margin-left:auto">⬇ Export all (CSV)</button>`;
   bar.querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => { S.classId = b.dataset.id; localStorage.setItem("hh.class", S.classId); loadClasses().then(render); }));
+  classBadges();
   document.getElementById("newclass").onclick = async () => {
     const name = prompt("Class name (e.g. Oi10)"); if (!name) return;
     const level = prompt("Level (e.g. A2, B1)", "") || null;
