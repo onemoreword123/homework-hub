@@ -611,3 +611,29 @@ td .v-ex2{margin-left:0}
 .ordfold>summary{cursor:pointer;list-style:none}.ordfold>summary h2:before{content:"▸ ";color:#2E5A44}.ordfold[open]>summary h2:before{content:"▾ "}.ordfold[open]>summary{margin-bottom:8px}
 .emo{width:1.2em;height:1.2em;vertical-align:-.22em;margin:0 .06em;display:inline-block;overflow:visible;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 :is(button,.pill,h2,h3,.toggle-row,a):hover>.emo{transform:scale(1.18) rotate(-8deg)}
+
+/* 🗣️ shadowing */
+.shd-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:var(--navy-soft);border-radius:16px;margin-top:6px}
+.shd-bar button,.shd-row button{min-height:42px}
+.shd-chip{border-radius:999px;padding:8px 14px;font-weight:700;background:#fff;border:1.5px solid var(--line);color:var(--ink);cursor:pointer}
+.shd-chip[aria-pressed=true]{background:#FDE6EE;border-color:#E98FAE;color:#8C2550}
+.shd-sp{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.shd-sp button{border:0;border-radius:0;min-width:56px;padding:8px 10px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.shd-sp button[aria-pressed=true]{background:var(--navy);color:#fff}
+.shd-prog{flex:1 1 120px;height:6px;background:var(--line);border-radius:9px;overflow:hidden}.shd-prog i{display:block;height:100%;width:0;background:var(--navy)}
+.shd-sub{margin:12px 0 4px;min-height:58px;padding:10px 14px;border-radius:14px;background:var(--warn-soft);font-weight:800;color:#5a4300}
+.shd-sub small{display:block;font-weight:600;font-size:14px;opacity:.85}
+.shd-line{padding:10px 4px;border-bottom:1px dashed var(--line)}.shd-line:last-child{border:0}
+.shd-ck{cursor:pointer;border-radius:8px;padding:2px 3px;transition:background .15s}
+.shd-ck:hover{background:var(--navy-soft)}
+.shd-ck.on{background:var(--warn-soft);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.shd-w.done{color:var(--navy);font-weight:800}
+.shd-sl{color:var(--muted);font-weight:800}
+.shd-vi{display:none;color:var(--muted);font-size:15px;margin-top:3px}
+.shd.showvi .shd-vi{display:block}
+.shd-rec{margin-top:16px;padding:14px;border-radius:16px;border:1.5px dashed #E98FAE}
+.shd-rec h3{margin:0 0 6px;font-size:18px}
+.shd-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shd-recb{border-radius:999px;padding:8px 18px;font-weight:800;background:#FDE6EE;border:1.5px solid #E98FAE;color:#8C2550;cursor:pointer}
+.shd-recb.live{background:#D2557F;border-color:#D2557F;color:#fff;animation:shdpulse 1.2s infinite}
+@keyframes shdpulse{50%{opacity:.7}}

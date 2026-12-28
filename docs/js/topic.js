@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay, mediaUrls } from "./db.js?v=202612271651";
-import { guardAudio } from "./protect.js?v=202612271651";
+import { esc, signSay, mediaUrls } from "./db.js?v=202612281113";
+import { guardAudio } from "./protect.js?v=202612281113";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
@@ -135,7 +135,7 @@ export function renderHomework(el, topic, opts = {}) {
 
   el.innerHTML = "";
   for (const s of sections) {
-    if (s.type === "recording" || s.type === "writing") continue;
+    if (s.type === "recording" || s.type === "writing" || s.type === "shadowing") continue;
     const card = document.createElement("section");
     card.className = "card";
     card.dataset.key = s.key;
@@ -168,7 +168,7 @@ export function renderHomework(el, topic, opts = {}) {
       catch (err) { e.target.disabled = false; e.target.textContent = "Submit answers"; box.querySelector("[data-msg]").textContent = "Couldn't submit: " + (err.message || err); }
     };
   }
-  return { recording: sections.find((s) => s.type === "recording"), writing: sections.find((s) => s.type === "writing"), result };
+  return { recording: sections.find((s) => s.type === "recording"), writing: sections.find((s) => s.type === "writing"), shadowing: sections.find((s) => s.type === "shadowing"), result };
 }
 
 function gapBlock(s, saved = [], graded) {
