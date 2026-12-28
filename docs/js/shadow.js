@@ -1,8 +1,8 @@
 // Shadowing: play a short talk, follow it word by word with the Vietnamese meaning of each chunk,
 // repeat chunk by chunk, then record yourself. Each shadowing text is submitted on its own,
 // separately from the exercises (submissions.shadowing = { "0": { path, at }, "1": {...} }).
-import { esc, fmtDate } from "./db.js?v=202612281138";
-import { guardAudio } from "./protect.js?v=202612281138";
+import { esc, fmtDate } from "./db.js?v=202612281512";
+import { guardAudio } from "./protect.js?v=202612281512";
 
 function pickMime() {
   const types = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"];
