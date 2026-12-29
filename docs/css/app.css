@@ -646,3 +646,24 @@ td .v-ex2{margin-left:0}
 @keyframes bc-hrt{0%{opacity:0;transform:translateY(6px) scale(.5)}25%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-12px) scale(1.1)}}
 .bc-eyes{transform-origin:center;animation:bc-blink 4s infinite}@keyframes bc-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @media (prefers-reduced-motion:reduce){.bc-jelly,.bc-hrt,.bc-eyes{animation:none}.bc-hrt{opacity:0}}
+
+/* New Year banner */
+.ny-art:after{z-index:1;background:linear-gradient(90deg,#FBFDF9 0%,rgba(251,253,249,.55) 18%,rgba(251,253,249,0) 45%)}
+@media (max-width:640px){.ny-art:after{background:linear-gradient(180deg,#FBFDF9 0%,rgba(251,253,249,0) 22%)}}
+.ny-rk{stroke-dasharray:14 100;stroke-dashoffset:14;opacity:0;animation-name:ny-rk;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.25,.7,.4,1)}
+@keyframes ny-rk{0%{opacity:0;stroke-dashoffset:14}2%{opacity:.8}14%{opacity:.8;stroke-dashoffset:-86}16%,100%{opacity:0;stroke-dashoffset:-86}}
+.ny-ry{stroke-dasharray:0 100;opacity:0;animation-name:ny-ry;animation-iteration-count:infinite;animation-timing-function:linear}
+@keyframes ny-ry{0%,15%{opacity:0;stroke-dasharray:0 100;stroke-dashoffset:0}17%{opacity:1;stroke-dasharray:28 100;stroke-dashoffset:-2}24%{stroke-dasharray:40 100;stroke-dashoffset:-30}32%{stroke-dasharray:34 100;stroke-dashoffset:-55}42%{opacity:.85;stroke-dasharray:22 100;stroke-dashoffset:-72}54%{opacity:.45;stroke-dasharray:10 100;stroke-dashoffset:-88}62%,100%{opacity:0;stroke-dasharray:2 100;stroke-dashoffset:-98}}
+.ny-tp{opacity:0;animation-name:ny-tp;animation-iteration-count:infinite;animation-timing-function:ease-in}
+@keyframes ny-tp{0%,30%{opacity:0;transform:translateY(0)}36%{opacity:1}42%{opacity:.5}48%{opacity:1}55%{opacity:.6}62%{opacity:.9}74%,100%{opacity:0;transform:translateY(9px)}}
+.ny-gw{opacity:0;transform-box:fill-box;transform-origin:center;animation-name:ny-gw;animation-iteration-count:infinite;animation-timing-function:ease-out}
+@keyframes ny-gw{0%,15%{opacity:0;transform:scale(.3)}22%{opacity:.9;transform:scale(1)}45%,100%{opacity:0;transform:scale(1.15)}}
+.ny-tw{animation:ny-tw 3s ease-in-out infinite}@keyframes ny-tw{50%{opacity:.25}}
+.ny-moon{animation:ny-mp 6s ease-in-out infinite alternate}@keyframes ny-mp{to{opacity:.85}}
+.ny-win{animation:ny-wn 3s ease-in-out infinite alternate}@keyframes ny-wn{to{opacity:.6}}.ny-smk{animation:ny-smk 4s ease-in-out infinite}@keyframes ny-smk{50%{transform:translate(4px,-6px);opacity:.3}}
+.ny-cd{position:absolute;right:16px;bottom:14px;z-index:2;font-family:Mulish,sans-serif;text-align:center;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,240,220,.45);border-radius:22px;padding:7px 10px;color:#FFF8EC;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.ny-t{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#FBE3B4}
+.ny-n{display:flex;justify-content:center;gap:8px;margin-top:2px}.ny-n span{min-width:40px}.ny-n b{display:block;font:700 26px/1.05 Fraunces,serif;color:#FFF8EC}.ny-n i{font-style:normal;font-size:10px;font-weight:800;opacity:.75}
+.ny-n.done{font:700 20px Fraunces,serif;padding:6px 4px;color:#FBE3B4}
+@media (max-width:640px){.ny-cd{right:10px;bottom:10px;padding:5px 8px}.ny-n b{font-size:21px}.ny-n span{min-width:34px}}
+@media (prefers-reduced-motion:reduce){.ny-rk,.ny-ry,.ny-tp,.ny-gw,.ny-tw,.ny-moon,.ny-win,.ny-smk{animation:none}}

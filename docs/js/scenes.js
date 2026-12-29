@@ -56,9 +56,64 @@ export function sceneFor(id = "") {
   return `<div class="tile"><svg class="scene" viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#2E5A44" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${draw()}</g></svg></div>`;
 }
 
+
+// ---------- New Year (27 Dec – 3 Jan): pastel hillside at night, small moon, thin natural fireworks, live countdown ----------
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function nyFirework(R, x, y, r, cols, delay, dur, willow) {
+  const u = (a, b) => a + R() * (b - a), st = `animation-duration:${dur}s`;
+  let out = `<path class="ny-rk" d="M${(x + u(-6, 6)).toFixed(0)} 236Q${(x + u(-4, 4)).toFixed(0)} ${((236 + y) / 2).toFixed(0)} ${x} ${y}" pathLength="100" stroke="${cols[2]}" stroke-width="1" fill="none" stroke-linecap="round" style="${st};animation-delay:${delay}s"/>`;
+  let rays = `<circle class="ny-gw" r="${(r * 0.9).toFixed(0)}" fill="url(#nyGl)" style="${st};animation-delay:${delay}s"/>`;
+  const rot = u(0, 360), n = 26; r *= 1.25;
+  for (let i = 0; i < n; i++) {
+    const a = ((rot + (360 / n) * i + u(-3, 3)) * Math.PI) / 180, L = r * u(0.82, 1.05), droop = L * (willow ? 0.35 : 0.12);
+    const ex = Math.cos(a) * L, ey = Math.sin(a) * L + droop, cx = Math.cos(a) * L * 0.6, cy = Math.sin(a) * L * 0.6;
+    const c = i % 5 ? cols[i % 2] : cols[2], d = (delay + u(0, 0.12)).toFixed(2);
+    rays += `<path class="ny-ry" d="M0 0Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" pathLength="100" stroke="${c}" stroke-width="${u(0.7, 1.1).toFixed(2)}" fill="none" stroke-linecap="round" style="${st};animation-delay:${d}s"/>`
+      + `<circle class="ny-tp" cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${u(0.8, 1.3).toFixed(1)}" fill="${cols[2]}" style="${st};animation-delay:${d}s"/>`;
+  }
+  return out + `<g transform="translate(${x} ${y})">${rays}</g>`;
+}
+function newYearArt(year) {
+  const R = rng(31), PINK = ["#F7B6CF", "#FBD7E5", "#FFF6FA"], GOLD = ["#F6D48E", "#FBE9C2", "#FFF8E8"], BLUE = ["#B9D4F5", "#DCEAFB", "#FAFDFF"], LIL = ["#D3C1F2", "#E8DDFA", "#FCFAFF"], MINT = ["#BDE8D6", "#DDF4EA", "#F8FFFC"];
+  const stars = Array.from({ length: 46 }, () => `<circle class="ny-tw" cx="${(R() * 560).toFixed(0)}" cy="${(4 + R() * 166).toFixed(0)}" r="${(0.5 + R() * 0.6).toFixed(1)}" fill="#FFF8EC" style="animation-delay:${(R() * 3).toFixed(1)}s"/>`).join("");
+  const fw = nyFirework(R, 270, 66, 44, GOLD, 0, 6.4) + nyFirework(R, 410, 52, 36, PINK, 1.3, 7.0) + nyFirework(R, 500, 100, 32, LIL, 2.5, 6.7, true) + nyFirework(R, 330, 118, 26, BLUE, 3.6, 6.1)
+    + nyFirework(R, 210, 120, 22, MINT, 4.6, 6.9) + nyFirework(R, 450, 140, 24, PINK, 5.6, 6.5, true) + nyFirework(R, 350, 40, 30, GOLD, 6.4, 7.2, true);
+  setTimeout(nyTick, 0);
+  return `<div class="hero-art hero-scene ny-art" style="background:#6A5F96">
+    <svg class="hero-hills" viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="nySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3A6B"/><stop offset=".6" stop-color="#6A5F96"/><stop offset="1" stop-color="#C9A3B8"/></linearGradient>
+      <radialGradient id="nyGl"><stop offset="0" stop-color="#FFF4E0" stop-opacity=".35"/><stop offset="1" stop-color="#FFF4E0" stop-opacity="0"/></radialGradient>
+      <radialGradient id="nyMoon"><stop offset=".5" stop-color="#FFF6E2"/><stop offset=".6" stop-color="#FFEFD0" stop-opacity=".45"/><stop offset="1" stop-color="#FFE9C4" stop-opacity="0"/></radialGradient></defs>
+      <rect width="560" height="280" fill="url(#nySky)"/>${stars}
+      <circle cx="190" cy="58" r="34" fill="url(#nyMoon)"/><circle class="ny-moon" cx="190" cy="58" r="17" fill="#FFF6E2"/>
+      ${fw}
+      <path d="M0 214q120-40 260-10t300-20V280H0z" fill="#7E6A9C"/><path d="M0 240q160-30 300-6t260-10V280H0z" fill="#5E4F80"/>
+      <g transform="translate(-175 0)"><g fill="#5E4F80"><path d="M410 236v-36l26-20 26 20v36z"/><rect x="452" y="170" width="8" height="16"/><path d="M372 238l18-58 18 58z"/><rect x="388" y="232" width="4" height="10"/><path d="M500 240l14-44 14 44z"/></g>
+      <rect class="ny-win" x="428" y="208" width="14" height="14" rx="2" fill="#FFE3A3"/><path d="M435 208v14M428 215h14" stroke="#5E4F80" stroke-width="1.6"/>
+      <path class="ny-smk" d="M456 168q-6-8 0-14q6-6 0-14" stroke="#9C8BB8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></g>
+    </svg>
+    <div class="ny-cd" data-nycd="${year}"><div class="ny-t">✦ Countdown to ${year} ✦</div><div class="ny-n"><span><b>0</b><i>days</i></span><span><b>00</b><i>hrs</i></span><span><b>00</b><i>min</i></span><span><b>00</b><i>sec</i></span></div></div></div>`;
+}
+// one light timer for every countdown on the page (only touches a few numbers each second)
+let nyTimer = 0;
+function nyTick() {
+  if (typeof document === "undefined") return;
+  const els = document.querySelectorAll("[data-nycd]");
+  if (!els.length) { clearInterval(nyTimer); nyTimer = 0; return; }
+  if (!nyTimer) nyTimer = setInterval(nyTick, 1000);
+  els.forEach((el) => {
+    const y = +el.dataset.nycd, ms = new Date(`${y}-01-01T00:00:00+07:00`) - Date.now(), n = el.querySelector(".ny-n");
+    if (ms <= 0) { if (!n.classList.contains("done")) { n.classList.add("done"); n.textContent = `🎉 Happy New Year ${y}!`; el.querySelector(".ny-t").textContent = "✦ ✦ ✦"; } return; }
+    const s = Math.floor(ms / 1000), v = [Math.floor(s / 86400), Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60];
+    n.querySelectorAll("b").forEach((b, i) => (b.textContent = i ? String(v[i]).padStart(2, "0") : v[i]));
+  });
+}
+
 // Welcome banner art. Dec–6 Jan: frozen lake at dusk (lilac sky, moon, a girl skating round the lake, small falling snow).
 // Otherwise: calm sunny hills.
 export function heroArt(date = new Date()) {
+  const m0 = date.getMonth(), d0 = date.getDate();
+  if ((m0 === 11 && d0 >= 27) || (m0 === 0 && d0 <= 3)) return newYearArt(m0 === 11 ? date.getFullYear() + 1 : date.getFullYear());
   const snowy = date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 6);
   if (!snowy) return `<div class="hero-art hero-scene" style="background:#E3F1E4">
     <svg class="hero-hills" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
