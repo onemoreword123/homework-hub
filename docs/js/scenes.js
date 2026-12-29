@@ -74,23 +74,23 @@ function nyFirework(R, x, y, r, cols, delay, dur, willow) {
   return out + `<g transform="translate(${x} ${y})">${rays}</g>`;
 }
 function newYearArt(year) {
-  const R = rng(31), PINK = ["#F7B6CF", "#FBD7E5", "#FFF6FA"], GOLD = ["#F6D48E", "#FBE9C2", "#FFF8E8"], BLUE = ["#B9D4F5", "#DCEAFB", "#FAFDFF"], LIL = ["#D3C1F2", "#E8DDFA", "#FCFAFF"], MINT = ["#BDE8D6", "#DDF4EA", "#F8FFFC"];
+  const R = rng(31), CREAM = ["#F3E3BE", "#FAF0D8", "#FFFBF0"], SAND = ["#EBD3A8", "#F6E6C8", "#FFF8EC"], BLUSH = ["#E9C7B0", "#F5E0D2", "#FFF6F0"]; // sage dusk: soft vintage colours
   const stars = Array.from({ length: 46 }, () => `<circle class="ny-tw" cx="${(R() * 560).toFixed(0)}" cy="${(4 + R() * 166).toFixed(0)}" r="${(0.5 + R() * 0.6).toFixed(1)}" fill="#FFF8EC" style="animation-delay:${(R() * 3).toFixed(1)}s"/>`).join("");
-  const fw = nyFirework(R, 270, 66, 44, GOLD, 0, 6.4) + nyFirework(R, 410, 52, 36, PINK, 1.3, 7.0) + nyFirework(R, 500, 100, 32, LIL, 2.5, 6.7, true) + nyFirework(R, 330, 118, 26, BLUE, 3.6, 6.1)
-    + nyFirework(R, 210, 120, 22, MINT, 4.6, 6.9) + nyFirework(R, 450, 140, 24, PINK, 5.6, 6.5, true) + nyFirework(R, 350, 40, 30, GOLD, 6.4, 7.2, true);
+  const fw = nyFirework(R, 270, 66, 44, CREAM, 0, 6.6) + nyFirework(R, 410, 52, 36, SAND, 1.4, 7.2) + nyFirework(R, 500, 100, 32, CREAM, 2.6, 6.9, true) + nyFirework(R, 330, 118, 26, BLUSH, 3.8, 6.3)
+    + nyFirework(R, 450, 140, 24, SAND, 5.1, 6.7, true) + nyFirework(R, 350, 40, 30, CREAM, 6.2, 7.4, true);
   // the sky and hills stretch across the whole card; the moon, fireworks and house sit on the right
   return `<div class="hero-art hero-scene ny-art">
-    <svg class="ny-wide" viewBox="0 0 560 280" preserveAspectRatio="none" aria-hidden="true"><path d="M0 214q120-40 260-10t300-20V280H0z" fill="#7E6A9C"/><path d="M0 240q160-30 300-6t260-10V280H0z" fill="#5E4F80"/></svg>
+    <svg class="ny-wide" viewBox="0 0 560 280" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="nyGrain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .09 0"/></filter></defs><path d="M0 214q120-40 260-10t300-20V280H0z" fill="#93AA92"/><path d="M0 240q160-30 300-6t260-10V280H0z" fill="#78937C"/><rect width="560" height="280" filter="url(#nyGrain)"/></svg>
     <svg class="ny-pic" viewBox="0 0 560 280" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
       <defs><linearGradient id="nySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3A6B"/><stop offset=".6" stop-color="#6A5F96"/><stop offset="1" stop-color="#C9A3B8"/></linearGradient>
       <radialGradient id="nyGl"><stop offset="0" stop-color="#FFF4E0" stop-opacity=".35"/><stop offset="1" stop-color="#FFF4E0" stop-opacity="0"/></radialGradient>
       <radialGradient id="nyMoon"><stop offset=".5" stop-color="#FFF6E2"/><stop offset=".6" stop-color="#FFEFD0" stop-opacity=".45"/><stop offset="1" stop-color="#FFE9C4" stop-opacity="0"/></radialGradient></defs>
       ${stars}
-      <circle cx="190" cy="58" r="34" fill="url(#nyMoon)"/><circle class="ny-moon" cx="190" cy="58" r="17" fill="#FFF6E2"/>
+      <circle cx="190" cy="58" r="30" fill="url(#nyMoon)" opacity=".8"/><circle class="ny-moon" cx="190" cy="58" r="15" fill="#FBF1DA"/>
       ${fw}
-      <g transform="translate(-175 0)"><g fill="#5E4F80"><path d="M410 236v-36l26-20 26 20v36z"/><rect x="452" y="170" width="8" height="16"/><path d="M372 238l18-58 18 58z"/><rect x="388" y="232" width="4" height="10"/><path d="M500 240l14-44 14 44z"/></g>
-      <rect class="ny-win" x="428" y="208" width="14" height="14" rx="2" fill="#FFE3A3"/><path d="M435 208v14M428 215h14" stroke="#5E4F80" stroke-width="1.6"/>
-      <path class="ny-smk" d="M456 168q-6-8 0-14q6-6 0-14" stroke="#9C8BB8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></g>
+      <g transform="translate(-175 0)"><g fill="#78937C"><path d="M410 236v-36l26-20 26 20v36z"/><rect x="452" y="170" width="8" height="16"/><path d="M372 238l18-58 18 58z"/><rect x="388" y="232" width="4" height="10"/><path d="M500 240l14-44 14 44z"/></g>
+      <rect class="ny-win" x="428" y="208" width="14" height="14" rx="2" fill="#F6DFA4"/><path d="M435 208v14M428 215h14" stroke="#78937C" stroke-width="1.6"/>
+      <path class="ny-smk" d="M456 168q-6-8 0-14q6-6 0-14" stroke="#B5C6B2" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></g>
     </svg></div>`;
 }
 
