@@ -6,19 +6,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202612291017">
-<link rel="modulepreload" href="js/config.js?v=202612291017">
+<link rel="modulepreload" href="js/db.js?v=202612291334">
+<link rel="modulepreload" href="js/config.js?v=202612291334">
 <title>OneMoreWord Homework Hub · Log in</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202612291017">
+<link rel="stylesheet" href="css/app.css?v=202612291334">
 </head>
 <body>
 <div class="login-shell">
   <form class="card login-card" id="form" autocomplete="on">
     <div class="tag">OneMoreWord Homework Hub</div>
-    <h1>Welcome back <span class="santa" aria-hidden="true"><svg viewBox="0 0 64 56" width="1.2em" height="1.05em"><g class="santa-top"><path d="M6 40C6 18 22 4 40 6c10 1 16 9 17 18l-8 3c-3-6-6-9-10-8c-6 2 1 11 7 21z" fill="#D9473B"/><path d="M40 6c10 1 16 9 17 18l-8 3c-3-6-6-9-10-8z" fill="#B8352B"/><path d="M14 30c3-10 10-17 18-19" fill="none" stroke="#F07A6E" stroke-width="2.5" stroke-linecap="round" opacity=".6"/><circle class="santa-pom" cx="53" cy="28" r="7" fill="#FFFFFF" stroke="#C3D2C8" stroke-width="1.6"/></g><rect x="2" y="37" width="50" height="13" rx="6.5" fill="#FFFFFF" stroke="#C3D2C8" stroke-width="1.6"/></svg></span></h1>
+    <h1>Welcome back <span class="santa" aria-hidden="true"><svg viewBox="0 0 64 56" width="1.2em" height="1.05em"><g class="santa-top"><path d="M6 40C6 18 22 4 40 6c10 1 16 9 17 18l-8 3c-3-6-6-9-10-8c-6 2 1 11 7 21z" fill="#D9473B"/><path d="M40 6c10 1 16 9 17 18l-8 3c-3-6-6-9-10-8z" fill="#B8352B"/><path d="M14 30c3-10 10-17 18-19" fill="none" stroke="#F07A6E" stroke-width="2.5" stroke-linecap="round" opacity=".6"/><circle class="santa-pom" cx="53" cy="28" r="7" fill="#FFFFFF" stroke="#C3D2C8" stroke-width="1.6"/></g><rect x="2" y="37" width="50" height="13" rx="6.5" fill="#FFFFFF" stroke="#C3D2C8" stroke-width="1.6"/></svg></span><span class="banhchung" aria-hidden="true" hidden><svg viewBox="-2 -2 54 50" width="1.25em" height="1.15em"><path class="bc-hrt" d="M24 10c-2-3-6-2-6 1c0 3 6 6 6 6s6-3 6-6c0-3-4-4-6-1z" fill="#F38DB5"/><path class="bc-hrt" style="animation-delay:1.2s" d="M38 8c-1.5-2-4.5-1.5-4.5.8c0 2.2 4.5 4.5 4.5 4.5s4.5-2.3 4.5-4.5c0-2.3-3-2.8-4.5-.8z" fill="#F7A8B8"/><g class="bc-jelly"><rect x="6" y="12" width="36" height="32" rx="5" fill="#5FAE6B"/><rect x="9" y="15" width="30" height="26" rx="3" fill="#7CC47F"/><path d="M6 25h36M6 32h36M18 12v32M30 12v32" stroke="#F2E6C8" stroke-width="2.4"/><g class="bc-eyes"><ellipse cx="17" cy="28" rx="2" ry="2.4" fill="#1F3D2E"/><ellipse cx="31" cy="28" rx="2" ry="2.4" fill="#1F3D2E"/></g><path d="M20 32q4 5 8 0z" fill="#E8609A"/><ellipse cx="13" cy="33" rx="2.6" ry="1.6" fill="#F7A8B8"/><ellipse cx="35" cy="33" rx="2.6" ry="1.6" fill="#F7A8B8"/></g></svg></span></h1>
     <p class="muted small">Log in with the username and password your teacher gave you.</p>
     <label class="field" for="u">Username</label>
     <input type="text" id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
@@ -30,7 +30,7 @@
   </form>
 </div>
 <script type="module">
-import { sb, signIn } from "./js/db.js?v=202612291017";
+import { sb, signIn } from "./js/db.js?v=202612291334";
 const form = document.getElementById("form"), err = document.getElementById("err"), go = document.getElementById("go");
 
 const showErr = (msg) => { err.textContent = msg; err.classList.remove("hidden"); };
@@ -57,6 +57,16 @@ form.onsubmit = async (e) => {
   go.disabled = false; go.textContent = "Log in";
 };
 </script>
-<script>(function(){var d=new Date();if(!(d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6))){var h=document.querySelector(".santa");if(h)h.outerHTML='<span class="wave">👋</span>';}})();</script>
+<script>(function(){
+// Season icon beside "Welcome back": Santa hat 1–26 Dec, bánh chưng from 27 Dec until a week after Tết, otherwise a wave.
+var d=new Date(),y=d.getFullYear(),m=d.getMonth(),day=d.getDate();
+var TET={2027:"2027-02-06",2028:"2028-01-26",2029:"2029-02-13",2030:"2030-02-03",2031:"2031-01-23",2032:"2032-02-11"};
+var ty=m===11?y+1:y,t=TET[ty]?new Date(TET[ty]+"T00:00"):null;
+var tet=(m===11&&day>=27)||(t&&m<=2&&d<new Date(t.getTime()+8*864e5)&&(m!==11));
+var santa=m===11&&day<27;
+var h=document.querySelector(".santa"),b=document.querySelector(".banhchung");
+if(tet){if(h)h.remove();if(b)b.hidden=false;}
+else{if(b)b.remove();if(!santa&&h)h.outerHTML='<span class="wave">👋</span>';}
+})();</script>
 </body>
 </html>

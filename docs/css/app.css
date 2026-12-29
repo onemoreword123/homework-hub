@@ -637,3 +637,12 @@ td .v-ex2{margin-left:0}
 .shd-recb{border-radius:999px;padding:8px 18px;font-weight:800;background:#FDE6EE;border:1.5px solid #E98FAE;color:#8C2550;cursor:pointer}
 .shd-recb.live{background:#D2557F;border-color:#D2557F;color:#fff;animation:shdpulse 1.2s infinite}
 @keyframes shdpulse{50%{opacity:.7}}
+
+.banhchung{display:inline-block;vertical-align:-.12em}.banhchung svg{display:block;overflow:visible}
+.banhchung *{transform-box:fill-box}
+.bc-jelly{transform-origin:50% 100%;animation:bc-jelly 1.6s ease-in-out infinite}
+@keyframes bc-jelly{0%,100%{transform:scale(1,1)}20%{transform:scale(1.12,.88)}40%{transform:scale(.92,1.08)}60%{transform:scale(1.05,.96)}80%{transform:scale(.98,1.02)}}
+.bc-hrt{transform-origin:center;opacity:0;animation:bc-hrt 2.4s ease-out infinite}
+@keyframes bc-hrt{0%{opacity:0;transform:translateY(6px) scale(.5)}25%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-12px) scale(1.1)}}
+.bc-eyes{transform-origin:center;animation:bc-blink 4s infinite}@keyframes bc-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.bc-jelly,.bc-hrt,.bc-eyes{animation:none}.bc-hrt{opacity:0}}
