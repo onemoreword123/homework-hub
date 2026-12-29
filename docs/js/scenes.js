@@ -62,7 +62,7 @@ function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; l
 function nyFirework(R, x, y, r, cols, delay, dur, willow) {
   const u = (a, b) => a + R() * (b - a), st = `animation-duration:${dur}s`;
   let out = `<path class="ny-rk" d="M${(x + u(-6, 6)).toFixed(0)} 236Q${(x + u(-4, 4)).toFixed(0)} ${((236 + y) / 2).toFixed(0)} ${x} ${y}" pathLength="100" stroke="${cols[2]}" stroke-width="1" fill="none" stroke-linecap="round" style="${st};animation-delay:${delay}s"/>`;
-  let rays = `<circle class="ny-gw" r="${(r * 0.9).toFixed(0)}" fill="url(#nyGl)" style="${st};animation-delay:${delay}s"/>`;
+  let rays = "";
   const rot = u(0, 360), n = 26; r *= 1.25;
   for (let i = 0; i < n; i++) {
     const a = ((rot + (360 / n) * i + u(-3, 3)) * Math.PI) / 180, L = r * u(0.82, 1.05), droop = L * (willow ? 0.35 : 0.12);
@@ -74,23 +74,17 @@ function nyFirework(R, x, y, r, cols, delay, dur, willow) {
   return out + `<g transform="translate(${x} ${y})">${rays}</g>`;
 }
 function newYearArt(year) {
-  const R = rng(31), CREAM = ["#F3E3BE", "#FAF0D8", "#FFFBF0"], SAND = ["#EBD3A8", "#F6E6C8", "#FFF8EC"], BLUSH = ["#E9C7B0", "#F5E0D2", "#FFF6F0"]; // sage dusk: soft vintage colours
-  const stars = Array.from({ length: 46 }, () => `<circle class="ny-tw" cx="${(R() * 560).toFixed(0)}" cy="${(4 + R() * 166).toFixed(0)}" r="${(0.5 + R() * 0.6).toFixed(1)}" fill="#FFF8EC" style="animation-delay:${(R() * 3).toFixed(1)}s"/>`).join("");
-  const fw = nyFirework(R, 270, 66, 44, CREAM, 0, 6.6) + nyFirework(R, 410, 52, 36, SAND, 1.4, 7.2) + nyFirework(R, 500, 100, 32, CREAM, 2.6, 6.9, true) + nyFirework(R, 330, 118, 26, BLUSH, 3.8, 6.3)
-    + nyFirework(R, 450, 140, 24, SAND, 5.1, 6.7, true) + nyFirework(R, 350, 40, 30, CREAM, 6.2, 7.4, true);
-  // the sky and hills stretch across the whole card; the moon, fireworks and house sit on the right
-  return `<div class="hero-art hero-scene ny-art">
-    <svg class="ny-wide" viewBox="0 0 560 280" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="nyGrain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .09 0"/></filter></defs><path d="M0 214q120-40 260-10t300-20V280H0z" fill="#93AA92"/><path d="M0 240q160-30 300-6t260-10V280H0z" fill="#78937C"/><rect width="560" height="280" filter="url(#nyGrain)"/></svg>
+  // white dotted paper (like the lesson cards), colourful fireworks, soft green trees and a little house
+  const R = rng(7), G = ["#4F9A6E", "#8CCB9F", "#2E5A44"], G2 = ["#7BB98E", "#B8E0C2", "#4F8466"], P = ["#E98FAE", "#F6C3D4", "#D46A92"], Y = ["#F2B84B", "#F8D98E", "#D9952B"], B = ["#6FA8DC", "#B5D5F2", "#4F86BF"], L = ["#A98BE0", "#D3C3F2", "#7F63BF"];
+  const fw = nyFirework(R, 270, 66, 44, G, 0, 6.6) + nyFirework(R, 410, 52, 36, P, 1.4, 7.2) + nyFirework(R, 500, 100, 32, Y, 2.6, 6.9, true) + nyFirework(R, 330, 118, 26, B, 3.8, 6.3)
+    + nyFirework(R, 450, 140, 24, L, 5.1, 6.7, true) + nyFirework(R, 350, 40, 30, G2, 6.2, 7.4, true);
+  return `<div class="hero-art hero-scene ny-art" data-year="${year}">
+    <svg class="ny-wide" viewBox="0 0 560 280" preserveAspectRatio="none" aria-hidden="true"><path d="M0 214q120-40 260-10t300-20V280H0z" fill="#E3F0E5"/><path d="M0 240q160-30 300-6t260-10V280H0z" fill="#CFE5D3"/></svg>
     <svg class="ny-pic" viewBox="0 0 560 280" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-      <defs><linearGradient id="nySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3A6B"/><stop offset=".6" stop-color="#6A5F96"/><stop offset="1" stop-color="#C9A3B8"/></linearGradient>
-      <radialGradient id="nyGl"><stop offset="0" stop-color="#FFF4E0" stop-opacity=".35"/><stop offset="1" stop-color="#FFF4E0" stop-opacity="0"/></radialGradient>
-      <radialGradient id="nyMoon"><stop offset=".5" stop-color="#FFF6E2"/><stop offset=".6" stop-color="#FFEFD0" stop-opacity=".45"/><stop offset="1" stop-color="#FFE9C4" stop-opacity="0"/></radialGradient></defs>
-      ${stars}
-      <circle cx="190" cy="58" r="30" fill="url(#nyMoon)" opacity=".8"/><circle class="ny-moon" cx="190" cy="58" r="15" fill="#FBF1DA"/>
       ${fw}
-      <g transform="translate(-175 0)"><g fill="#78937C"><path d="M410 236v-36l26-20 26 20v36z"/><rect x="452" y="170" width="8" height="16"/><path d="M372 238l18-58 18 58z"/><rect x="388" y="232" width="4" height="10"/><path d="M500 240l14-44 14 44z"/></g>
-      <rect class="ny-win" x="428" y="208" width="14" height="14" rx="2" fill="#F6DFA4"/><path d="M435 208v14M428 215h14" stroke="#78937C" stroke-width="1.6"/>
-      <path class="ny-smk" d="M456 168q-6-8 0-14q6-6 0-14" stroke="#B5C6B2" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></g>
+      <g fill="#7FB28F"><path d="M150 236l18-60 18 60z"/><path d="M196 240l12-40 12 40z"/><path d="M235 236v-36l26-20 26 20v36z"/><rect x="277" y="170" width="8" height="16"/><path d="M325 240l14-44 14 44z"/><path d="M360 238l10-30 10 30z"/></g>
+      <path d="M162 216l6-20 6 20z" fill="#A9D2B2"/>
+      <rect class="ny-win" x="253" y="208" width="14" height="14" rx="2" fill="#F6D48E"/><path d="M260 208v14M253 215h14" stroke="#7FB28F" stroke-width="1.6"/>
     </svg></div>`;
 }
 

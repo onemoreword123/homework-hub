@@ -659,14 +659,13 @@ td .v-ex2{margin-left:0}
 .ny-tw{animation:ny-tw 3s ease-in-out infinite}@keyframes ny-tw{50%{opacity:.25}}
 .ny-moon{animation:ny-mp 6s ease-in-out infinite alternate}@keyframes ny-mp{to{opacity:.85}}
 .ny-win{animation:ny-wn 3s ease-in-out infinite alternate}@keyframes ny-wn{to{opacity:.6}}.ny-smk{animation:ny-smk 4s ease-in-out infinite}@keyframes ny-smk{50%{transform:translate(4px,-6px);opacity:.3}}
-/* the whole welcome card becomes the night sky (no split) */
-.hero:has(.ny-art){position:relative;background:linear-gradient(180deg,#5E7A68 0%,#86A08C 60%,#D6D9BE 100%);border-color:transparent}
-.hero:has(.ny-art) .ny-art{position:absolute;inset:0;min-height:0}
+/* New Year: the whole welcome card is white dotted paper with fireworks (no split) */
+.hero:has(.ny-art){position:relative;background:#fff radial-gradient(#D3E6D8 .9px,transparent 1.2px) 0 0/12px 12px}
+.hero:has(.ny-art) .ny-art{position:absolute;inset:0;min-height:0;background:transparent}
 .ny-art svg{position:absolute;inset:0;width:100%;height:100%}
-.hero .ny-art:after{z-index:0;background:linear-gradient(90deg,rgba(50,70,58,.25) 0%,rgba(50,70,58,0) 45%)}
+.hero .ny-art:after{display:none}
 .hero:has(.ny-art) .hero-text{position:relative;z-index:3;min-height:230px}
-.hero:has(.ny-art) .hero-text h2{color:#FFF9EE;text-shadow:0 1px 10px rgba(40,50,40,.25)}.hero:has(.ny-art) .hero-text h2 i,.hero:has(.ny-art) .hero-text h2.festive i{color:#F6D9B8}
-.hero:has(.ny-art) .tag{background:rgba(255,255,255,.16);color:#FBE3B4}
-.hero:has(.ny-art) .t-today span{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#FFF6E6;box-shadow:none}
-@media (max-width:640px){.hero:has(.ny-art) .hero-text{padding-bottom:120px}.hero .ny-art:after{background:linear-gradient(180deg,rgba(50,70,58,.35),rgba(50,70,58,0) 60%)}}
+.hero:has(.ny-art) .hero-text h2 i,.hero:has(.ny-art) .hero-text h2.festive i{color:#4F8466}
+.ny-ry{stroke-width:1.4}
+@media (max-width:640px){.hero:has(.ny-art) .hero-text{padding-bottom:120px}}
 @media (prefers-reduced-motion:reduce){.ny-rk,.ny-ry,.ny-tp,.ny-gw,.ny-tw,.ny-moon,.ny-win,.ny-smk{animation:none}}
