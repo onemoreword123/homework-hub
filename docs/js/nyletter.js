@@ -20,18 +20,21 @@ const LETTER = () => `<div class="nyl-pop" role="dialog" aria-label="A New Year 
 <div class="nyl-sign">With love,<b>OneMoreWord</b></div><button class="nyl-ok">Thank you! 💛</button></div></div></div>`;
 const MINI = `<button class="nyl-mini" aria-label="Read the New Year letter again"><span class="nyl-mc"><span class="nyl-mt"><i>2027</i></span><span class="nyl-mb"><b></b><b></b><b style="width:60%"></b></span></span><span>Your New Year letter</span></button>`;
 
-export function nyLetter(root, uid) {
+export async function nyLetter(root, uid, db) {
   const day = vnDay();
   if (day < FIRST || day > CARD_LAST) return;
   const key = "hh.nyl2027." + (uid || "");
   let seen = false; try { seen = !!localStorage.getItem(key); } catch (e) {}
+  if (!seen && db) { // seen on another device? (saved to the account)
+    try { const { data } = await db.from("popup_seen").select("key").eq("user_id", uid).eq("key", "ny2027").limit(1); seen = !!(data && data.length); if (seen) localStorage.setItem(key, "1"); } catch (e) {}
+  }
   if (!seen && day > POP_LAST) return; // never opened it in time: nothing to show
   if (!document.getElementById("nyl-css")) {
     const l = document.createElement("link"); l.id = "nyl-css"; l.rel = "stylesheet";
     l.href = new URL("../css/nyletter.css" + new URL(import.meta.url).search, import.meta.url).href; document.head.appendChild(l);
   }
   const text = root.querySelector(".hero .hero-text");
-  if (!text) return;
+  if (!text || text.querySelector(".nyl-mini")) return;
   text.insertAdjacentHTML("beforeend", MINI);
   const mini = text.querySelector(".nyl-mini");
   let pop = null;
@@ -42,6 +45,7 @@ export function nyLetter(root, uid) {
   };
   const close = () => {
     try { localStorage.setItem(key, "1"); } catch (e) {}
+    if (db) db.from("popup_seen").upsert({ key: "ny2027" }, { onConflict: "user_id,key", ignoreDuplicates: true }).then(() => {}, () => {});
     const card = pop.querySelector(".nyl-card"), a = card.getBoundingClientRect();
     mini.classList.add("show");
     const b = mini.querySelector(".nyl-mc").getBoundingClientRect();
