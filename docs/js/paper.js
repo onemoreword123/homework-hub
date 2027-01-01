@@ -1,7 +1,7 @@
 // 📰 The Morning Word: short stories unlocked with keys. Loaded only when a student opens it.
 // Stories: mw_stories (cards) + mw_bodies (text, visible after unlocking). Keys: key_events via mw_keys / mw_unlock.
-import { mediaUrls } from "./db.js?v=202701012033";
-import { checkKeys } from "./keys.js?v=202701012033";
+import { mediaUrls } from "./db.js?v=202701012039";
+import { checkKeys } from "./keys.js?v=202701012039";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const LV = ["A2", "B1", "B2", "IELTS"]; // order = difficulty; the server gives the student's place in it
@@ -72,6 +72,9 @@ export const ART = {
   eye: `<svg viewBox="0 0 120 90"><path d="M12 46q48-44 96 0q-48 44-96 0z" fill="#fff" stroke="#1F3550" stroke-width="3"/><circle cx="60" cy="46" r="15" fill="#9CC3E6" stroke="#1F3550" stroke-width="3"/><circle cx="60" cy="46" r="6" fill="#1F3550"/><circle cx="64" cy="42" r="2" fill="#fff"/><path d="M96 16q4 4 8 0M106 24q4 4 8 0" stroke="#E98FAE" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
   bulb: `<svg viewBox="0 0 120 90"><path d="M60 10a22 22 0 0 0-12 40v8h24v-8a22 22 0 0 0-12-40z" fill="#F7D774" stroke="#1F3550" stroke-width="3"/><rect x="48" y="60" width="24" height="8" rx="2" fill="#C9CDD4" stroke="#1F3550" stroke-width="3"/><path d="M54 74h12" stroke="#1F3550" stroke-width="3" stroke-linecap="round"/><path d="M24 30h-10M106 30h-10M32 10l-6-6M88 10l6-6" stroke="#E8A93B" stroke-width="3" stroke-linecap="round"/></svg>`,
   checklist: `<svg viewBox="0 0 120 90"><rect x="28" y="8" width="64" height="76" rx="6" fill="#fff" stroke="#1F3550" stroke-width="3"/>${[24, 42, 60].map((y, i) => `<rect x="38" y="${y}" width="10" height="10" rx="2" fill="${i < 2 ? "#8CC49A" : "#fff"}" stroke="#1F3550" stroke-width="2"/><path d="M54 ${y + 5}h28" stroke="#9CC3E6" stroke-width="3" stroke-linecap="round"/>`).join("")}<path d="M40 29l3 3 5-6M40 47l3 3 5-6" stroke="#1F3550" stroke-width="2" fill="none"/><path d="M40 65h6" stroke="#E8609A" stroke-width="3"/></svg>`,
+  goose: `<svg viewBox="0 0 120 90"><path d="M20 66q40-30 80 0" stroke="#1F3550" stroke-width="3" fill="#F9D3C0"/>${[30, 44, 58, 72, 86].map((x, i) => `<circle cx="${x}" cy="${58 - Math.sin(i / 4 * 3.14) * 12}" r="3" fill="#F4B3A0" stroke="#1F3550" stroke-width="1.5"/><path d="M${x} ${54 - Math.sin(i / 4 * 3.14) * 12}v-10" stroke="#8B5E3C" stroke-width="2" stroke-linecap="round"/>`).join("")}<path d="M90 14q6 8 0 16M100 18q6 8 0 16" stroke="#9CC3E6" stroke-width="3" fill="none" stroke-linecap="round"/><text x="12" y="26" font-size="16" fill="#B79CF2">♪</text></svg>`,
+  hourglass: `<svg viewBox="0 0 120 90"><rect x="38" y="8" width="44" height="6" rx="2" fill="#8B5E3C"/><rect x="38" y="76" width="44" height="6" rx="2" fill="#8B5E3C"/><path d="M42 14h36q0 20-18 31q18 11 18 31H42q0-20 18-31q-18-11-18-31z" fill="#fff" stroke="#1F3550" stroke-width="3"/><path d="M48 20h24q-4 12-12 18q-8-6-12-18zM46 76q2-12 14-16q12 4 14 16z" fill="#E8C089"/><path d="M60 44v16" stroke="#E8C089" stroke-width="2" stroke-dasharray="2 2"/></svg>`,
+  tags: `<svg viewBox="0 0 120 90">${[[14, "#C9CDD4", "$59"], [46, "#E98FAE", "$125"], [80, "#8CC49A", "$125"]].map(([x, c, t], i) => `<g transform="rotate(${[-6, 4, -3][i]} ${x + 14} 40)"><path d="M${x} 24h22l6 8v32H${x}z" fill="${c}" stroke="#1F3550" stroke-width="2.5"/><circle cx="${x + 22}" cy="31" r="2" fill="#fff"/><text x="${x + 13}" y="52" font-size="9" text-anchor="middle" font-weight="800" fill="#1F3550" font-family="Mulish,sans-serif">${t}</text></g>`).join("")}<path d="M90 76l4 4 8-10" stroke="#2E5A44" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
 };
 
 let CSS_DONE = false;
