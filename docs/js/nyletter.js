@@ -45,7 +45,7 @@ export async function nyLetter(root, uid, db) {
   };
   const close = () => {
     try { localStorage.setItem(key, "1"); } catch (e) {}
-    if (db) db.from("popup_seen").upsert({ key: "ny2027" }, { onConflict: "user_id,key", ignoreDuplicates: true }).then(() => {}, () => {});
+    try { if (db) db.from("popup_seen").upsert({ key: "ny2027" }, { onConflict: "user_id,key", ignoreDuplicates: true }).then(() => {}, () => {}); } catch (e) {}
     const card = pop.querySelector(".nyl-card"), a = card.getBoundingClientRect();
     mini.classList.add("show");
     const b = mini.querySelector(".nyl-mc").getBoundingClientRect();
