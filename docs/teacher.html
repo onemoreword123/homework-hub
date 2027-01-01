@@ -6,14 +6,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202701011459">
-<link rel="modulepreload" href="js/config.js?v=202701011459">
+<link rel="modulepreload" href="js/db.js?v=202701011506">
+<link rel="modulepreload" href="js/config.js?v=202701011506">
 <title>OneMoreWord Homework Hub · Teacher</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202701011459">
-<link rel="stylesheet" href="css/teacher.css?v=202701011459">
+<link rel="stylesheet" href="css/app.css?v=202701011506">
+<link rel="stylesheet" href="css/teacher.css?v=202701011506">
 </head>
 <body class="cute">
 <header class="topbar"><div class="wrap wide">
@@ -42,12 +42,12 @@
 </div></div>
 
 <script type="module">
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202701011459";
-import { heroArt } from "./js/scenes.js?v=202701011459";
-import { watchEmoji } from "./js/emoji.js?v=202701011459";
-import { attachNotes } from "./js/notes.js?v=202701011459";
-import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202701011459";
-import { feedbackEditor, plainText } from "./js/feedback.js?v=202701011459";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202701011506";
+import { heroArt } from "./js/scenes.js?v=202701011506";
+import { watchEmoji } from "./js/emoji.js?v=202701011506";
+import { attachNotes } from "./js/notes.js?v=202701011506";
+import { renderLesson, renderHomework, renderWriting, answerKey, writingItems, richClean, richText, isRich } from "./js/topic.js?v=202701011506";
+import { feedbackEditor, plainText } from "./js/feedback.js?v=202701011506";
 
 document.getElementById("out").onclick = signOut;
 const { profile, session } = await requireUser("teacher");
@@ -341,9 +341,15 @@ async function review(st, topicId, sub) {
   const recSec = topic.homework.find((s) => s.type === "recording");
   const opt = recSec && sub.recording_option != null ? recSec.options[+sub.recording_option] : null;
   const url = await signedUrl(sub.recording_path);
+  // classes with several speaking options: every option the student recorded
+  const recs = { ...(sub.recordings || {}) };
+  if (sub.recording_path && sub.recording_option != null && !recs[sub.recording_option]) recs[sub.recording_option] = { path: sub.recording_path, at: sub.recording_submitted_at };
+  const multiRec = recSec && Object.keys(recs).length > 1;
+  const recKeys = Object.keys(recs).sort((a, b) => a - b);
+  const recUrls = multiRec ? await Promise.all(recKeys.map((k) => signedUrl(recs[k].path))) : [];
   dbody.innerHTML = `
     <section class="card"><h2>🎤 Speaking</h2>
-      ${sub.recording_path ? `<p class="small muted">Submitted ${fmtDate(sub.recording_submitted_at)}${opt ? ` · <b>${recSec.options.length > 1 ? `Option ${+sub.recording_option + 1}: ` : ""}${esc(opt.title)}</b>` : ""}</p>${sub.recording_path.startsWith("deleted/") ? `<div class="notice small">The audio was deleted to save space (old class). Your feedback is kept.</div>` : url ? `<audio controls preload="metadata" src="${esc(url)}"></audio><button class="ghost sm" id="dl">⬇ Download recording</button>` : `<div class="notice warn">Couldn't load the audio file.</div>`}` : `<p class="muted">No recording yet.</p>`}
+      ${multiRec ? `<p class="small muted">${recKeys.length} options recorded${sub.reviewed_at && sub.recording_submitted_at > sub.reviewed_at ? " · <b>new since your last feedback</b>" : ""}</p>${recKeys.map((k, j) => `<div style="margin:12px 0"><b>Option ${+k + 1}: ${esc(recSec.options[+k]?.title || "")}</b>${sub.reviewed_at && recs[k].at > sub.reviewed_at ? ` <span class="pill warn">new</span>` : ""}<p class="small muted" style="margin:2px 0 6px">Submitted ${fmtDate(recs[k].at)}</p>${recs[k].path.startsWith("deleted/") ? `<div class="notice small">The audio was deleted to save space (old class). Your feedback is kept.</div>` : recUrls[j] ? `<audio controls preload="metadata" src="${esc(recUrls[j])}"></audio><button class="ghost sm" data-dlrec="${esc(recs[k].path)}" data-opt="${+k + 1}">⬇ Download</button>` : `<div class="notice warn small">Couldn't load the audio file.</div>`}</div>`).join("")}` : sub.recording_path ? `<p class="small muted">Submitted ${fmtDate(sub.recording_submitted_at)}${opt ? ` · <b>${recSec.options.length > 1 ? `Option ${+sub.recording_option + 1}: ` : ""}${esc(opt.title)}</b>` : ""}</p>${sub.recording_path.startsWith("deleted/") ? `<div class="notice small">The audio was deleted to save space (old class). Your feedback is kept.</div>` : url ? `<audio controls preload="metadata" src="${esc(url)}"></audio><button class="ghost sm" id="dl">⬇ Download recording</button>` : `<div class="notice warn">Couldn't load the audio file.</div>`}` : `<p class="muted">No recording yet.</p>`}
     </section>
     <div id="shrev"></div>
     <div id="wrev"></div>
@@ -361,23 +367,23 @@ async function review(st, topicId, sub) {
     const shUrls = await Promise.all(shSec.items.map((_, i) => (shv[i] ? signedUrl(shv[i].path) : null)));
     dbody.querySelector("#shrev").innerHTML = `<section class="card"><h2>🗣️ Shadowing</h2>${shSec.items.map((it, i) => `<div style="margin:10px 0"><b>${esc(it.title)}</b>${shv[i] ? `<p class="small muted" style="margin:2px 0 6px">Submitted ${fmtDate(shv[i].at)}</p>${shUrls[i] ? `<audio controls preload="metadata" src="${esc(shUrls[i])}"></audio>` : `<div class="notice warn small">Couldn't load the audio file.</div>`}` : `<p class="muted small" style="margin:2px 0">No recording yet.</p>`}</div>`).join("")}</section>`;
   }
-  dbody.querySelector("#dl")?.addEventListener("click", async (e) => {
-    const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Downloading…";
+  dbody.querySelectorAll("#dl, [data-dlrec]").forEach((b) => b.addEventListener("click", async (e) => {
+    const btn = e.currentTarget, label = btn.textContent, rpath = btn.dataset.dlrec || sub.recording_path; btn.disabled = true; btn.textContent = "Downloading…";
     try {
-      const { data, error } = await c.storage.from("recordings").download(sub.recording_path);
+      const { data, error } = await c.storage.from("recordings").download(rpath);
       if (error) throw error;
-      let file = data, ext = (sub.recording_path.split(".").pop() || "webm").toLowerCase();
+      let file = data, ext = (rpath.split(".").pop() || "webm").toLowerCase();
       try { file = await toWav(data); ext = "wav"; } catch (convErr) { console.warn("WAV conversion failed, saving original", convErr); }
       const safe = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(file);
-      a.download = `${safe(st.full_name)}_${safe(topic.title)}.${ext}`;
+      a.download = `${safe(st.full_name)}_${safe(topic.title)}${btn.dataset.opt ? `_option${btn.dataset.opt}` : ""}.${ext}`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-      btn.textContent = "⬇ Download recording";
-    } catch (err) { alert("Couldn't download: " + (err.message || err)); btn.textContent = "⬇ Download recording"; }
+      btn.textContent = label;
+    } catch (err) { alert("Couldn't download: " + (err.message || err)); btn.textContent = label; }
     btn.disabled = false;
-  });
+  }));
   const editor = feedbackEditor(sub.teacher_comment || "");
   dbody.querySelector("#fed").appendChild(editor.el);
   const wSec = topic.homework.find((s) => s.type === "writing");
@@ -655,13 +661,14 @@ function openUntil(k, s) {
 }
 function classDatesCard() {
   return `<div class="card"><h2>⚙️ Class settings</h2>
-    <p class="small muted">Rename a class, change its level, or set its dates. Enter the date a class finishes: student accounts stay open for <b>3 more months</b>, then close automatically (or type the closing date yourself). Leave it empty and the class stays open. Nothing is deleted when accounts close: homework, recordings, keys and notes are kept. Students see a reminder in the last 14 days.</p>
-    <div class="grid-wrap"><table class="t"><tr><th>Class</th><th>Level</th><th>Students</th><th>Class ends</th><th>Accounts close on</th><th>Status</th><th></th></tr>
+    <p class="small muted">Rename a class, change its level, or set its dates. Enter the date a class finishes: student accounts stay open for <b>3 more months</b>, then close automatically (or type the closing date yourself). Leave it empty and the class stays open. Nothing is deleted when accounts close: homework, recordings, keys and notes are kept. Students see a reminder in the last 14 days. <b>🎙 Recordings</b>: how many speaking options a student can record per lesson (one recording per option).</p>
+    <div class="grid-wrap"><table class="t"><tr><th>Class</th><th>Level</th><th>Students</th><th>Class ends</th><th>Accounts close on</th><th>Status</th><th title="How many speaking options a student can record per lesson">🎙 Recordings</th><th></th></tr>
     ${S.classes.map((k) => `<tr><td><input type="text" value="${esc(k.name)}" data-name="${k.id}" style="width:130px;font-weight:800"></td>
       <td><input type="text" value="${esc(k.level || "")}" data-level="${k.id}" style="width:80px" placeholder="B1"></td>
       <td>${S.counts?.[k.id] || 0}</td>
       <td><input type="date" value="${k.end_date || ""}" data-end="${k.id}" style="min-height:34px"></td>
       <td><input type="date" value="${k.close_date || ""}" data-close="${k.id}" style="min-height:34px"></td><td>${closeStatus(k.close_date)}</td>
+      <td><select data-recmax="${k.id}" style="min-height:34px">${[1, 2, 3].map((n) => `<option value="${n}" ${(+k.rec_max || 1) === n ? "selected" : ""}>${n === 1 ? "1 option" : `up to ${n}`}</option>`).join("")}</select></td>
       <td style="text-align:right">${S.counts?.[k.id] ? "" : `<button class="danger sm" data-delclass="${k.id}">Delete</button>`}</td></tr>`).join("")}</table></div>
     <p class="small muted">A class can be deleted only when it has no students (move or remove them first in the Students tab).</p>
     <h3>Add a class</h3>
@@ -677,6 +684,7 @@ async function settings() {
   const upd = async (id, patch) => { try { must(await c.from("classes").update(patch).eq("id", id)); toast("Saved"); reload(); } catch (err) { alert(err.message); } };
   pane.querySelectorAll("[data-name]").forEach((i) => (i.onchange = () => i.value.trim() ? upd(i.dataset.name, { name: i.value.trim() }) : (i.value = S.classes.find((k) => k.id === i.dataset.name).name)));
   pane.querySelectorAll("[data-level]").forEach((i) => (i.onchange = () => upd(i.dataset.level, { level: i.value.trim() || null })));
+  pane.querySelectorAll("[data-recmax]").forEach((i) => (i.onchange = () => upd(i.dataset.recmax, { rec_max: +i.value })));
   pane.querySelectorAll("[data-delclass]").forEach((b) => (b.onclick = async () => {
     const k = S.classes.find((x) => x.id === b.dataset.delclass);
     if (!confirm(`Delete the class ${k.name}? It has no students. Its topic settings will be removed.`)) return;

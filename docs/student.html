@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="js/vendor/supabase.min.js">
-<link rel="modulepreload" href="js/db.js?v=202701011459">
-<link rel="modulepreload" href="js/config.js?v=202701011459">
+<link rel="modulepreload" href="js/db.js?v=202701011506">
+<link rel="modulepreload" href="js/config.js?v=202701011506">
 <title>OneMoreWord Homework Hub</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/app.css?v=202701011459">
+<link rel="stylesheet" href="css/app.css?v=202701011506">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -23,16 +23,16 @@
 <main class="wrap" id="main"><p class="muted" style="padding:30px 0">Loading…</p></main>
 
 <script type="module">
-import { PET_ON } from "./js/config.js?v=202701011459";
-import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202701011459";
-import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202701011459";
-import { renderRecording } from "./js/recorder.js?v=202701011459";
-import { feedbackView } from "./js/feedback.js?v=202701011459";
-import { celebrate } from "./js/fx.js?v=202701011459";
-import { checkKeys } from "./js/keys.js?v=202701011459";
-import { protectPage } from "./js/protect.js?v=202701011459";
-import { sceneFor, heroArt } from "./js/scenes.js?v=202701011459";
-import { nyLetter } from "./js/nyletter.js?v=202701011459";
+import { PET_ON } from "./js/config.js?v=202701011506";
+import { sb, requireUser, signOut, loadTopicIndex, loadTopic, esc, fmtDate, toast, signedUrl, courseOrder } from "./js/db.js?v=202701011506";
+import { renderLesson, renderHomework, renderWriting } from "./js/topic.js?v=202701011506";
+import { renderRecording, recList } from "./js/recorder.js?v=202701011506";
+import { feedbackView } from "./js/feedback.js?v=202701011506";
+import { celebrate } from "./js/fx.js?v=202701011506";
+import { checkKeys } from "./js/keys.js?v=202701011506";
+import { protectPage } from "./js/protect.js?v=202701011506";
+import { sceneFor, heroArt } from "./js/scenes.js?v=202701011506";
+import { nyLetter } from "./js/nyletter.js?v=202701011506";
 protectPage();
 
 const main = document.getElementById("main");
@@ -151,7 +151,7 @@ async function fillToday() {
   box.querySelector(".tdone").hidden = !!box.querySelector(".tdi");
 }
 async function paperPage() {
-  const P = await import("./js/paper.js?v=202701011459");
+  const P = await import("./js/paper.js?v=202701011506");
   await P.playPaper(main, { c, user, petName: petInfo().name || "your pet" });
 }
 
@@ -181,7 +181,7 @@ function petBanner() {
   return `<a class="pet-cta" href="#/pet"><span class="pet-ic">${miniPet(p?.id || "bud")}</span><span class="pet-txt"><b>${p?.name ? `Feed ${esc(p.name)}!` : "Feed your pet!"}</b><small>Listen and type your lesson words</small></span><span class="pet-go">Play <span aria-hidden="true">▸</span></span></a>`;
 }
 async function petPage() {
-  const P = await import("./js/pet.js?v=202701011459");
+  const P = await import("./js/pet.js?v=202701011506");
   await P.playPet(main, gameCtx);
 }
 
@@ -191,7 +191,7 @@ const gameCtx = {
   c, user,
   get level() { return cls?.level || ""; }, // class level picks the Reactions set (A2 or B1)
   words: () => (wordsP ||= (async () => {
-    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/words.js?v=202701011459")]);
+    const [index, { data: open }, G] = await Promise.all([loadTopicIndex(), c.from("class_topics").select("*").eq("class_id", profile.class_id), import("./js/words.js?v=202701011506")]);
     const ids = courseOrder(index, open).map((o) => o.topic_id).reverse();
     return G.loadWords(ids, index);
   })()),
@@ -275,7 +275,7 @@ async function topicPage(id, tab) {
       drawWriting();
     }
     if (shadowing) {
-      const { renderShadowing } = await import("./js/shadow.js?v=202701011459");
+      const { renderShadowing } = await import("./js/shadow.js?v=202701011506");
       const drawShadow = async () => {
         const saved = sub?.shadowing || {}, urls = {}, lockedSh = {};
         await Promise.all(Object.entries(saved).map(async ([k, v]) => { urls[k] = await signedUrl(v.path); lockedSh[k] = !!sub?.reviewed_at; }));
@@ -293,18 +293,35 @@ async function topicPage(id, tab) {
       await drawShadow();
     }
     if (recording) {
+      await clsReady.catch(() => null);
+      const max = Math.min(3, Math.max(1, +(cls?.rec_max || 1)));
+      const multi = max > 1 && recording.options.length > 1;
+      const drawRec = async () => {
+        if (!multi) return renderRecording(recEl, recording, { submission: sub, locked: !!(sub?.reviewed_at && sub?.recording_path), currentUrl: await signedUrl(sub?.recording_path), onSave: saveRec });
+        const recs = recList(sub), urls = {};
+        await Promise.all(Object.entries(recs).map(async ([k, v]) => { urls[k] = await signedUrl(v.path); }));
+        renderRecording(recEl, recording, { submission: sub, max, urls, onSave: saveRec });
+      };
       const saveRec = async (blob, ext, option) => {
-        const path = `${user.id}/${id}-${Date.now()}.${ext}`;
+        const path = `${user.id}/${id}-${multi ? `opt${option + 1}-` : ""}${Date.now()}.${ext}`;
         await freshLogin();
         const up = await c.storage.from("recordings").upload(path, blob, { contentType: blob.type || "audio/webm", upsert: false });
         if (up.error) throw up.error;
-        const old = sub?.recording_path;
-        const data = await saveSub({ recording_path: path, recording_option: String(option) });
-        if (old && old !== path) c.storage.from("recordings").remove([old]);
-        sub = data; toast("Recording submitted 🎉"); checkKeys(c);
-        renderRecording(recEl, recording, { submission: sub, locked: false, currentUrl: await signedUrl(path), onSave: saveRec });
+        let old, fields;
+        if (multi) {
+          const recs = recList(sub);
+          old = recs[option]?.path; // re-recording an option replaces it; other options stay
+          fields = { recording_path: path, recording_option: String(option), recordings: { ...recs, [option]: { path, at: new Date().toISOString() } } };
+        } else { old = sub?.recording_path; fields = { recording_path: path, recording_option: String(option) }; }
+        let data;
+        try { data = await saveSub(fields); } catch (err) { c.storage.from("recordings").remove([path]); throw err; }
+        if (old && old !== path && !old.startsWith("deleted/")) c.storage.from("recordings").remove([old]);
+        sub = data; checkKeys(c);
+        const n = multi ? Object.keys(recList(sub)).length : 1;
+        toast(multi && n < max ? `Recording submitted 🎉 You can record ${max - n} more option${max - n === 1 ? "" : "s"}.` : "Recording submitted 🎉");
+        await drawRec();
       };
-      renderRecording(recEl, recording, { submission: sub, locked: !!(sub?.reviewed_at && sub?.recording_path), currentUrl: await signedUrl(sub?.recording_path), onSave: saveRec });
+      await drawRec();
     }
   }
   show(tab);
