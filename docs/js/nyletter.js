@@ -1,5 +1,5 @@
-// New Year 2027 letter: pops up once (1–2 Jan, Vietnam time), then lives as a small card on the banner until 3 Jan.
-const FIRST = "2027-01-01", POP_LAST = "2027-01-02", CARD_LAST = "2027-01-03";
+// New Year 2027 letter: pops up once (1–5 Jan, Vietnam time), then lives as a small card on the banner until 5 Jan.
+const FIRST = "2027-01-01", POP_LAST = "2027-01-05", CARD_LAST = "2027-01-05";
 const vnDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 
 function fireworks() {

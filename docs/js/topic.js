@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay, mediaUrls } from "./db.js?v=202701012113";
-import { guardAudio } from "./protect.js?v=202701012113";
+import { esc, signSay, mediaUrls } from "./db.js?v=202701021322";
+import { guardAudio } from "./protect.js?v=202701021322";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
