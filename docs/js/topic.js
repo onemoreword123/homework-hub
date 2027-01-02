@@ -1,6 +1,6 @@
 // Renders a topic's lesson notes and homework from its JSON file.
-import { esc, signSay, mediaUrls } from "./db.js?v=202701021322";
-import { guardAudio } from "./protect.js?v=202701021322";
+import { esc, signSay, mediaUrls, mediaPath } from "./db.js?v=202701022019";
+import { guardAudio } from "./protect.js?v=202701022019";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
   .replace(/[.,!?;:"…]/g, "").replace(/-/g, " ")
@@ -72,9 +72,12 @@ export function renderLesson(el, topic) {
       const btn = e.target.closest("[data-say]"); if (!btn) return;
       const a = sayPlayer || (sayPlayer = new Audio());
       el.querySelectorAll(".say.on").forEach((x) => x.classList.remove("on"));
-      a.src = btn.dataset.say; btn.classList.add("on");
+      btn.classList.add("on");
       a.onended = a.onerror = () => btn.classList.remove("on");
-      a.play().catch(() => btn.classList.remove("on"));
+      const play = (src) => { a.src = src; a.play().catch(() => btn.classList.remove("on")); };
+      const src = btn.dataset.say;
+      if (mediaPath(src)) mediaUrls([src]).then((m) => { btn.dataset.say = m[src]; play(m[src]); }); // not signed yet (slow network): sign now, then play
+      else play(src);
     });
   }
 }

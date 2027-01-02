@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_KEY, EMAIL_DOMAIN } from "./config.js?v=202701021322";
+import { SUPABASE_URL, SUPABASE_KEY, EMAIL_DOMAIN } from "./config.js?v=202701022019";
 
 let client;
 export async function sb() {
@@ -74,17 +74,26 @@ export async function loadTopic(id) {
 }
 /* Lesson JSON still refers to audio as "audio/<topic>.mp3" and "audio/v/<id>.mp3". */
 export const mediaPath = (p) => (!p ? null : p.startsWith("audio/v/") ? "v/" + p.slice(8) : p.startsWith("audio/") ? "a/" + p.slice(6) : /^[atv]\//.test(p) ? p : null);
-const urlCache = {};
+const urlCache = {}, pending = {};
+/* Signs private files in one request; paths already being signed wait for that request instead of asking again. */
 export async function mediaUrls(paths) {
-  const need = [...new Set(paths)].filter((p) => mediaPath(p) && !urlCache[p]);
+  const uniq = [...new Set(paths)].filter((p) => mediaPath(p) && !urlCache[p]);
+  const need = uniq.filter((p) => !pending[p]);
   if (need.length) {
-    const c = await sb();
-    for (let i = 0; i < need.length; i += 200) {
-      const part = need.slice(i, i + 200);
-      const { data } = await c.storage.from(MEDIA).createSignedUrls(part.map(mediaPath), 6 * 3600);
-      (data || []).forEach((d, j) => { if (d?.signedUrl) urlCache[part[j]] = d.signedUrl; });
-    }
+    const job = (async () => {
+      try {
+        const c = await sb();
+        for (let i = 0; i < need.length; i += 200) {
+          const part = need.slice(i, i + 200);
+          const { data } = await c.storage.from(MEDIA).createSignedUrls(part.map(mediaPath), 6 * 3600);
+          (data || []).forEach((d, j) => { if (d?.signedUrl) urlCache[part[j]] = d.signedUrl; });
+        }
+      } catch (e) { console.warn("could not sign media links", e); }
+    })();
+    need.forEach((p) => (pending[p] = job));
+    job.finally(() => need.forEach((p) => delete pending[p]));
   }
+  await Promise.all([...new Set(uniq.map((p) => pending[p]).filter(Boolean))]);
   return Object.fromEntries(paths.map((p) => [p, urlCache[p] || p]));
 }
 /* Swap every 🔊 button's file path for a short-lived private link (done before the tap so phones play straight away). */
